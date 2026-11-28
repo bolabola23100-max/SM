@@ -22,6 +22,7 @@ public class CustomerAgent : MonoBehaviour
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
     public bool IsWaitingInQueue => state == State.WaitingInQueue;
+    public bool HasProducts => carriedProducts.Exists(product => product != null) || conveyorProducts.Exists(product => product != null);
     public IReadOnlyList<ProductItem> ConveyorProducts => conveyorProducts;
 
     public void Initialize(CustomerSystem system, Vector3 spawnPosition, Color outfitColor)
@@ -91,9 +92,16 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.GoingToConveyor)
             {
-                PlaceProductOnConveyor();
-                state = State.WaitingAtScanner;
-                owner.NotifyCustomerAtScanner(this);
+                if (PlaceProductOnConveyor())
+                {
+                    state = State.WaitingAtScanner;
+                    owner.NotifyCustomerAtScanner(this);
+                }
+                else
+                {
+                    Debug.LogWarning("[CustomerAgent] Empty customer was stopped before entering checkout.");
+                    LeaveWithoutPurchase();
+                }
             }
             else if (state == State.Leaving)
             {
@@ -202,30 +210,36 @@ public class CustomerAgent : MonoBehaviour
 
     private void GoToQueue()
     {
+        // Never let a customer without a real product join the checkout queue.
+        if (!HasProducts)
+        {
+            LeaveWithoutPurchase();
+            return;
+        }
         state = State.GoingToQueue;
         SetDestination(owner.GetQueuePosition(this));
     }
 
     public void MoveForwardInQueue(Vector3 position)
     {
-        if (state == State.Leaving || state == State.WaitingAtScanner) return;
+        if (!HasProducts || state == State.Leaving || state == State.WaitingAtScanner) return;
         state = State.GoingToQueue;
         SetDestination(position);
     }
 
     public void GoToConveyor(Transform point)
     {
-        if (point == null || state == State.Leaving || state == State.WaitingAtScanner) return;
+        if (!HasProducts || point == null || state == State.Leaving || state == State.WaitingAtScanner) return;
         state = State.GoingToConveyor;
         SetDestination(point.position);
     }
 
-    private void PlaceProductOnConveyor()
+    private bool PlaceProductOnConveyor()
     {
         if (carriedProducts.Count == 0 || owner.ScannerPoint == null)
         {
-            Debug.LogWarning("[CustomerAgent] Customer reached ScannerPoint without products or scanner point.");
-            return;
+            Debug.LogWarning("[CustomerAgent] Empty customer or missing ScannerPoint; checkout entry blocked.");
+            return false;
         }
 
         conveyorProducts.Clear();
@@ -254,8 +268,10 @@ public class CustomerAgent : MonoBehaviour
         }
 
         carriedProducts.Clear();
+        if (conveyorProducts.Count == 0) return false;
         ArrangeConveyorProducts();
         Debug.Log("[CustomerAgent] Customer placed " + conveyorProducts.Count + " products in the checkout queue (max 3 visible on the belt).");
+        return true;
     }
 
     /// <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
