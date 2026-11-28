@@ -28,7 +28,7 @@ public class CustomerAgent : MonoBehaviour
     public bool HasProducts => carriedProducts.Exists(product => product != null) || conveyorProducts.Exists(product => product != null);
     public IReadOnlyList<ProductItem> ConveyorProducts => conveyorProducts;
 
-    public void SetQueueNumber(int number) { QueueNumber = number; gameObject.name = number > 0 ? \"Customer \" + number : \"Customer Shopping\"; }
+    public void SetQueueNumber(int number) { QueueNumber = number; gameObject.name = number > 0 ? "Customer " + number : "Customer Shopping"; }
 
     public void Initialize(CustomerSystem system, Vector3 spawnPosition, Color outfitColor)
     {
