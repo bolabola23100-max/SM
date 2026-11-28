@@ -204,8 +204,10 @@ public class CustomerAgent : MonoBehaviour
 
     private void LeaveWithoutPurchase()
     {
+        if (state == State.Leaving) return;
+        owner?.NotifyCustomerLeaving(this);
         state = State.Leaving;
-        SetDestination(owner.GetExitPosition());
+        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
 
     private void GoToQueue()
@@ -323,6 +325,6 @@ public class CustomerAgent : MonoBehaviour
         conveyorProducts.Clear();
         scannedConveyorProducts.Clear();
         carriedProducts.Clear();
-        SetDestination(owner.GetExitPosition());
+        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
 }
