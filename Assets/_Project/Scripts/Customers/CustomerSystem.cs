@@ -131,6 +131,12 @@ public class CustomerSystem : MonoBehaviour
 
     public void NotifyCustomerWaiting(CustomerAgent customer)
     {
+        if (customer == null || !customer.HasProducts)
+        {
+            Debug.LogWarning("[CustomerSystem] Empty customer was rejected from checkout queue.");
+            customer?.LeaveAfterPayment();
+            return;
+        }
         if (customers.Count > 0 && customers[0] == customer)
             SendFrontCustomerToScanner();
         Debug.Log("[CustomerSystem] Customer reached the checkout queue.");
@@ -145,7 +151,7 @@ public class CustomerSystem : MonoBehaviour
     {
         if (customers.Count == 0 || ScannerPoint == null) return;
         CustomerAgent front = customers[0];
-        if (front != null && front.IsWaitingInQueue)
+        if (front != null && front.IsWaitingInQueue && front.HasProducts)
             front.GoToConveyor(ScannerPoint);
     }
 
