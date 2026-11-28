@@ -10,6 +10,7 @@ public class CustomerAgent : MonoBehaviour
     private State state;
     private CustomerSystem owner;
     private NavMeshAgent navAgent;
+    private Animator customerAnimator;
     private Transform carryPoint;
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
@@ -38,7 +39,12 @@ public class CustomerAgent : MonoBehaviour
         transform.position = spawnPosition;
 
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
-        if (capsule != null) capsule.height = 1.8f;
+        if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
+        capsule.height = 1.8f;
+        capsule.radius = 0.3f;
+
+        customerAnimator = GetComponentInChildren<Animator>();
+        if (customerAnimator != null) customerAnimator.applyRootMotion = false;
 
         Renderer bodyRenderer = GetComponent<Renderer>();
         if (bodyRenderer != null)
@@ -52,7 +58,8 @@ public class CustomerAgent : MonoBehaviour
         carryPoint.SetParent(transform, false);
         carryPoint.localPosition = new Vector3(0f, 0.55f, 0.48f);
 
-        navAgent = gameObject.AddComponent<NavMeshAgent>();
+        navAgent = GetComponent<NavMeshAgent>();
+        if (navAgent == null) navAgent = gameObject.AddComponent<NavMeshAgent>();
         navAgent.speed = moveSpeed;
         navAgent.angularSpeed = 360f;
         navAgent.acceleration = 8f;
@@ -76,6 +83,7 @@ public class CustomerAgent : MonoBehaviour
 
     private void Update()
     {
+        UpdateAnimation();
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner) return;
 
         if (state == State.WaitingForQueueSlot)
@@ -167,6 +175,17 @@ public class CustomerAgent : MonoBehaviour
                     Quaternion.LookRotation(direction.normalized), 8f * Time.deltaTime);
             }
         }
+    }
+
+    private void UpdateAnimation()
+    {
+        if (customerAnimator == null) return;
+        float movementSpeed = 0f;
+        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh && !navAgent.isStopped)
+            movementSpeed = navAgent.velocity.magnitude;
+        else if (state != State.WaitingInQueue && state != State.WaitingAtScanner && state != State.WaitingForStock && state != State.WaitingForQueueSlot)
+            movementSpeed = moveSpeed;
+        customerAnimator.SetFloat("Speed", movementSpeed);
     }
 
     private bool HasReachedDestination()
