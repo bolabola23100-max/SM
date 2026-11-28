@@ -140,8 +140,7 @@ public class CustomerSystem : MonoBehaviour
         if (customer == null) return;
         if (!customer.HasProducts)
         {
-            Debug.LogWarning("[CustomerSystem] Empty customer was rejected from checkout queue.");
-            customer.LeaveAfterPayment();
+            Debug.LogWarning("[CustomerSystem] Customer has no products and cannot join checkout yet.");
             return;
         }
 
@@ -224,18 +223,6 @@ public class CustomerSystem : MonoBehaviour
         }
     }
 
-    public void NotifyCustomerLeaving(CustomerAgent customer)
-    {
-        if (customer == null) return;
-        bool wasFront = checkoutQueue.Count > 0 && checkoutQueue[0] == customer;
-        checkoutQueue.Remove(customer);
-        if (wasFront)
-        {
-            RefreshQueuePositions();
-            SendFrontCustomerToScanner();
-        }
-    }
-
     private void RefreshQueuePositions()
     {
         checkoutQueue.RemoveAll(customer => customer == null);
@@ -247,7 +234,7 @@ public class CustomerSystem : MonoBehaviour
     public void RemoveCustomer(CustomerAgent customer)
     {
         if (customer == null) return;
-        NotifyCustomerLeaving(customer);
+        checkoutQueue.Remove(customer);
         customers.Remove(customer);
     }
 
