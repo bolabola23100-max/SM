@@ -20,6 +20,8 @@ public class CustomerAgent : MonoBehaviour
     private Vector3 directTarget;
     private ShelfZone currentShelf;
     private float stockRetryTimer;
+    private float noStockWaitTimer;
+    private const float NoStockLeaveDelay = 6f;
     private float queueRetryTimer;
     public int QueueNumber { get; private set; }
 
@@ -96,13 +98,21 @@ public class CustomerAgent : MonoBehaviour
 
         if (state == State.WaitingForStock)
         {
+            noStockWaitTimer -= Time.deltaTime;
             stockRetryTimer -= Time.deltaTime;
+            if (noStockWaitTimer <= 0f)
+            {
+                Debug.Log("[CustomerAgent] No products found after browsing; customer is leaving.");
+                LeaveWithoutPurchase();
+                return;
+            }
             if (stockRetryTimer <= 0f)
             {
                 ShelfZone availableShelf = owner != null ? owner.GetRandomStockedShelf() : null;
                 if (availableShelf != null) GoToShelf(availableShelf);
-                else stockRetryTimer = 2f;
+                else { WanderAroundStore(); stockRetryTimer = 2f; }
             }
+            if (HasReachedDestination()) WanderAroundStore();
             return;
         }
 
@@ -240,7 +250,33 @@ public class CustomerAgent : MonoBehaviour
     private void WaitForStock()
     {
         state = State.WaitingForStock;
-        stockRetryTimer = 2f;
+        stockRetryTimer = 0.1f;
+        noStockWaitTimer = NoStockLeaveDelay;
+        WanderAroundStore();
+    }
+
+    private void WanderAroundStore()
+    {
+        // Visit nearby shelf fronts even when their shelves are empty, as if browsing.
+        ShelfZone[] shelves = FindObjectsOfType<ShelfZone>();
+        if (shelves != null && shelves.Length > 0)
+        {
+            ShelfZone target = shelves[Random.Range(0, shelves.Length)];
+            if (target != null) SetDestination(target.transform.position + target.transform.forward * 0.65f);
+            return;
+        }
+        Vector3 randomOffset = Random.insideUnitSphere * 3f;
+        randomOffset.y = 0f;
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(transform.position + randomOffset, out hit, 4f, NavMesh.AllAreas))
+            SetDestination(hit.position);
+    }
+
+    private void LeaveWithoutPurchase()
+    {
+        if (state == State.Leaving) return;
+        state = State.Leaving;
+        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
 
     public void WaitForQueueSlot()
