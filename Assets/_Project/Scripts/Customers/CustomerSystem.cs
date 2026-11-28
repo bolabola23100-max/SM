@@ -8,7 +8,7 @@ public class CustomerSystem : MonoBehaviour
 
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
-    [Range(1, 8)] public int maxCustomers = 4;
+    [Range(1, 3)] public int maxCustomers = 3;
     [Min(0.4f)] public float queueSpacing = 0.85f;
 
     private Transform spawnPoint;
@@ -17,6 +17,8 @@ public class CustomerSystem : MonoBehaviour
     public Transform ScannerPoint { get; private set; }
 
     private readonly List<CustomerAgent> customers = new List<CustomerAgent>();
+    // Only customers who have finished shopping are placed here, in arrival order.
+    private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
     private float spawnTimer = 3f;
     private readonly Color[] customerColors =
     {
@@ -92,8 +94,8 @@ public class CustomerSystem : MonoBehaviour
 
     public int GetRandomProductCount()
     {
-        // Inclusive range: each customer randomly wants between one and four items.
-        return Random.Range(1, 5);
+        // Inclusive range: each customer randomly wants between one and five items.
+        return Random.Range(1, 6);
     }
 
     public ShelfZone GetRandomStockedShelf()
@@ -116,7 +118,7 @@ public class CustomerSystem : MonoBehaviour
             return transform.position;
         }
 
-        int index = Mathf.Max(0, customers.IndexOf(customer));
+        int index = Mathf.Max(0, checkoutQueue.IndexOf(customer));
         Vector3 position = queuePoint.position - queuePoint.forward * (index * queueSpacing);
         position.y = customer != null ? customer.transform.position.y : queuePoint.position.y;
         return position;
@@ -131,15 +133,24 @@ public class CustomerSystem : MonoBehaviour
 
     public void NotifyCustomerWaiting(CustomerAgent customer)
     {
-        if (customer == null || !customer.HasProducts)
+        if (customer == null) return;
+        if (!customer.HasProducts)
         {
             Debug.LogWarning("[CustomerSystem] Empty customer was rejected from checkout queue.");
-            customer?.LeaveAfterPayment();
+            customer.LeaveAfterPayment();
             return;
         }
-        if (customers.Count > 0 && customers[0] == customer)
+
+        checkoutQueue.Remove(customer);
+        checkoutQueue.Add(customer);
+        // Keep queue membership independent from shoppers still browsing the store.
+        for (int i = 0; i < checkoutQueue.Count; i++)
+            if (checkoutQueue[i] != null && checkoutQueue[i] != customer)
+                checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+
+        if (checkoutQueue.Count > 0 && checkoutQueue[0] == customer)
             SendFrontCustomerToScanner();
-        Debug.Log("[CustomerSystem] Customer reached the checkout queue.");
+        Debug.Log("[CustomerSystem] Customer joined checkout queue. Queue size: " + checkoutQueue.Count);
     }
 
     public void NotifyCustomerAtScanner(CustomerAgent customer)
@@ -149,31 +160,35 @@ public class CustomerSystem : MonoBehaviour
 
     private void SendFrontCustomerToScanner()
     {
-        if (customers.Count == 0 || ScannerPoint == null) return;
-        CustomerAgent front = customers[0];
+        checkoutQueue.RemoveAll(customer => customer == null);
+        if (checkoutQueue.Count == 0 || ScannerPoint == null) return;
+        CustomerAgent front = checkoutQueue[0];
         if (front != null && front.IsWaitingInQueue && front.HasProducts)
             front.GoToConveyor(ScannerPoint);
     }
 
     public bool IsFrontCustomerProduct(ProductItem item)
     {
-        if (item == null || customers.Count == 0) return false;
-        CustomerAgent front = customers[0];
+        checkoutQueue.RemoveAll(customer => customer == null);
+        if (item == null || checkoutQueue.Count == 0) return false;
+        CustomerAgent front = checkoutQueue[0];
         return front != null && front.IsWaitingAtScanner && front.ConveyorProducts.Contains(item);
     }
 
     public void NotifyProductScanned(ProductItem product)
     {
-        if (customers.Count == 0 || product == null) return;
-        CustomerAgent front = customers[0];
+        checkoutQueue.RemoveAll(customer => customer == null);
+        if (checkoutQueue.Count == 0 || product == null) return;
+        CustomerAgent front = checkoutQueue[0];
         if (front != null && front.IsWaitingAtScanner && front.ConveyorProducts.Contains(product))
             front.OnProductScanned(product);
     }
 
     public bool AreAllFrontCustomerProductsScanned(ICollection<ProductItem> scannedItems)
     {
-        if (customers.Count == 0 || scannedItems == null) return false;
-        CustomerAgent front = customers[0];
+        checkoutQueue.RemoveAll(customer => customer == null);
+        if (checkoutQueue.Count == 0 || scannedItems == null) return false;
+        CustomerAgent front = checkoutQueue[0];
         if (front == null || !front.IsWaitingAtScanner || front.ConveyorProducts.Count == 0) return false;
 
         foreach (ProductItem product in front.ConveyorProducts)
@@ -186,28 +201,51 @@ public class CustomerSystem : MonoBehaviour
     public void NotifySaleCompleted(bool frontCustomerProductsWereScanned)
     {
         customers.RemoveAll(customer => customer == null);
-        if (!frontCustomerProductsWereScanned || customers.Count == 0)
+        checkoutQueue.RemoveAll(customer => customer == null);
+        if (!frontCustomerProductsWereScanned || checkoutQueue.Count == 0)
         {
             Debug.Log("[CustomerSystem] Sale did not include the front customer's conveyor product; queue unchanged.");
             return;
         }
 
-        CustomerAgent frontCustomer = customers[0];
+        CustomerAgent frontCustomer = checkoutQueue[0];
         if (frontCustomer != null && frontCustomer.IsWaitingAtScanner)
         {
+            checkoutQueue.RemoveAt(0);
             frontCustomer.LeaveAfterPayment();
-            customers.RemoveAt(0);
             Debug.Log("[CustomerSystem] Front customer paid and is leaving.");
 
-            for (int i = 0; i < customers.Count; i++)
-                if (customers[i] != null)
-                    customers[i].MoveForwardInQueue(GetQueuePosition(customers[i]));
-
+            RefreshQueuePositions();
             SendFrontCustomerToScanner();
         }
     }
 
-    public void RemoveCustomer(CustomerAgent customer) => customers.Remove(customer);
+    public void NotifyCustomerLeaving(CustomerAgent customer)
+    {
+        if (customer == null) return;
+        bool wasFront = checkoutQueue.Count > 0 && checkoutQueue[0] == customer;
+        checkoutQueue.Remove(customer);
+        if (wasFront)
+        {
+            RefreshQueuePositions();
+            SendFrontCustomerToScanner();
+        }
+    }
+
+    private void RefreshQueuePositions()
+    {
+        checkoutQueue.RemoveAll(customer => customer == null);
+        for (int i = 1; i < checkoutQueue.Count; i++)
+            if (checkoutQueue[i] != null)
+                checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+    }
+
+    public void RemoveCustomer(CustomerAgent customer)
+    {
+        if (customer == null) return;
+        NotifyCustomerLeaving(customer);
+        customers.Remove(customer);
+    }
 
     private void OnDestroy()
     {
