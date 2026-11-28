@@ -20,6 +20,7 @@ public class CustomerSystem : MonoBehaviour
     private readonly List<CustomerAgent> customers = new List<CustomerAgent>();
     // Only customers who have finished shopping are placed here, in arrival order.
     private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
+    private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
     private readonly Color[] customerColors =
     {
@@ -137,26 +138,32 @@ public class CustomerSystem : MonoBehaviour
         return transform.position;
     }
 
+    public bool TryJoinQueue(CustomerAgent customer)
+    {
+        if (customer == null || !customer.HasProducts) return false;
+        if (checkoutQueue.Contains(customer)) return true;
+        if (checkoutQueue.Count >= maxCheckoutQueue)
+        {
+            if (!queueWaiters.Contains(customer)) queueWaiters.Add(customer);
+            customer.WaitForQueueSlot();
+            UpdateQueueNumbers();
+            return false;
+        }
+        queueWaiters.Remove(customer);
+        checkoutQueue.Add(customer);
+        UpdateQueueNumbers();
+        for (int i = 1; i < checkoutQueue.Count; i++)
+            if (checkoutQueue[i] != null) checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+        if (checkoutQueue.Count == 1) SendFrontCustomerToScanner();
+        Debug.Log("[CustomerSystem] Customer admitted to checkout queue. Queue size: " + checkoutQueue.Count);
+        return true;
+    }
+
     public void NotifyCustomerWaiting(CustomerAgent customer)
     {
-        if (customer == null) return;
-        if (!customer.HasProducts)
-        {
-            Debug.LogWarning("[CustomerSystem] Customer has no products and cannot join checkout yet.");
-            return;
-        }
-
-        checkoutQueue.Remove(customer);
-        checkoutQueue.Add(customer);
-        // Keep queue membership independent from shoppers still browsing the store.
-        for (int i = 0; i < checkoutQueue.Count; i++)
-            if (checkoutQueue[i] != null && checkoutQueue[i] != customer)
-                checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
-
-        UpdateQueueNumbers();
-        if (checkoutQueue.Count > 0 && checkoutQueue[0] == customer)
-            SendFrontCustomerToScanner();
-        Debug.Log("[CustomerSystem] Customer joined checkout queue. Queue size: " + checkoutQueue.Count);
+        if (customer == null || !customer.HasProducts) return;
+        if (!checkoutQueue.Contains(customer)) TryJoinQueue(customer);
+        else if (checkoutQueue.Count > 0 && checkoutQueue[0] == customer) SendFrontCustomerToScanner();
     }
 
     public void NotifyCustomerAtScanner(CustomerAgent customer)
@@ -219,10 +226,25 @@ public class CustomerSystem : MonoBehaviour
         {
             checkoutQueue.RemoveAt(0);
             frontCustomer.LeaveAfterPayment();
+            PromoteQueueWaiter();
             Debug.Log("[CustomerSystem] Front customer paid and is leaving.");
 
             RefreshQueuePositions();
             SendFrontCustomerToScanner();
+        }
+    }
+
+    private void PromoteQueueWaiter()
+    {
+        queueWaiters.RemoveAll(c => c == null);
+        while (checkoutQueue.Count < maxCheckoutQueue && queueWaiters.Count > 0)
+        {
+            CustomerAgent next = queueWaiters[0];
+            queueWaiters.RemoveAt(0);
+            if (next == null || !next.HasProducts) continue;
+            checkoutQueue.Add(next);
+            next.MoveForwardInQueue(GetQueuePosition(next));
+            UpdateQueueNumbers();
         }
     }
 
@@ -246,6 +268,9 @@ public class CustomerSystem : MonoBehaviour
     {
         if (customer == null) return;
         checkoutQueue.Remove(customer);
+        queueWaiters.Remove(customer);
+        PromoteQueueWaiter();
+        RefreshQueuePositions();
         customers.Remove(customer);
     }
 
