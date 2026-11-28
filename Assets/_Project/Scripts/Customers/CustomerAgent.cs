@@ -20,11 +20,14 @@ public class CustomerAgent : MonoBehaviour
     private Vector3 directTarget;
     private ShelfZone currentShelf;
     private float stockRetryTimer;
+    public int QueueNumber { get; private set; }
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
     public bool IsWaitingInQueue => state == State.WaitingInQueue;
     public bool HasProducts => carriedProducts.Exists(product => product != null) || conveyorProducts.Exists(product => product != null);
     public IReadOnlyList<ProductItem> ConveyorProducts => conveyorProducts;
+
+    public void SetQueueNumber(int number) { QueueNumber = number; gameObject.name = number > 0 ? \"Customer \" + number : \"Customer Shopping\"; }
 
     public void Initialize(CustomerSystem system, Vector3 spawnPosition, Color outfitColor)
     {
