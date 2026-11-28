@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 /// <summary>Central money ledger for the supermarket economy.</summary>
 public class MoneyManager : MonoBehaviour
@@ -8,6 +9,11 @@ public class MoneyManager : MonoBehaviour
     public static MoneyManager Instance { get; private set; }
     [Serializable] public class Transaction { public string label; public float amount; public string category; public string timestamp; }
     [Serializable] private class SaveState { public float balance; public float totalRevenue; public float totalExpenses; public float discountsGiven; public List<Transaction> transactions = new List<Transaction>(); }
+
+    [Header("Money UI")]
+    [Tooltip("Drag your own TextMeshPro UI text here to display the current supermarket balance.")]
+    [SerializeField] private TMP_Text balanceText;
+    [SerializeField] private string currencyPrefix = "$";
 
     [Header("Starting Money")]
     [Min(0)] public float startingBalance = 1000f;
@@ -27,7 +33,29 @@ public class MoneyManager : MonoBehaviour
     private List<Transaction> transactions = new List<Transaction>();
     private const string SaveKey = "SM_MoneyManager_Save_v1";
 
-    private void Awake() { if (Instance != null && Instance != this) { Destroy(gameObject); return; } Instance=this; Load(); }
+    private void Awake()
+    {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+        Load();
+        RefreshBalanceText();
+    }
+
+    private void OnEnable() { Changed += RefreshBalanceText; }
+    private void OnDisable() { Changed -= RefreshBalanceText; }
+
+    /// <summary>Assign your own TextMeshPro UI object in the Inspector.</summary>
+    public void SetBalanceText(TMP_Text text)
+    {
+        balanceText = text;
+        RefreshBalanceText();
+    }
+
+    private void RefreshBalanceText()
+    {
+        if (balanceText == null) return;
+        balanceText.text = currencyPrefix + Balance.ToString("N0");
+    }
     public float ApplySupplierDiscount(float total) => Mathf.Max(0,total)*(1f-supplierDiscountPercent/100f);
     public float ApplyCustomerDiscount(float total) => Mathf.Max(0,total)*(1f-customerDiscountPercent/100f);
 
@@ -76,6 +104,12 @@ public class MoneyManager : MonoBehaviour
         // Keep history and stats, but never restore the previous balance.
         TotalRevenue=s.totalRevenue;TotalExpenses=s.totalExpenses;DiscountsGiven=s.discountsGiven;transactions=s.transactions??new List<Transaction>();
         Save();
+        Changed?.Invoke();
     }
-    public void ResetEconomy(){Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;transactions.Clear();Save();Changed?.Invoke();}
+    public void ResetEconomy()
+    {
+        Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;transactions.Clear();
+        Save();
+        Changed?.Invoke();
+    }
 }
