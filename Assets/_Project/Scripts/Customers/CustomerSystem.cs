@@ -37,6 +37,10 @@ public class CustomerSystem : MonoBehaviour
 
     private void Start()
     {
+        // Existing scenes may serialize an older value (for example 4); enforce
+        // the requested maximum of three active customers at runtime.
+        maxCustomers = Mathf.Clamp(maxCustomers, 1, 3);
+
         spawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
         // Prefer the dedicated queue marker. Support the existing scene spelling too.
         queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
