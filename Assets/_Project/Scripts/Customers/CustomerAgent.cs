@@ -191,6 +191,16 @@ public class CustomerAgent : MonoBehaviour
         if (customerAnimator == null) customerAnimator = GetComponentInChildren<Animator>(true);
         if (customerAnimator == null || !customerAnimator.enabled) return;
 
+        float measuredSpeed = 0f;
+
+        // Prefer the NavMeshAgent's real velocity; root displacement is the fallback.
+        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+        {
+            Vector3 velocity = navAgent.velocity;
+            velocity.y = 0f;
+            measuredSpeed = velocity.magnitude;
+        }
+
         if (!animationPositionInitialized)
         {
             animationLastPosition = transform.position;
@@ -199,11 +209,13 @@ public class CustomerAgent : MonoBehaviour
 
         Vector3 displacement = transform.position - animationLastPosition;
         displacement.y = 0f;
-        float measuredSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        float transformSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
         animationLastPosition = transform.position;
 
-        // Drive the Animator from actual root movement, including the fallback movement path.
-        customerAnimator.SetFloat("Speed", measuredSpeed, 0.15f, Time.deltaTime);
+        if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
+            measuredSpeed = transformSpeed;
+
+        customerAnimator.SetFloat("Speed", measuredSpeed, 0.1f, Time.deltaTime);
     }
 
     private bool HasReachedDestination()
