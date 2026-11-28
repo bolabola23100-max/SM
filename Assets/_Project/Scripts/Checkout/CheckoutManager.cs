@@ -33,6 +33,8 @@ public class CheckoutManager : MonoBehaviour
     private Camera playerCamera;
     private Transform baggingPoint;
     private int baggedProductCount;
+    // Prevents a second payment call from committing the same scanned cart twice.
+    private bool saleProcessing;
 
     private readonly Dictionary<ProductItem, ScannedProduct> scannedProducts = new Dictionary<ProductItem, ScannedProduct>();
     private GameObject salesCanvas;
@@ -273,6 +275,9 @@ public class CheckoutManager : MonoBehaviour
             return false;
         }
 
+        if (scannedProducts.Count == 0)
+            saleProcessing = false; // A new cart starts a new transaction.
+
         float price = Mathf.Max(0f, product.MarketPrice);
         scannedProducts.Add(product, new ScannedProduct { item = product, price = price });
 
@@ -350,6 +355,12 @@ public class CheckoutManager : MonoBehaviour
 
     public void CompleteSale()
     {
+        if (saleProcessing)
+        {
+            SetStatus("This payment is already being processed.");
+            return;
+        }
+
         if (!active || scannedProducts.Count == 0)
         {
             SetStatus("Scan at least one product before payment.");
@@ -412,7 +423,9 @@ public class CheckoutManager : MonoBehaviour
             return;
         }
 
-        // Record the payment exactly once before clearing the cart.
+        // Lock this cart before touching the balance. Repeated button calls cannot
+        // register the same transaction again; the next scanned cart unlocks it.
+        saleProcessing = true;
         money.AddRevenue(finalTotal, "Checkout sale (" + soldCount + " items)", "Sale");
         if (finalTotal < originalTotal)
             money.GiveDiscount(originalTotal, finalTotal, "Customer discount");
