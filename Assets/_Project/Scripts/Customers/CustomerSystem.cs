@@ -8,7 +8,8 @@ public class CustomerSystem : MonoBehaviour
 
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
-    [Range(1, 3)] public int maxCustomers = 3;
+    [Range(3, 8)] public int maxCustomers = 6;
+    [Min(1)] public int maxCheckoutQueue = 3;
     [Min(0.4f)] public float queueSpacing = 0.85f;
 
     private Transform spawnPoint;
@@ -39,7 +40,8 @@ public class CustomerSystem : MonoBehaviour
     {
         // Existing scenes may serialize an older value (for example 4); enforce
         // the requested maximum of three active customers at runtime.
-        maxCustomers = Mathf.Clamp(maxCustomers, 1, 3);
+        maxCustomers = Mathf.Clamp(maxCustomers, 3, 8);
+        maxCheckoutQueue = Mathf.Max(1, maxCheckoutQueue);
 
         spawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
         // Prefer the dedicated queue marker. Support the existing scene spelling too.
@@ -151,6 +153,7 @@ public class CustomerSystem : MonoBehaviour
             if (checkoutQueue[i] != null && checkoutQueue[i] != customer)
                 checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
 
+        UpdateQueueNumbers();
         if (checkoutQueue.Count > 0 && checkoutQueue[0] == customer)
             SendFrontCustomerToScanner();
         Debug.Log("[CustomerSystem] Customer joined checkout queue. Queue size: " + checkoutQueue.Count);
@@ -226,9 +229,17 @@ public class CustomerSystem : MonoBehaviour
     private void RefreshQueuePositions()
     {
         checkoutQueue.RemoveAll(customer => customer == null);
+        UpdateQueueNumbers();
         for (int i = 1; i < checkoutQueue.Count; i++)
             if (checkoutQueue[i] != null)
                 checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+    }
+
+    private void UpdateQueueNumbers()
+    {
+        checkoutQueue.RemoveAll(customer => customer == null);
+        for (int i = 0; i < checkoutQueue.Count; i++)
+            checkoutQueue[i].SetQueueNumber(i + 1);
     }
 
     public void RemoveCustomer(CustomerAgent customer)
