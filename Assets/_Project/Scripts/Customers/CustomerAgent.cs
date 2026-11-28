@@ -11,6 +11,8 @@ public class CustomerAgent : MonoBehaviour
     private CustomerSystem owner;
     private NavMeshAgent navAgent;
     private Animator customerAnimator;
+    private Vector3 animationLastPosition;
+    private bool animationPositionInitialized;
     private Transform carryPoint;
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
@@ -43,8 +45,15 @@ public class CustomerAgent : MonoBehaviour
         capsule.height = 1.8f;
         capsule.radius = 0.3f;
 
-        customerAnimator = GetComponentInChildren<Animator>();
-        if (customerAnimator != null) customerAnimator.applyRootMotion = false;
+        customerAnimator = GetComponentInChildren<Animator>(true);
+        if (customerAnimator != null)
+        {
+            customerAnimator.applyRootMotion = false;
+            customerAnimator.speed = 1f;
+            animationLastPosition = transform.position;
+            animationPositionInitialized = true;
+        }
+        else Debug.LogWarning("[CustomerAgent] No Animator found under customer prefab root.");
 
         Renderer bodyRenderer = GetComponent<Renderer>();
         if (bodyRenderer != null)
@@ -179,13 +188,22 @@ public class CustomerAgent : MonoBehaviour
 
     private void UpdateAnimation()
     {
-        if (customerAnimator == null) return;
-        float movementSpeed = 0f;
-        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh && !navAgent.isStopped)
-            movementSpeed = navAgent.velocity.magnitude;
-        else if (state != State.WaitingInQueue && state != State.WaitingAtScanner && state != State.WaitingForStock && state != State.WaitingForQueueSlot)
-            movementSpeed = moveSpeed;
-        customerAnimator.SetFloat("Speed", movementSpeed);
+        if (customerAnimator == null) customerAnimator = GetComponentInChildren<Animator>(true);
+        if (customerAnimator == null || !customerAnimator.enabled) return;
+
+        if (!animationPositionInitialized)
+        {
+            animationLastPosition = transform.position;
+            animationPositionInitialized = true;
+        }
+
+        Vector3 displacement = transform.position - animationLastPosition;
+        displacement.y = 0f;
+        float measuredSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        animationLastPosition = transform.position;
+
+        // Drive the Animator from actual root movement, including the fallback movement path.
+        customerAnimator.SetFloat("Speed", measuredSpeed, 0.15f, Time.deltaTime);
     }
 
     private bool HasReachedDestination()
