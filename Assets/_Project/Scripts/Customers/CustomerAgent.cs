@@ -5,7 +5,7 @@ using UnityEngine.AI;
 /// <summary>Temporary customer that shops, places one real product at ScannerPoint, and waits for payment.</summary>
 public class CustomerAgent : MonoBehaviour
 {
-    private enum State { GoingToShelf, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, Leaving }
+    private enum State { GoingToShelf, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, Leaving }
 
     private State state;
     private CustomerSystem owner;
@@ -19,6 +19,7 @@ public class CustomerAgent : MonoBehaviour
     private float arriveDistance = 0.35f;
     private Vector3 directTarget;
     private ShelfZone currentShelf;
+    private float stockRetryTimer;
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
     public bool IsWaitingInQueue => state == State.WaitingInQueue;
@@ -64,12 +65,24 @@ public class CustomerAgent : MonoBehaviour
         desiredProductCount = owner.GetRandomProductCount();
         ShelfZone firstShelf = owner.GetRandomStockedShelf();
         if (firstShelf != null) GoToShelf(firstShelf);
-        else LeaveWithoutPurchase();
+        else WaitForStock();
     }
 
     private void Update()
     {
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner) return;
+
+        if (state == State.WaitingForStock)
+        {
+            stockRetryTimer -= Time.deltaTime;
+            if (stockRetryTimer <= 0f)
+            {
+                ShelfZone availableShelf = owner != null ? owner.GetRandomStockedShelf() : null;
+                if (availableShelf != null) GoToShelf(availableShelf);
+                else stockRetryTimer = 2f;
+            }
+            return;
+        }
 
         if (HasReachedDestination())
         {
@@ -83,7 +96,7 @@ public class CustomerAgent : MonoBehaviour
                     else GoToQueue();
                 }
                 else if (carriedProducts.Count > 0) GoToQueue();
-                else LeaveWithoutPurchase();
+                else WaitForStock();
             }
             else if (state == State.GoingToQueue)
             {
@@ -99,8 +112,8 @@ public class CustomerAgent : MonoBehaviour
                 }
                 else
                 {
-                    Debug.LogWarning("[CustomerAgent] Empty customer was stopped before entering checkout.");
-                    LeaveWithoutPurchase();
+                    Debug.LogWarning("[CustomerAgent] Customer has no products yet; waiting for available stock.");
+                    WaitForStock();
                 }
             }
             else if (state == State.Leaving)
@@ -202,20 +215,18 @@ public class CustomerAgent : MonoBehaviour
         return Mathf.Abs(divisor) < 0.0001f ? value : value / divisor;
     }
 
-    private void LeaveWithoutPurchase()
+    private void WaitForStock()
     {
-        if (state == State.Leaving) return;
-        owner?.NotifyCustomerLeaving(this);
-        state = State.Leaving;
-        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
+        state = State.WaitingForStock;
+        stockRetryTimer = 2f;
     }
 
     private void GoToQueue()
     {
-        // Never let a customer without a real product join the checkout queue.
+        // A customer never leaves just because shelves are temporarily empty.
         if (!HasProducts)
         {
-            LeaveWithoutPurchase();
+            WaitForStock();
             return;
         }
         state = State.GoingToQueue;
@@ -240,7 +251,7 @@ public class CustomerAgent : MonoBehaviour
     {
         if (carriedProducts.Count == 0 || owner.ScannerPoint == null)
         {
-            Debug.LogWarning("[CustomerAgent] Empty customer or missing ScannerPoint; checkout entry blocked.");
+            Debug.LogWarning("[CustomerAgent] No products or missing ScannerPoint; checkout entry blocked.");
             return false;
         }
 
