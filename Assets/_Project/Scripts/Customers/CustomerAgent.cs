@@ -5,7 +5,7 @@ using UnityEngine.AI;
 /// <summary>Temporary customer that shops, places one real product at ScannerPoint, and waits for payment.</summary>
 public class CustomerAgent : MonoBehaviour
 {
-    private enum State { GoingToShelf, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, Leaving }
+    private enum State { GoingToShelf, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, WaitingForQueueSlot, Leaving }
 
     private State state;
     private CustomerSystem owner;
@@ -20,6 +20,7 @@ public class CustomerAgent : MonoBehaviour
     private Vector3 directTarget;
     private ShelfZone currentShelf;
     private float stockRetryTimer;
+    private float queueRetryTimer;
     public int QueueNumber { get; private set; }
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
@@ -74,6 +75,24 @@ public class CustomerAgent : MonoBehaviour
     private void Update()
     {
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner) return;
+
+        if (state == State.WaitingForQueueSlot)
+        {
+            queueRetryTimer -= Time.deltaTime;
+            if (queueRetryTimer <= 0f)
+            {
+                if (owner != null && owner.TryJoinQueue(this)) return;
+                ShelfZone wanderShelf = owner != null ? owner.GetRandomStockedShelf() : null;
+                if (wanderShelf != null) SetDestination(wanderShelf.transform.position + wanderShelf.transform.forward * 0.65f);
+                queueRetryTimer = 3f;
+            }
+            if (HasReachedDestination())
+            {
+                ShelfZone wanderShelf = owner != null ? owner.GetRandomStockedShelf() : null;
+                if (wanderShelf != null) SetDestination(wanderShelf.transform.position + wanderShelf.transform.forward * 0.65f);
+            }
+            return;
+        }
 
         if (state == State.WaitingForStock)
         {
@@ -222,6 +241,14 @@ public class CustomerAgent : MonoBehaviour
     {
         state = State.WaitingForStock;
         stockRetryTimer = 2f;
+    }
+
+    public void WaitForQueueSlot()
+    {
+        state = State.WaitingForQueueSlot;
+        queueRetryTimer = 2f;
+        ShelfZone shelf = owner != null ? owner.GetRandomStockedShelf() : null;
+        if (shelf != null) SetDestination(shelf.transform.position + shelf.transform.forward * 0.65f);
     }
 
     private void GoToQueue()
