@@ -6,6 +6,10 @@ public class CustomerSystem : MonoBehaviour
 {
     public static CustomerSystem Instance { get; private set; }
 
+    [Header("Customer Character Prefab")]
+    [Tooltip("Prefab containing the character model, Animator, and CustomerAgent component.")]
+    public GameObject customerPrefab;
+
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
     [Range(3, 8)] public int maxCustomers = 6;
@@ -88,15 +92,24 @@ public class CustomerSystem : MonoBehaviour
     {
         if (spawnPoint == null) return;
 
-        GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        body.name = "TemporaryCustomer";
-        body.transform.localScale = new Vector3(0.62f, 0.9f, 0.62f);
-        body.transform.position = spawnPoint.position + Vector3.up * 0.9f;
+        if (customerPrefab == null)
+        {
+            Debug.LogError("[CustomerSystem] Assign your customer character prefab in the Inspector.");
+            return;
+        }
 
-        CustomerAgent agent = body.AddComponent<CustomerAgent>();
+        GameObject body = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
+        body.name = "Customer";
+        CustomerAgent agent = body.GetComponent<CustomerAgent>();
+        if (agent == null)
+        {
+            Debug.LogError("[CustomerSystem] Customer prefab is missing CustomerAgent.");
+            Destroy(body);
+            return;
+        }
         customers.Add(agent);
         agent.Initialize(this, body.transform.position, customerColors[Random.Range(0, customerColors.Length)]);
-        Debug.Log("[CustomerSystem] Temporary customer spawned.");
+        Debug.Log("[CustomerSystem] Character customer spawned.");
     }
 
     public int GetRandomProductCount()
