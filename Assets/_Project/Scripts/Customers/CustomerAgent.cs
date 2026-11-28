@@ -167,7 +167,7 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.Leaving)
             {
-                owner.RemoveCustomer(this);
+                if (owner != null) owner.RemoveCustomer(this);
                 Destroy(gameObject);
             }
             return;
@@ -215,7 +215,7 @@ public class CustomerAgent : MonoBehaviour
         if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
             measuredSpeed = transformSpeed;
 
-        customerAnimator.SetFloat("Speed", measuredSpeed, 0.1f, Time.deltaTime);
+        // Feed a stable normalized movement value to the Animator blend/transition parameter.\n        customerAnimator.SetFloat("Speed", Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
     }
 
     private bool HasReachedDestination()
