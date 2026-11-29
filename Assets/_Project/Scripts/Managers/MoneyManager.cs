@@ -54,8 +54,16 @@ public class MoneyManager : MonoBehaviour
     private void RefreshBalanceText()
     {
         if (balanceText == null) return;
-        balanceText.text = currencyPrefix + Balance.ToString("N0");
+        balanceText.text = currencyPrefix + FormatCompactMoney(Balance);
     }
+    private static string FormatCompactMoney(float amount)
+    {
+        if (amount >= 1_000_000_000f) return (amount / 1_000_000_000f).ToString("0.##") + "B";
+        if (amount >= 1_000_000f) return (amount / 1_000_000f).ToString("0.##") + "M";
+        if (amount >= 1_000f) return (amount / 1_000f).ToString("0.##") + "K";
+        return amount.ToString("0.##");
+    }
+
     public float ApplySupplierDiscount(float total) => Mathf.Max(0,total)*(1f-supplierDiscountPercent/100f);
     public float ApplyCustomerDiscount(float total) => Mathf.Max(0,total)*(1f-customerDiscountPercent/100f);
 
