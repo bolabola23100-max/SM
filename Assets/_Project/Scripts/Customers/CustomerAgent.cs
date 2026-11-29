@@ -42,15 +42,14 @@ public class CustomerAgent : MonoBehaviour
         owner = system;
         transform.position = spawnPosition;
 
-        IgnorePlayerCollisions();
-
+        // Ensure the root collider exists BEFORE ignoring player collisions.
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
         if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
         capsule.height = 1.8f;
         capsule.radius = 0.3f;
-        // The CapsuleCollider is added and sized manually on the prefab; nothing is created here.
-        if (GetComponent<Collider>() == null)
-            Debug.LogWarning("[CustomerAgent] No Collider on the customer prefab. Add a CapsuleCollider manually.");
+
+        // Ignore every collider pair after all customer colliders are present.
+        IgnorePlayerCollisions();
 
         customerAnimator = GetComponentInChildren<Animator>(true);
         if (customerAnimator != null)
