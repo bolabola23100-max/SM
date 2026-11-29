@@ -50,7 +50,6 @@ public class GameClockUI : MonoBehaviour
     {
         if (clock == null || clockText == null) return;
 
-        clockText.text = "Day " + clock.Day.ToString("00") +
-                         "  |  " + clock.GetTimeText();
+        clockText.text = clock.GetTimeText() + "\nDay " + clock.Day.ToString("00");
     }
 }
