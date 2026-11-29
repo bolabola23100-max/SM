@@ -115,7 +115,9 @@ public class CustomerAgent : MonoBehaviour
                     Physics.IgnoreCollision(customerCollider, playerCollider, true);
             }
         }
-    // / <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
+    }
+
+    /// <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
     private void CacheSpeedParameter()
     {
         hasSpeedParameter = false;
@@ -455,7 +457,7 @@ public class CustomerAgent : MonoBehaviour
         return true;
     }
 
-    // / <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
+    /// <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
     public void OnProductScanned(ProductItem product)
     {
         if (product == null || !conveyorProducts.Contains(product)) return;
