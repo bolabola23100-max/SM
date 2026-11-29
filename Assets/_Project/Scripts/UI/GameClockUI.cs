@@ -50,11 +50,7 @@ public class GameClockUI : MonoBehaviour
     {
         if (clock == null || clockText == null) return;
 
-        string period = clock.TimeOfDay >= 19f ? "NIGHT" :
-                        clock.TimeOfDay >= 17f ? "EVENING" : "DAY";
-
-        clockText.text = "DAY " + clock.Day.ToString("00") +
-                         "   |   " + clock.GetTimeText() +
-                         "   |   " + period;
+        clockText.text = "Day " + clock.Day.ToString("00") +
+                         "  |  " + clock.GetTimeText();
     }
 }
