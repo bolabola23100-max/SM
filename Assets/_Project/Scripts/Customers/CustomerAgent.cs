@@ -40,6 +40,8 @@ public class CustomerAgent : MonoBehaviour
         owner = system;
         transform.position = spawnPosition;
 
+        IgnorePlayerCollisions();
+
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
         if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
         capsule.height = 1.8f;
@@ -88,6 +90,25 @@ public class CustomerAgent : MonoBehaviour
         ShelfZone firstShelf = owner.GetRandomStockedShelf();
         if (firstShelf != null) GoToShelf(firstShelf);
         else WaitForStock();
+    }
+
+    // Customers should not physically block the player, or be pushed by the player.
+    private void IgnorePlayerCollisions()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return;
+
+        Collider[] customerColliders = GetComponentsInChildren<Collider>(true);
+        Collider[] playerColliders = player.GetComponentsInChildren<Collider>(true);
+        foreach (Collider customerCollider in customerColliders)
+        {
+            if (customerCollider == null) continue;
+            foreach (Collider playerCollider in playerColliders)
+            {
+                if (playerCollider != null && customerCollider != playerCollider)
+                    Physics.IgnoreCollision(customerCollider, playerCollider, true);
+            }
+        }
     }
 
     private void Update()
