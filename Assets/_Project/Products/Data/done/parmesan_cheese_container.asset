@@ -19,10 +19,10 @@ MonoBehaviour:
   productIcon: {fileID: 8370662878132162415, guid: 4d95cffdbd35d19408360611d4753b85, type: 3}
   buyPrice: 1
   marketPrice: 5
-  packSize: 36
+  packSize: 24
   columns: 4
   rows: 3
-  layers: 3
-  productHeight: 0.11
+  layers: 2
+  productHeight: 0.1
   rotation: {x: 0, y: 0, z: 0}
   offset: {x: 0, y: 0, z: 0}

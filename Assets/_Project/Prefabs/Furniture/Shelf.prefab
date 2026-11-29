@@ -67,7 +67,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  acceptedCategory: 0
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &3337670897904847268
 GameObject:
   m_ObjectHideFlags: 0
@@ -135,7 +137,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  acceptedCategory: 0
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &6236236069482135627
 GameObject:
   m_ObjectHideFlags: 0
@@ -203,7 +207,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  acceptedCategory: 0
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &6628677772366804981
 GameObject:
   m_ObjectHideFlags: 0
@@ -271,7 +277,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  acceptedCategory: 0
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &8231115510475392451
 GameObject:
   m_ObjectHideFlags: 0
@@ -375,6 +383,7 @@ MonoBehaviour:
   placementCollider: {fileID: 3142550801480278131}
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  outlineWidth: 0.025
 --- !u!114 &9203915020612497934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -465,7 +474,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  acceptedCategory: 0
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1001 &5430843306176822483
 PrefabInstance:
   m_ObjectHideFlags: 0

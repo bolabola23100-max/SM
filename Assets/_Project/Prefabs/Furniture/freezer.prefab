@@ -260,6 +260,7 @@ MonoBehaviour:
   placementCollider: {fileID: 3079567128319972938}
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  outlineWidth: 0.025
 --- !u!114 &7071783856581705908
 MonoBehaviour:
   m_ObjectHideFlags: 0

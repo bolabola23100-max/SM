@@ -26,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2904953830318054994}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.347, y: -0.595, z: -0.07}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.028, y: -0.588, z: -0.93}
   m_LocalScale: {x: 1.5000001, y: 1.4999999, z: 1.5000011}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7988513445589708070}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!65 &7520803094705518534
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -69,6 +69,7 @@ MonoBehaviour:
   productTag: Product
   acceptedCategory: 1
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &4050068039181697158
 GameObject:
   m_ObjectHideFlags: 0
@@ -95,13 +96,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4050068039181697158}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.347, y: 0.06, z: -0.07}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.028, y: 0.067, z: -0.93}
   m_LocalScale: {x: 1.5000001, y: 1.4999999, z: 1.5000011}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7988513445589708070}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!65 &6908513812041617784
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -138,6 +139,7 @@ MonoBehaviour:
   productTag: Product
   acceptedCategory: 1
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &4601789309570915029
 GameObject:
   m_ObjectHideFlags: 0
@@ -164,13 +166,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4601789309570915029}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.347, y: -0.959, z: -0.07}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.028, y: -0.952, z: -0.93}
   m_LocalScale: {x: 1.5000001, y: 1.4999999, z: 1.5000011}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7988513445589708070}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!65 &2179421519379857907
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -207,6 +209,7 @@ MonoBehaviour:
   productTag: Product
   acceptedCategory: 1
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1 &9040365835246892720
 GameObject:
   m_ObjectHideFlags: 0
@@ -233,13 +236,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9040365835246892720}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.347, y: -0.292, z: -0.07}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -0.028, y: -0.285, z: -0.93}
   m_LocalScale: {x: 1.5000001, y: 1.4999999, z: 1.5000011}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7988513445589708070}
-  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!65 &1828532407734953827
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -276,6 +279,7 @@ MonoBehaviour:
   productTag: Product
   acceptedCategory: 1
   maxProducts: 0
+  cleanupInterval: 1
 --- !u!1001 &3056574643636242743
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -286,15 +290,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -4271729293963697135, guid: a39acf30fbd369a4d8922aec2dddc074, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2.05
+      value: 1.6332555
       objectReference: {fileID: 0}
     - target: {fileID: -4271729293963697135, guid: a39acf30fbd369a4d8922aec2dddc074, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.695215
+      value: 1.3505948
       objectReference: {fileID: 0}
     - target: {fileID: -4271729293963697135, guid: a39acf30fbd369a4d8922aec2dddc074, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.645812
+      value: 1.311235
       objectReference: {fileID: 0}
     - target: {fileID: -4271729293963697135, guid: a39acf30fbd369a4d8922aec2dddc074, type: 3}
       propertyPath: m_LocalPosition.x
@@ -445,6 +449,7 @@ MonoBehaviour:
   placementCollider: {fileID: 3607357068634920578}
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  outlineWidth: 0.025
 --- !u!114 &2593179426362185415
 MonoBehaviour:
   m_ObjectHideFlags: 0

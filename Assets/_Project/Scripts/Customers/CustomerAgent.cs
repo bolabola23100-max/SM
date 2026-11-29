@@ -13,6 +13,8 @@ public class CustomerAgent : MonoBehaviour
     private Animator customerAnimator;
     private Vector3 animationLastPosition;
     private bool animationPositionInitialized;
+    private bool hasSpeedParameter;
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private Transform carryPoint;
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
@@ -40,12 +42,18 @@ public class CustomerAgent : MonoBehaviour
         owner = system;
         transform.position = spawnPosition;
 
+<<<<<<< Updated upstream
         IgnorePlayerCollisions();
 
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
         if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
         capsule.height = 1.8f;
         capsule.radius = 0.3f;
+=======
+        // The CapsuleCollider is added and sized manually on the prefab; nothing is created here.
+        if (GetComponent<Collider>() == null)
+            Debug.LogWarning("[CustomerAgent] No Collider on the customer prefab. Add a CapsuleCollider manually.");
+>>>>>>> Stashed changes
 
         customerAnimator = GetComponentInChildren<Animator>(true);
         if (customerAnimator != null)
@@ -54,6 +62,7 @@ public class CustomerAgent : MonoBehaviour
             customerAnimator.speed = 1f;
             animationLastPosition = transform.position;
             animationPositionInitialized = true;
+            CacheSpeedParameter();
         }
         else Debug.LogWarning("[CustomerAgent] No Animator found under customer prefab root.");
 
@@ -92,6 +101,7 @@ public class CustomerAgent : MonoBehaviour
         else WaitForStock();
     }
 
+<<<<<<< Updated upstream
     // Customers should not physically block the player, or be pushed by the player.
     private void IgnorePlayerCollisions()
     {
@@ -109,6 +119,29 @@ public class CustomerAgent : MonoBehaviour
                     Physics.IgnoreCollision(customerCollider, playerCollider, true);
             }
         }
+=======
+    /// <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
+    private void CacheSpeedParameter()
+    {
+        hasSpeedParameter = false;
+        if (customerAnimator == null || customerAnimator.runtimeAnimatorController == null)
+        {
+            Debug.LogWarning("[CustomerAgent] Animator has no Controller assigned.");
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in customerAnimator.parameters)
+        {
+            if (parameter.nameHash == SpeedHash && parameter.type == AnimatorControllerParameterType.Float)
+            {
+                hasSpeedParameter = true;
+                break;
+            }
+        }
+
+        if (!hasSpeedParameter)
+            Debug.LogWarning("[CustomerAgent] Animator Controller has no Float parameter named 'Speed' (case-sensitive).");
+>>>>>>> Stashed changes
     }
 
     private void Update()
@@ -209,8 +242,12 @@ public class CustomerAgent : MonoBehaviour
 
     private void UpdateAnimation()
     {
-        if (customerAnimator == null) customerAnimator = GetComponentInChildren<Animator>(true);
-        if (customerAnimator == null || !customerAnimator.enabled) return;
+        if (customerAnimator == null)
+        {
+            customerAnimator = GetComponentInChildren<Animator>(true);
+            if (customerAnimator != null) CacheSpeedParameter();
+        }
+        if (customerAnimator == null || !customerAnimator.enabled || !hasSpeedParameter) return;
 
         float measuredSpeed = 0f;
 
@@ -236,7 +273,8 @@ public class CustomerAgent : MonoBehaviour
         if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
             measuredSpeed = transformSpeed;
 
-        // Feed a stable normalized movement value to the Animator blend/transition parameter.\n        customerAnimator.SetFloat("Speed", Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
+        // Feed a stable movement value to the Animator blend/transition parameter.
+        customerAnimator.SetFloat(SpeedHash, Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
     }
 
     private bool HasReachedDestination()
