@@ -42,18 +42,15 @@ public class CustomerAgent : MonoBehaviour
         owner = system;
         transform.position = spawnPosition;
 
-<<<<<<< Updated upstream
         IgnorePlayerCollisions();
 
         CapsuleCollider capsule = GetComponent<CapsuleCollider>();
         if (capsule == null) capsule = gameObject.AddComponent<CapsuleCollider>();
         capsule.height = 1.8f;
         capsule.radius = 0.3f;
-=======
         // The CapsuleCollider is added and sized manually on the prefab; nothing is created here.
         if (GetComponent<Collider>() == null)
             Debug.LogWarning("[CustomerAgent] No Collider on the customer prefab. Add a CapsuleCollider manually.");
->>>>>>> Stashed changes
 
         customerAnimator = GetComponentInChildren<Animator>(true);
         if (customerAnimator != null)
@@ -101,7 +98,6 @@ public class CustomerAgent : MonoBehaviour
         else WaitForStock();
     }
 
-<<<<<<< Updated upstream
     // Customers should not physically block the player, or be pushed by the player.
     private void IgnorePlayerCollisions()
     {
@@ -119,8 +115,7 @@ public class CustomerAgent : MonoBehaviour
                     Physics.IgnoreCollision(customerCollider, playerCollider, true);
             }
         }
-=======
-    /// <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
+    // / <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
     private void CacheSpeedParameter()
     {
         hasSpeedParameter = false;
@@ -141,7 +136,6 @@ public class CustomerAgent : MonoBehaviour
 
         if (!hasSpeedParameter)
             Debug.LogWarning("[CustomerAgent] Animator Controller has no Float parameter named 'Speed' (case-sensitive).");
->>>>>>> Stashed changes
     }
 
     private void Update()
@@ -461,7 +455,7 @@ public class CustomerAgent : MonoBehaviour
         return true;
     }
 
-    /// <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
+    // / <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
     public void OnProductScanned(ProductItem product)
     {
         if (product == null || !conveyorProducts.Contains(product)) return;
