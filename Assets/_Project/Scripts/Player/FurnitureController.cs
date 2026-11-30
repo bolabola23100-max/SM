@@ -8,9 +8,31 @@ public class FurnitureController : MonoBehaviour
     [Header("Settings")]
     public float interactionDistance = 4f;
 
+    [Header("UI")]
+    [Tooltip("Cancel button stays hidden until furniture is actually picked up with Hold.")]
+    public GameObject cancelButton;
+
     private ShelfPlacement heldShelf;
+    private ShelfPlacement availableShelf;
 
     public bool IsHoldingShelf => heldShelf != null;
+
+    private void Awake()
+    {
+        if (cancelButton == null)
+        {
+            GameObject found = GameObject.Find("CancelButton");
+            if (found != null) cancelButton = found;
+        }
+
+        SetCancelButtonVisible(false);
+    }
+
+    private void SetCancelButtonVisible(bool visible)
+    {
+        if (cancelButton != null && cancelButton.activeSelf != visible)
+            cancelButton.SetActive(visible);
+    }
 
     /// <summary>Registers newly unpacked furniture as the active placement preview.</summary>
     public void BeginHolding(ShelfPlacement shelf)
@@ -18,14 +40,13 @@ public class FurnitureController : MonoBehaviour
         if (shelf == null)
             return;
 
-        if (heldShelf != null && heldShelf != shelf)
-            heldShelf.CancelPlacement();
-
+        // Unpacking a carton only makes the furniture available to pick up.
+        // It must remain on the ground until the player holds the Interact button.
+        availableShelf = shelf;
         if (playerCamera != null)
-            shelf.playerCamera = playerCamera;
-        heldShelf = shelf;
-        if (!heldShelf.IsHeld())
-            heldShelf.PickUp();
+            availableShelf.playerCamera = playerCamera;
+
+        SetCancelButtonVisible(false);
     }
 
     public void HoldButton()
@@ -43,6 +64,7 @@ public class FurnitureController : MonoBehaviour
         {
             heldShelf.ConfirmPlacement();
             heldShelf = null;
+            SetCancelButtonVisible(false);
         }
     }
 
@@ -69,6 +91,9 @@ public class FurnitureController : MonoBehaviour
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
+        if (availableShelf == shelf)
+            availableShelf = null;
+        SetCancelButtonVisible(true);
     }
 
     public void RotateButton()
@@ -84,5 +109,6 @@ public class FurnitureController : MonoBehaviour
 
         heldShelf.CancelPlacement();
         heldShelf = null;
+        SetCancelButtonVisible(false);
     }
 }
