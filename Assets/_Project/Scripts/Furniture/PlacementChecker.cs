@@ -22,8 +22,12 @@ public class PlacementChecker : MonoBehaviour
 
     private float timer;
     private Collider shelfCollider;
+    private Collider[] furnitureColliders;
 
-    private static readonly Collider[] overlapBuffer = new Collider[64];
+    [Tooltip("Extra clearance around furniture when checking walls and obstacles.")]
+    [Min(0f)] public float collisionPadding = 0.02f;
+
+    private static readonly Collider[] overlapBuffer = new Collider[128];
     private static readonly RaycastHit[] floorHitBuffer = new RaycastHit[16];
     private static readonly Vector3[] sampleOffsets =
     {
@@ -46,7 +50,10 @@ public class PlacementChecker : MonoBehaviour
         {
             Debug.LogError("PlacementChecker: Assign the shelf's BoxCollider as Placement Collider.", this);
             enabled = false;
+            return;
         }
+
+        furnitureColliders = shelf.GetComponentsInChildren<Collider>(true);
     }
 
     private void Update()
@@ -93,22 +100,46 @@ public class PlacementChecker : MonoBehaviour
             return;
         }
 
-        int hitCount = Physics.OverlapBoxNonAlloc(center, halfExtents, overlapBuffer,
-            orientation, ~0, QueryTriggerInteraction.Ignore);
-        for (int i = 0; i < hitCount; i++)
+        // Check the bounds of every physical collider belonging to the furniture.
+        // This prevents long/wide furniture from passing through a wall even when the
+        // Inspector's main Placement Collider is smaller than the actual model.
+        if (furnitureColliders == null || furnitureColliders.Length == 0)
+            furnitureColliders = shelf.GetComponentsInChildren<Collider>(true);
+
+        foreach (Collider ownCollider in furnitureColliders)
         {
-            Collider hit = overlapBuffer[i];
-            overlapBuffer[i] = null;
-            if (hit == null || IsPartOfShelf(hit.transform) || HasTagInParents(hit.transform, floorTag))
+            if (ownCollider == null || !ownCollider.enabled || ownCollider.isTrigger)
                 continue;
 
-            if (HasTagInParents(hit.transform, wallTag) ||
-                (blockingLayers.value & (1 << hit.gameObject.layer)) != 0)
+            Bounds ownBounds = ownCollider.bounds;
+            Vector3 checkExtents = ownBounds.extents + Vector3.one * collisionPadding;
+            int hitCount = Physics.OverlapBoxNonAlloc(
+                ownBounds.center,
+                checkExtents,
+                overlapBuffer,
+                Quaternion.identity,
+                blockingLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
+            for (int i = 0; i < hitCount; i++)
             {
-                shelf.SetPlacementValidity(false);
-                return;
+                Collider hit = overlapBuffer[i];
+                overlapBuffer[i] = null;
+
+                if (hit == null || IsPartOfShelf(hit.transform) ||
+                    HasTagInParents(hit.transform, floorTag))
+                    continue;
+
+                if (HasTagInParents(hit.transform, wallTag) ||
+                    (blockingLayers.value & (1 << hit.gameObject.layer)) != 0)
+                {
+                    shelf.SetPlacementValidity(false);
+                    return;
+                }
             }
         }
+
         shelf.SetPlacementValidity(true);
     }
 
