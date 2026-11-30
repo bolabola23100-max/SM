@@ -1,1 +1,18 @@
-using System;\nusing System.Collections.Generic;\nusing UnityEngine;\n\n[Serializable]\npublic class FurnitureShopItem\n{\n    public string itemName = "Shelf";\n    [Min(0)] public float price = 100;\n    public Sprite icon;\n    public GameObject prefab;\n}\n\n[CreateAssetMenu(fileName = "FurnitureShopCatalog", menuName = "Supermarket/Furniture Shop Catalog")]\npublic class FurnitureShopCatalog : ScriptableObject\n{\n    public List<FurnitureShopItem> items = new List<FurnitureShopItem>();\n}\n
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+[Serializable]
+public class FurnitureShopItem
+{
+    public string itemName = "Shelf";
+    [Min(0)] public float price = 100;
+    public Sprite icon;
+    public GameObject prefab;
+}
+
+[CreateAssetMenu(fileName = "FurnitureShopCatalog", menuName = "Supermarket/Furniture Shop Catalog")]
+public class FurnitureShopCatalog : ScriptableObject
+{
+    public List<FurnitureShopItem> items = new List<FurnitureShopItem>();
+}
