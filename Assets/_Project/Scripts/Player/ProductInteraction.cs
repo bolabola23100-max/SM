@@ -85,6 +85,18 @@ public class ProductInteraction : MonoBehaviour
                 return;
             }
 
+            FurnitureShippingBox furnitureBox = heldProduct.GetComponent<FurnitureShippingBox>();
+            if (furnitureBox != null)
+            {
+                // First tap opens the furniture carton; the next tap releases the furniture.
+                furnitureBox.OpenAndReleaseFurniture();
+                if (furnitureBox == null || !furnitureBox.gameObject)
+                    ClearHeldState();
+                else if (furnitureBox.IsOpen)
+                    ClearHeldState();
+                return;
+            }
+
             ProductBox box = heldProduct.GetComponent<ProductBox>();
             if (box == null) return;
 
