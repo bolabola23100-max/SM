@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TrashBin
       objectReference: {fileID: 0}
+    - target: {fileID: -1594659027108166571, guid: 781fb7a554687544b87a94502e2b1306, type: 3}
+      propertyPath: m_TagString
+      value: TrashBin
+      objectReference: {fileID: 0}
     - target: {fileID: -621663133918339313, guid: 781fb7a554687544b87a94502e2b1306, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.121

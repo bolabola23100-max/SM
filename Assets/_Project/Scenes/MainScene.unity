@@ -689,17 +689,18 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 383548886}
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: 0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 568788365}
+  m_Children:
+  - {fileID: 568788365}
+  m_Father: {fileID: 1773169996}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -155.5, y: -22}
-  m_SizeDelta: {x: 115.6, y: 282}
+  m_AnchoredPosition: {x: -192.05011, y: -54.20001}
+  m_SizeDelta: {x: 80, y: 282}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &383548888
 MonoBehaviour:
@@ -714,15 +715,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.5188679, g: 0.5188679, b: 0.5188679, a: 0.45490196}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 7501387830980884940, guid: 0c7c543524064a74ea1edd2bb93675a0, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -990,17 +991,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 568788364}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 383548887}
-  m_Father: {fileID: 1773169996}
+  m_Children: []
+  m_Father: {fileID: 383548887}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -162.1, y: -64.8}
+  m_AnchoredPosition: {x: -50.599976, y: -170.95026}
   m_SizeDelta: {x: 251.1, y: 65.2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &568788366
@@ -1375,7 +1375,7 @@ GameObject:
   - component: {fileID: 1153496390}
   - component: {fileID: 1153496389}
   m_Layer: 5
-  m_Name: f
+  m_Name: GameClockText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1392,13 +1392,14 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2300000011}
+  m_Children:
+  - {fileID: 2300000011}
+  m_Father: {fileID: 1773169996}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -187.04982, y: -24.799965}
-  m_SizeDelta: {x: 125.8, y: 197.4}
+  m_AnchoredPosition: {x: -160.94994, y: -146.59993}
+  m_SizeDelta: {x: 92.6, y: 195.7}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1153496389
 MonoBehaviour:
@@ -1413,15 +1414,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.5188679, g: 0.5188679, b: 0.5188679, a: 0.45490196}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 7501387830980884940, guid: 0c7c543524064a74ea1edd2bb93675a0, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2226,10 +2227,10 @@ RectTransform:
   - {fileID: 2032555520}
   - {fileID: 1151448900}
   - {fileID: 2200000002}
-  - {fileID: 2300000011}
+  - {fileID: 1153496388}
   - {fileID: 1889089351}
   - {fileID: 93110087}
-  - {fileID: 568788365}
+  - {fileID: 383548887}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -3257,7 +3258,7 @@ MonoBehaviour:
   productDatabase: {fileID: 11400000, guid: bfb4592ae5a062f4898c7ba8fc919a63, type: 2}
   productBoxPrefab: {fileID: 5369427855053481190, guid: 2bcaa25600e8f664fb048fdde677e7d1, type: 3}
   deliveryPoint: {fileID: 23915326}
-  startingBalance: 1000
+  startingBalance: 200
   computerInteraction: {fileID: 2048202607}
   screenSurface: {fileID: 2034020218}
   screenWorldWidth: 0.65
@@ -3266,12 +3267,11 @@ MonoBehaviour:
   hideWhileFocused:
   - {fileID: 750347502}
   - {fileID: 1725785488}
-  - {fileID: 2123310199}
-  - {fileID: 40213419}
+  - {fileID: 1807290684}
+  - {fileID: 1307128168}
   - {fileID: 1692499819}
   - {fileID: 1941945857}
   - {fileID: 2200000001}
-  - {fileID: 2300000010}
   - {fileID: 1167659516}
   unlockCursorWhileFocused: 0
   dragThreshold: 40
@@ -3860,17 +3860,16 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2300000010}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1153496388}
-  m_Father: {fileID: 1773169996}
+  m_Children: []
+  m_Father: {fileID: 1153496388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 26.099976, y: -121.8}
+  m_AnchoredPosition: {x: -21.500221, y: -284.89978}
   m_SizeDelta: {x: 360, y: 48}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2300000012

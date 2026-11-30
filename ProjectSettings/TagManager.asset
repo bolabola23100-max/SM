@@ -17,6 +17,7 @@ TagManager:
   - ShelfWall
   - ShelfZone
   - Checkout
+  - TrashBin
   layers:
   - Default
   - TransparentFX
