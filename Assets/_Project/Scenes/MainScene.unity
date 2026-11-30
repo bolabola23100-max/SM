@@ -3273,6 +3273,7 @@ GameObject:
   - component: {fileID: 2048202606}
   - component: {fileID: 2048202607}
   - component: {fileID: 2048202608}
+  - component: {fileID: 2048202690}
   m_Layer: 0
   m_Name: player
   m_TagString: Untagged
@@ -4254,3 +4255,21 @@ SceneRoots:
   - {fileID: 74995759}
   - {fileID: 2111108069}
   - {fileID: 446645677873898847}
+
+--- !u!114 &2048202690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048202601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b6c3e4f1a2d4b7c9e0f6a5b3c2d1e7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InteractionButtonsVisibility
+  furnitureController: {fileID: 2048202606}
+  productInteraction: {fileID: 2048202605}
+  rotateButton: {fileID: 1692499819}
+  cancelShelfButton: {fileID: 1941945857}
+  dropCartonButton: {fileID: 1167659516}
