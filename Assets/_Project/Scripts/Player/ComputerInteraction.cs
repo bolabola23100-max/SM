@@ -13,6 +13,12 @@ public class ComputerInteraction : MonoBehaviour
     [Tooltip("Optional: assign the monitor's front-facing transform. If empty, the hit collider is used.")]
     public Transform screenSurface;
 
+    [Header("UI Buttons")]
+    [Tooltip("Drag the Jump button GameObject here. It will be hidden while using the computer.")]
+    [SerializeField] private GameObject jumpButton;
+    [Tooltip("Drag the Interact button GameObject here. It will be hidden while using the computer.")]
+    [SerializeField] private GameObject interactButton;
+
     [Header("Detection")]
     [Min(0.5f)] public float interactionDistance = 3.5f;
     [Min(0.1f)] public float focusDistanceFromScreen = 0.35f;
@@ -34,19 +40,23 @@ public class ComputerInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (!isTransitioning || playerCamera == null)
-            return;
-
-        Transform cam = playerCamera.transform;
-        cam.position = Vector3.Lerp(cam.position, targetCameraPosition, Time.deltaTime * transitionSpeed);
-        cam.rotation = Quaternion.Slerp(cam.rotation, targetCameraRotation, Time.deltaTime * transitionSpeed);
-
-        if (Vector3.Distance(cam.position, targetCameraPosition) <= positionTolerance &&
-            Quaternion.Angle(cam.rotation, targetCameraRotation) <= rotationTolerance)
+        if (isTransitioning && playerCamera != null)
         {
-            cam.SetPositionAndRotation(targetCameraPosition, targetCameraRotation);
-            isTransitioning = false;
+            Transform cam = playerCamera.transform;
+            cam.position = Vector3.Lerp(cam.position, targetCameraPosition, Time.deltaTime * transitionSpeed);
+            cam.rotation = Quaternion.Slerp(cam.rotation, targetCameraRotation, Time.deltaTime * transitionSpeed);
+
+            if (Vector3.Distance(cam.position, targetCameraPosition) <= positionTolerance &&
+                Quaternion.Angle(cam.rotation, targetCameraRotation) <= rotationTolerance)
+            {
+                cam.SetPositionAndRotation(targetCameraPosition, targetCameraRotation);
+                isTransitioning = false;
+            }
         }
+
+        // Restore the normal gameplay buttons only after the camera has returned.
+        if (!isFocused && !isTransitioning)
+            SetComputerButtonsVisible(true);
     }
 
     /// <summary>Called by HoldInteractionButton on a short tap.</summary>
@@ -100,6 +110,7 @@ public class ComputerInteraction : MonoBehaviour
         targetCameraRotation = Quaternion.LookRotation(screenCenter - targetCameraPosition, up);
 
         SetPlayerControl(false);
+        SetComputerButtonsVisible(false);
         isFocused = true;
         isTransitioning = true;
     }
@@ -123,6 +134,15 @@ public class ComputerInteraction : MonoBehaviour
     {
         if (playerMovement != null)
             playerMovement.enabled = enabledState;
+    }
+
+    private void SetComputerButtonsVisible(bool visible)
+    {
+        if (jumpButton != null && jumpButton.activeSelf != visible)
+            jumpButton.SetActive(visible);
+
+        if (interactButton != null && interactButton.activeSelf != visible)
+            interactButton.SetActive(visible);
     }
 
     private void LateUpdate()
