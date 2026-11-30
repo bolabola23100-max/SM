@@ -38,8 +38,29 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
             return;
         }
 
-        if (!isPressing || startedWhileHoldingShelf || targetShelf == null || holdTriggered
+        if (!isPressing || holdTriggered
             || (productInteraction != null && productInteraction.IsHoldingProduct))
+            return;
+
+        // When furniture is already in hand, a full Hold confirms placement.
+        // A short tap does nothing.
+        if (startedWhileHoldingShelf)
+        {
+            float carryProgress = longPressDuration <= 0f
+                ? 1f
+                : Mathf.Clamp01((Time.unscaledTime - pressStartTime) / longPressDuration);
+            SetProgress(carryProgress);
+
+            if (carryProgress >= 1f)
+            {
+                furnitureController.HoldButton();
+                holdTriggered = true;
+                SetProgress(0f);
+            }
+            return;
+        }
+
+        if (targetShelf == null)
             return;
 
         if (GetShelfUnderAim() != targetShelf)
@@ -52,7 +73,6 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
         float progress = longPressDuration <= 0f
             ? 1f
             : Mathf.Clamp01((Time.unscaledTime - pressStartTime) / longPressDuration);
-
         SetProgress(progress);
 
         if (progress >= 1f)
@@ -120,7 +140,7 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
 
         if (startedWhileHoldingShelf)
         {
-            furnitureController.HoldButton();
+            // Releasing before the Hold duration must not place carried furniture.
             return;
         }
 
