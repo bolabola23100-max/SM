@@ -265,7 +265,6 @@ public class ProductDatabase : ScriptableObject
         {
             Debug.LogWarning("[ProductDatabase] Could not load saved selling prices: " + exception.Message);
         }
-        RebuildLookups();
     }
 
     private void SetSellPriceWithoutSaving(ProductData product, float price)
