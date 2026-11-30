@@ -28,6 +28,20 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private float surfaceOffset = 0.045f;
     [SerializeField] private Vector2 panelSize = new Vector2(1200f, 800f);
 
+
+    [Header("Manual UI (Optional) - Assign these to use a hand-built UI shell")]
+    [SerializeField] private Canvas manualCanvas;
+    [SerializeField] private RectTransform manualPageRoot;
+    [SerializeField] private RectTransform manualContentArea;
+    [SerializeField] private Button manualMainButton;
+    [SerializeField] private Button manualStoreButton;
+    [SerializeField] private Button manualCartButton;
+    [SerializeField] private Button manualOrdersButton;
+    [SerializeField] private Button manualExitButton;
+    [SerializeField] private Text manualCartCountLabel;
+    [SerializeField] private Text manualStorageCountLabel;
+    [SerializeField] private Text manualStatusLabel;
+
     [Header("Click Fixes")]
     [Tooltip("Objects to hide while the computer is focused (e.g. mobile joystick/look-pad canvases " +
              "with a full-screen Raycast Target image that steal the clicks).")]
@@ -247,6 +261,61 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private void BuildInterface()
+    {
+        if (manualCanvas != null && manualPageRoot != null && manualContentArea != null)
+        {
+            BuildManualInterfaceShell();
+            return;
+        }
+        BuildInterfaceAuto();
+    }
+
+    private void BuildManualInterfaceShell()
+    {
+        canvas = manualCanvas;
+        raycaster = canvas.GetComponent<GraphicRaycaster>();
+        if (raycaster == null) raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
+        raycaster.ignoreReversedGraphics = false;
+        raycaster.blockingObjects = GraphicRaycaster.BlockingObjects.None;
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 50;
+        canvasRectSetup();
+        pageRoot = manualPageRoot;
+        contentArea = manualContentArea;
+        productsNavRoot = null;
+        cartCountLabel = manualCartCountLabel;
+        storageCountLabel = manualStorageCountLabel;
+        statusLabel = manualStatusLabel;
+        if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Main"));
+        if (manualStoreButton != null) manualStoreButton.onClick.AddListener(() => ShowPage("Store"));
+        if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
+        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
+        if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
+        RefreshHeader();
+        ShowPage("Main");
+    }
+
+    private void canvasRectSetup()
+    {
+        Transform surface = screenSurface != null ? screenSurface : (computerInteraction != null ? computerInteraction.screenSurface : null);
+        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
+        canvasRect.sizeDelta = panelSize;
+        canvasRect.localScale = Vector3.one * (screenWorldWidth / Mathf.Max(1f, panelSize.x));
+        if (surface != null)
+        {
+            hasMonitorSurface = true;
+            monitorSurfaceTransform = surface;
+            if (canvasRect.parent != surface) canvasRect.SetParent(surface, false);
+            canvasRect.localPosition = Vector3.forward * surfaceOffset;
+            canvasRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        }
+        else Debug.LogError("ComputerShopUI: Assign Screen Surface to the flat front of the computer monitor.");
+        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+        if (scaler != null) { scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize; scaler.scaleFactor = 1f; }
+    }
+
+    private void BuildInterfaceAuto()
     {
         Transform monitorSurface = screenSurface != null
             ? screenSurface
