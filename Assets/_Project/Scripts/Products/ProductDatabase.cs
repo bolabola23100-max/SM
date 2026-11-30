@@ -26,12 +26,22 @@ public class ProductDatabase : ScriptableObject
 
     private Dictionary<string, ProductData> productsById;
     private Dictionary<string, float> sellPricesById;
+    private const string SellPriceSaveKey = "SM_ProductDatabase_SellPrices_v1";
 
+    public static ProductDatabase Instance { get; private set; }
     public IReadOnlyList<ProductData> Products => products;
 
     private void OnEnable()
     {
+        Instance = this;
         RebuildLookups();
+        LoadRuntimeSellPrices();
+    }
+
+    private void OnDisable()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     private void OnValidate()
@@ -143,6 +153,7 @@ public class ProductDatabase : ScriptableObject
             existing.price = price;
         }
 
+        SaveRuntimeSellPrices();
         return true;
     }
 
@@ -197,6 +208,47 @@ public class ProductDatabase : ScriptableObject
         RebuildLookups();
     }
 
+    private void LoadRuntimeSellPrices()
+    {
+        if (!PlayerPrefs.HasKey(SellPriceSaveKey)) return;
+        string json = PlayerPrefs.GetString(SellPriceSaveKey, string.Empty);
+        if (string.IsNullOrEmpty(json)) return;
+        try
+        {
+            SaveData saved = JsonUtility.FromJson<SaveData>(json);
+            if (saved == null || saved.sellPrices == null) return;
+            foreach (SellPriceEntry entry in saved.sellPrices)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.productId)) continue;
+                ProductData product = GetProduct(entry.productId);
+                if (product != null) SetSellPriceWithoutSaving(product, entry.price);
+            }
+        }
+        catch (Exception exception)
+        {
+            Debug.LogWarning("[ProductDatabase] Could not load saved selling prices: " + exception.Message);
+        }
+        RebuildLookups();
+    }
+
+    private void SetSellPriceWithoutSaving(ProductData product, float price)
+    {
+        if (product == null) return;
+        price = Mathf.Max(0f, price);
+        sellPricesById[product.productId] = price;
+        SellPriceEntry existing = sellPriceOverrides.Find(entry => entry != null &&
+            string.Equals(entry.productId, product.productId, StringComparison.OrdinalIgnoreCase));
+        if (existing == null)
+            sellPriceOverrides.Add(new SellPriceEntry { productId = product.productId, price = price });
+        else
+            existing.price = price;
+    }
+
+    private void SaveRuntimeSellPrices()
+    {
+        PlayerPrefs.SetString(SellPriceSaveKey, JsonUtility.ToJson(GetSaveData()));
+        PlayerPrefs.Save();
+    }
     private void EnsureLookups()
     {
         if (productsById == null || sellPricesById == null)
