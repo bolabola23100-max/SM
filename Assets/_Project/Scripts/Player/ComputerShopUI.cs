@@ -311,16 +311,18 @@ public class ComputerShopUI : MonoBehaviour
         productsNavRoot = productsNav.GetComponent<RectTransform>();
         productsNavRoot.SetParent(pageRoot, false);
         productsNavRoot.anchorMin = new Vector2(0.035f, 0.835f);
-        productsNavRoot.anchorMax = new Vector2(0.53f, 0.90f);
+        productsNavRoot.anchorMax = new Vector2(0.70f, 0.90f);
         productsNavRoot.offsetMin = Vector2.zero;
         productsNavRoot.offsetMax = Vector2.zero;
 
-        CreateButton(productsNavRoot, "STORE", new Vector2(0f, 0f), new Vector2(0.31f, 1f),
-            new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Store"));
-        CreateButton(productsNavRoot, "CART", new Vector2(0.34f, 0f), new Vector2(0.64f, 1f),
-            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Cart"));
-        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.67f, 0f), new Vector2(1f, 1f),
-            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Orders"));
+        CreateButton(productsNavRoot, "MAIN", new Vector2(0f, 0f), new Vector2(0.23f, 1f),
+            new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"), 20);
+        CreateButton(productsNavRoot, "STORE", new Vector2(0.25f, 0f), new Vector2(0.48f, 1f),
+            new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Store"), 20);
+        CreateButton(productsNavRoot, "CART", new Vector2(0.50f, 0f), new Vector2(0.73f, 1f),
+            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Cart"), 20);
+        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.75f, 0f), new Vector2(1f, 1f),
+            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Orders"), 17);
 
         cartCountLabel = CreateText(pageRoot, "0 / 50", 22, FontStyle.Bold,
             new Vector2(0.205f, 0.775f), new Vector2(0.36f, 0.83f),
