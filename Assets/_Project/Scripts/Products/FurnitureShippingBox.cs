@@ -10,7 +10,7 @@ public class FurnitureShippingBox : MonoBehaviour
     [SerializeField] private string furnitureName = "Furniture";
 
     [Header("Box size (meters)")]
-    [SerializeField] private Vector3 boxSize = new Vector3(0.5f, 0.5f, 0.5f);
+    [SerializeField] private Vector3 boxSize = new Vector3(2f, 2f, 2f);
     [SerializeField] private float wallThickness = 0.018f;
     [SerializeField] private float openDuration = 0.25f;
     [SerializeField] private float openAngle = 115f;
@@ -105,23 +105,28 @@ public class FurnitureShippingBox : MonoBehaviour
         return go;
     }
 
-    public bool OpenAndReleaseFurniture()
+    /// <summary>Removes the shipping carton immediately and starts furniture placement.</summary>
+    public bool OpenAndReleaseFurniture(Camera playerCamera)
     {
         if (isReleased || furniturePrefab == null) return false;
-        if (!isOpen)
-        {
-            isOpen = true;
-            StartCoroutine(OpenFlaps());
-            return true;
-        }
-
         isReleased = true;
-        Vector3 spawnPosition = transform.position + transform.forward * .8f + Vector3.up * .05f;
-        GameObject furniture = Instantiate(furniturePrefab, spawnPosition, transform.rotation);
+
+        Vector3 spawnPosition = transform.position;
+        Quaternion spawnRotation = transform.rotation;
+        GameObject furniture = Instantiate(furniturePrefab, spawnPosition, spawnRotation);
         furniture.name = furnitureName;
+
         ShelfPlacement placement = furniture.GetComponent<ShelfPlacement>();
         if (placement == null) placement = furniture.GetComponentInChildren<ShelfPlacement>();
-        if (placement != null) placement.enabled = true;
+
+        if (placement != null && playerCamera != null)
+        {
+            placement.playerCamera = playerCamera;
+            FurnitureController controller = FindFirstObjectByType<FurnitureController>();
+            if (controller != null)
+                controller.BeginHolding(placement);
+        }
+
         Destroy(gameObject);
         return true;
     }
