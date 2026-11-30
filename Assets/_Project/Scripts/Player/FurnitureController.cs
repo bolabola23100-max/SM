@@ -12,6 +12,21 @@ public class FurnitureController : MonoBehaviour
 
     public bool IsHoldingShelf => heldShelf != null;
 
+    /// <summary>Registers newly unpacked furniture as the active placement preview.</summary>
+    public void BeginHolding(ShelfPlacement shelf)
+    {
+        if (shelf == null)
+            return;
+
+        if (heldShelf != null && heldShelf != shelf)
+            heldShelf.CancelPlacement();
+
+        shelf.playerCamera = playerCamera;
+        heldShelf = shelf;
+        if (!heldShelf.IsHeld())
+            heldShelf.PickUp();
+    }
+
     public void HoldButton()
     {
         if (playerCamera == null)
