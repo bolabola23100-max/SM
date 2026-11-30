@@ -20,6 +20,10 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private ProductBox productBoxPrefab;
     [SerializeField] private Transform deliveryPoint;
 
+    [Header("Furniture Shop")]
+    [SerializeField] private FurnitureShopCatalog furnitureCatalog;
+    [SerializeField] private Transform furnitureDeliveryPoint;
+
     [Header("Monitor UI")]
     [SerializeField] private ComputerInteraction computerInteraction;
     [Tooltip("Assign the flat front surface of the monitor. If empty, ComputerInteraction.Screen Surface is used.")]
