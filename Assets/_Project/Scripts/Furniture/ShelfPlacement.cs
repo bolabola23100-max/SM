@@ -97,7 +97,9 @@ public class ShelfPlacement : MonoBehaviour
         Vector3 position = transform.position;
         position.y += targetGroundY - bounds.min.y;
         transform.position = position;
-        SetPlacementValidity(true);
+
+        // Ground snapping only controls height. PlacementChecker is the sole
+        // authority for deciding whether the current position is valid.
     }
 
     private Bounds GetFurnitureWorldBounds()
