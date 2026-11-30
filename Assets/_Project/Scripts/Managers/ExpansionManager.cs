@@ -9,12 +9,17 @@ public class ExpansionManager : MonoBehaviour
     [Serializable]
     public class Expansion
     {
+        [Header("Expansion Details")]
         public string id = "Expansion_01";
         public string displayName = "Expansion";
         public ExpansionType type;
         [Min(0)] public float price = 1000;
-        [Tooltip("Objects or groups that become visible after purchase. Keep this component/manager outside these objects.")]
+
+        [Header("Objects Controlled By This Expansion")]
+        [Tooltip("These objects will be ACTIVATED after purchase. They will be deactivated before purchase.")]
         public GameObject[] objectsToEnable;
+        [Tooltip("These objects will be DEACTIVATED after purchase. They will be activated before purchase.")]
+        public GameObject[] objectsToDisable;
     }
 
     [SerializeField] private List<Expansion> expansions = new List<Expansion>();
@@ -29,35 +34,46 @@ public class ExpansionManager : MonoBehaviour
         ApplyState();
     }
 
-    public bool IsPurchased(Expansion e) => e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
+    public bool IsPurchased(Expansion e) =>
+        e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
 
     public bool Purchase(Expansion e, out string message)
     {
-        if (e == null || string.IsNullOrWhiteSpace(e.id)) { message = "Expansion setup is invalid."; return false; }
-        if (IsPurchased(e)) { message = "Already purchased."; return false; }
-        if (MoneyManager.Instance == null) { message = "Money Manager not found."; return false; }
+        if (e == null || string.IsNullOrWhiteSpace(e.id))
+        { message = "Expansion setup is invalid."; return false; }
+
+        if (IsPurchased(e))
+        { message = "Already purchased."; return false; }
+
+        if (MoneyManager.Instance == null)
+        { message = "Money Manager not found."; return false; }
+
         if (!MoneyManager.Instance.TrySpend(e.price, "Expansion: " + e.displayName, "Expansion"))
         { message = "Not enough money."; return false; }
 
         purchased.Add(e.id);
         SavePurchased();
-        SetExpansionObjects(e, true);
+        ApplyExpansionState(e, true);
         message = "Expansion purchased!";
         return true;
     }
 
     private void ApplyState()
     {
-        foreach (var e in expansions)
+        foreach (Expansion e in expansions)
             if (e != null)
-                SetExpansionObjects(e, IsPurchased(e));
+                ApplyExpansionState(e, IsPurchased(e));
     }
 
-    private static void SetExpansionObjects(Expansion e, bool enabled)
+    private static void ApplyExpansionState(Expansion e, bool isPurchased)
     {
-        if (e.objectsToEnable == null) return;
-        foreach (GameObject obj in e.objectsToEnable)
-            if (obj != null) obj.SetActive(enabled);
+        if (e.objectsToEnable != null)
+            foreach (GameObject obj in e.objectsToEnable)
+                if (obj != null) obj.SetActive(isPurchased);
+
+        if (e.objectsToDisable != null)
+            foreach (GameObject obj in e.objectsToDisable)
+                if (obj != null) obj.SetActive(!isPurchased);
     }
 
     private void LoadPurchased()
