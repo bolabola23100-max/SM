@@ -121,6 +121,11 @@ public class FurnitureShippingBox : MonoBehaviour
 
         if (placement != null && playerCamera != null)
         {
+            // The carton is physically resting on the receiving-area floor.
+            // Use its bottom face as the exact ground height instead of guessing via raycasts.
+            BoxCollider cartonCollider = GetComponent<BoxCollider>();
+            float floorY = cartonCollider != null ? cartonCollider.bounds.min.y : transform.position.y - 0.5f;
+            placement.SetGroundHeight(floorY);
             placement.playerCamera = playerCamera;
             FurnitureController controller = FindFirstObjectByType<FurnitureController>();
             if (controller != null)
