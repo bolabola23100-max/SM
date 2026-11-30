@@ -76,7 +76,17 @@ public class ShelfPlacement : MonoBehaviour
             if (distance > 0.001f)
             {
                 Vector3 direction = delta / distance;
-                int hitCount = placementCollider.Cast(direction, movementHits, distance + wallClearance, true);
+                Bounds colliderBounds = placementCollider.bounds;
+                int hitCount = Physics.BoxCastNonAlloc(
+                    colliderBounds.center,
+                    colliderBounds.extents,
+                    direction,
+                    movementHits,
+                    Quaternion.identity,
+                    distance + wallClearance,
+                    Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore
+                );
                 float allowedDistance = distance;
 
                 for (int i = 0; i < hitCount; i++)
