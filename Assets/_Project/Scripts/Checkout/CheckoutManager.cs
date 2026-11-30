@@ -278,7 +278,11 @@ public class CheckoutManager : MonoBehaviour
         if (scannedProducts.Count == 0)
             saleProcessing = false; // A new cart starts a new transaction.
 
-        float price = Mathf.Max(0f, product.MarketPrice);
+        ProductDatabase database = ProductDatabase.Instance;
+        float configuredSellPrice = database != null
+            ? database.GetSellPrice(product.ProductId)
+            : product.MarketPrice;
+        float price = Mathf.Max(0f, configuredSellPrice);
         scannedProducts.Add(product, new ScannedProduct { item = product, price = price });
 
         // Remove the scanned item from the belt queue immediately; the next waiting
