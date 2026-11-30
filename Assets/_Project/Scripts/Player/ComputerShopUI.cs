@@ -38,6 +38,7 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private RectTransform manualPageRoot;
     [SerializeField] private RectTransform manualContentArea;
     [SerializeField] private Button manualMainButton;
+    [SerializeField] private Button manualBackToMainButton;
     [SerializeField] private Button manualStoreButton;
     [SerializeField] private Button manualCartButton;
     [SerializeField] private Button manualOrdersButton;
@@ -92,6 +93,7 @@ public class ComputerShopUI : MonoBehaviour
     private TMP_Text cartCountLabel;
     private TMP_Text storageCountLabel;
     private TMP_Text statusLabel;
+    private Button backToMainButton;
     private RectTransform contentArea;
     private RectTransform productsNavRoot;
     private bool wasFocused;
@@ -295,6 +297,19 @@ public class ComputerShopUI : MonoBehaviour
         storageCountLabel = manualStorageCountLabel;
         statusLabel = manualStatusLabel;
         if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Main"));
+        if (manualBackToMainButton != null)
+        {
+            backToMainButton = manualBackToMainButton;
+            backToMainButton.onClick.RemoveAllListeners();
+            backToMainButton.onClick.AddListener(() => ShowPage("Main"));
+        }
+        else
+        {
+            backToMainButton = CreateButton(pageRoot, "BACK TO MAIN",
+                new Vector2(0.80f, 0.775f), new Vector2(0.975f, 0.835f),
+                new Color(0.14f, 0.30f, 0.40f), Color.white,
+                () => ShowPage("Main"), 20);
+        }
         if (manualStoreButton != null) manualStoreButton.onClick.AddListener(() => ShowPage("Store"));
         if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
         if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
@@ -400,6 +415,11 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.55f, 0.775f), new Vector2(0.80f, 0.83f),
             TextAnchor.MiddleLeft, new Color(0.05f, 0.45f, 0.65f));
 
+        backToMainButton = CreateButton(pageRoot, "BACK TO MAIN",
+            new Vector2(0.80f, 0.775f), new Vector2(0.975f, 0.835f),
+            new Color(0.14f, 0.30f, 0.40f), Color.white,
+            () => ShowPage("Main"), 20);
+
         contentArea = CreatePanel(pageRoot, "PageContent",
             new Vector2(0.5f, 0.47f), Vector2.zero, new Vector2(panelSize.x * 0.93f, panelSize.y * 0.59f),
             new Color(0.78f, 0.89f, 1f, 1f)).rectTransform;
@@ -422,6 +442,8 @@ public class ComputerShopUI : MonoBehaviour
             page = "Store";
 
         currentPage = page;
+        if (backToMainButton != null)
+            backToMainButton.gameObject.SetActive(page != "Main");
         bool showingProducts = page == "Store" || page == "Furniture" || page == "Cart" || page == "Orders";
         if (productsNavRoot != null)
             productsNavRoot.gameObject.SetActive(showingProducts);
