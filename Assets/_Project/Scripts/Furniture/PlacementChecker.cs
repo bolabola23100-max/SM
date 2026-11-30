@@ -118,7 +118,7 @@ public class PlacementChecker : MonoBehaviour
                 checkExtents,
                 overlapBuffer,
                 Quaternion.identity,
-                blockingLayers,
+                ~0,
                 QueryTriggerInteraction.Ignore
             );
 
