@@ -15,8 +15,8 @@ public class ShelfPlacement : MonoBehaviour
     [Header("Automatic Ground Placement")]
     [Tooltip("Only layers included here can be used as the floor. Set this to your Ground/Floor layer if available.")]
     public LayerMask groundMask = ~0;
-    [Min(1f)] public float groundRayHeight = 100f;
-    [Min(1f)] public float groundRayDistance = 200f;
+    [Min(0.1f)] public float groundRayHeight = 0.25f;
+    [Min(0.5f)] public float groundRayDistance = 5f;
 
     [Header("Placement Preview")]
     [SerializeField] private Color validColor = new Color(0f, 1f, 0f, 1f);
@@ -80,7 +80,9 @@ public class ShelfPlacement : MonoBehaviour
     private void SnapFurnitureToGround()
     {
         Bounds bounds = GetFurnitureWorldBounds();
-        Vector3 rayOrigin = new Vector3(transform.position.x, transform.position.y + groundRayHeight, transform.position.z);
+        // Cast from just below the furniture's lowest point, not from far above it.
+        // This prevents snapping to an upper floor, platform, shelf, or ceiling.
+        Vector3 rayOrigin = new Vector3(transform.position.x, bounds.min.y + groundRayHeight, transform.position.z);
         RaycastHit[] hits = Physics.RaycastAll(
             rayOrigin,
             Vector3.down,
