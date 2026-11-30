@@ -516,7 +516,9 @@ public class ComputerShopUI : MonoBehaviour
         input.selectionColor = new Color(0.20f, 0.55f, 0.95f, 0.45f);
         input.contentType = TMP_InputField.ContentType.DecimalNumber;
         input.lineType = TMP_InputField.LineType.SingleLine;
-        input.characterLimit = 12;
+        // Allow at most 4 numeric digits (the decimal separator does not count).
+        input.characterLimit = 5;
+        input.onValueChanged.AddListener(value => LimitInputToFourDigits(input, value));
         input.navigation = new Navigation { mode = Navigation.Mode.None };
 
         GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
@@ -560,6 +562,42 @@ public class ComputerShopUI : MonoBehaviour
         input.onSelect.AddListener(_ => background.color = selectedColor);
         input.onDeselect.AddListener(_ => background.color = normalColor);
         return input;
+    }
+
+    private static void LimitInputToFourDigits(TMP_InputField input, string value)
+    {
+        if (input == null || string.IsNullOrEmpty(value))
+            return;
+
+        int digitCount = 0;
+        bool decimalFound = false;
+        System.Text.StringBuilder filtered = new System.Text.StringBuilder(5);
+
+        foreach (char character in value)
+        {
+            if (character >= '0' && character <= '9')
+            {
+                if (digitCount >= 4)
+                    continue;
+
+                filtered.Append(character);
+                digitCount++;
+            }
+            else if ((character == '.' || character == ',') && !decimalFound)
+            {
+                filtered.Append('.');
+                decimalFound = true;
+            }
+        }
+
+        string result = filtered.ToString();
+        if (result != value)
+        {
+            int caret = Mathf.Min(input.caretPosition, result.Length);
+            input.SetTextWithoutNotify(result);
+            input.caretPosition = caret;
+            input.stringPosition = caret;
+        }
     }
 
     private Dictionary<ProductData, int> BuildStockSnapshot()
