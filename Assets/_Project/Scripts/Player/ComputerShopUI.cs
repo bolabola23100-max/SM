@@ -467,7 +467,7 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(rect, "IN STOCK: " + stock, 18, FontStyle.Bold,
             new Vector2(0.15f, 0.34f), new Vector2(0.34f, 0.60f), TextAnchor.MiddleLeft,
             new Color(0.45f, 1f, 0.68f));
-        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "\\nMARKET: " +
+        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "\nMARKET: " +
             data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
             new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
 
