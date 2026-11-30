@@ -126,22 +126,37 @@ public class FurnitureShippingBox : MonoBehaviour
 
         if (placement != null && playerCamera != null)
         {
-            // The carton is physically resting on the receiving-area floor.
-            // Use its bottom face as the exact ground height instead of guessing via raycasts.
+            // Detect the actual surface beneath the carton from ABOVE it.
+            // Starting near the carton bottom can put the ray origin below outdoor terrain,
+            // which made furniture spawn underground when opened outside the supermarket.
             BoxCollider cartonCollider = GetComponent<BoxCollider>();
-            float floorY = cartonCollider != null ? cartonCollider.bounds.min.y : transform.position.y - 0.5f;
+            Bounds cartonBounds = cartonCollider != null
+                ? cartonCollider.bounds
+                : new Bounds(transform.position, Vector3.one);
 
-            // Find the real floor directly below the carton. The delivery point itself
-            // may be slightly above the floor, so the carton bottom is not always ground height.
-            Vector3 rayOrigin = cartonCollider != null
-                ? new Vector3(cartonCollider.bounds.center.x, cartonCollider.bounds.min.y + 0.15f, cartonCollider.bounds.center.z)
-                : transform.position + Vector3.up * 0.15f;
+            float floorY = cartonBounds.min.y;
+            Vector3 rayOrigin = new Vector3(
+                cartonBounds.center.x,
+                cartonBounds.max.y + 2f,
+                cartonBounds.center.z
+            );
 
-            RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, 10f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = Physics.RaycastAll(
+                rayOrigin,
+                Vector3.down,
+                20f,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
             float nearestDistance = float.MaxValue;
             foreach (RaycastHit hit in hits)
             {
                 if (hit.collider == null || hit.collider == cartonCollider)
+                    continue;
+
+                // Ignore other delivery cartons; they are not the ground.
+                if (hit.collider.CompareTag("Box"))
                     continue;
 
                 if (hit.distance < nearestDistance)
@@ -151,7 +166,8 @@ public class FurnitureShippingBox : MonoBehaviour
                 }
             }
 
-            floorY -= 0.02f; // Tiny sink-in offset prevents a visible gap without leaving furniture floating.
+            // Keep this small adjustment fixed for every opening location.
+            floorY -= 0.02f;
             placement.SetGroundHeight(floorY);
             placement.playerCamera = playerCamera;
             FurnitureController controller = FindFirstObjectByType<FurnitureController>();
