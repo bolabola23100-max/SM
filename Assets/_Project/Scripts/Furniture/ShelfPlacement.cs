@@ -208,11 +208,11 @@ public class ShelfPlacement : MonoBehaviour
 
     private void SnapFurnitureToGround()
     {
+        // If no explicit carton floor height was supplied, leave vertical position alone.
+        // PlacementChecker performs the actual floor/overlap validation; changing validity
+        // from this per-frame movement method caused the green/red preview to flicker.
         if (!hasTargetGroundY)
-        {
-            SetPlacementValidity(false);
             return;
-        }
 
         Bounds bounds = GetFurnitureWorldBounds();
         Vector3 position = transform.position;
