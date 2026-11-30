@@ -125,7 +125,28 @@ public class FurnitureShippingBox : MonoBehaviour
             // Use its bottom face as the exact ground height instead of guessing via raycasts.
             BoxCollider cartonCollider = GetComponent<BoxCollider>();
             float floorY = cartonCollider != null ? cartonCollider.bounds.min.y : transform.position.y - 0.5f;
-            floorY -= 0.05f; // Lower furniture by 5 cm to remove the visible gap at the floor.
+
+            // Find the real floor directly below the carton. The delivery point itself
+            // may be slightly above the floor, so the carton bottom is not always ground height.
+            Vector3 rayOrigin = cartonCollider != null
+                ? new Vector3(cartonCollider.bounds.center.x, cartonCollider.bounds.min.y + 0.15f, cartonCollider.bounds.center.z)
+                : transform.position + Vector3.up * 0.15f;
+
+            RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, 10f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float nearestDistance = float.MaxValue;
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.collider == null || hit.collider == cartonCollider)
+                    continue;
+
+                if (hit.distance < nearestDistance)
+                {
+                    nearestDistance = hit.distance;
+                    floorY = hit.point.y;
+                }
+            }
+
+            floorY -= 0.02f; // Tiny sink-in offset prevents a visible gap without leaving furniture floating.
             placement.SetGroundHeight(floorY);
             placement.playerCamera = playerCamera;
             FurnitureController controller = FindFirstObjectByType<FurnitureController>();
