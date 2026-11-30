@@ -68,14 +68,15 @@ public class ShelfPlacement : MonoBehaviour
         Vector3 targetPosition = playerCamera.transform.position + flatForward * moveDistance;
         targetPosition.y = transform.position.y;
 
-        // While held, do not physically push the furniture against walls.
-        // BoxCast sliding caused the preview to alternate between blocked and unblocked
-        // positions near corners/doorways, which looked like shaking.
-        // PlacementChecker still validates overlaps before allowing confirmation.
-        
+        // Sweep the furniture's placement collider toward the desired point.
+        // Stop before walls/other furniture instead of allowing the preview to pass through.
+        targetPosition = GetCollisionSlidingTarget(targetPosition);
+
         // Exponential smoothing is frame-rate independent and avoids abrupt starts/stops.
         float smooth = 1f - Mathf.Exp(-Mathf.Max(0.01f, moveSmoothness) * Time.deltaTime);
-        transform.position = Vector3.Lerp(transform.position, targetPosition, smooth);
+        Vector3 smoothedPosition = Vector3.Lerp(transform.position, targetPosition, smooth);
+        smoothedPosition.y = transform.position.y;
+        transform.position = smoothedPosition;
         transform.rotation = Quaternion.Slerp(
             transform.rotation,
             Quaternion.Euler(0f, currentRotation, 0f),
@@ -144,7 +145,8 @@ public class ShelfPlacement : MonoBehaviour
                     hit == placementCollider ||
                     hit.transform == transform ||
                     hit.transform.IsChildOf(transform) ||
-                    HasFloorTagInParents(hit.transform))
+                    HasFloorTagInParents(hit.transform) ||
+                    hit.normal.y > 0.65f)
                     continue;
 
                 if (hitInfo.distance < nearestDistance)
