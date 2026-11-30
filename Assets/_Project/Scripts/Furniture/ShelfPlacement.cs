@@ -68,54 +68,110 @@ public class ShelfPlacement : MonoBehaviour
         Vector3 targetPosition = playerCamera.transform.position + flatForward * moveDistance;
         targetPosition.y = transform.position.y;
 
-        // Sweep the furniture collider toward the target so it cannot move through walls.
+        // Move toward the camera target while sliding along walls and other obstacles.
+        // A collision blocks only the movement component going into the obstacle;
+        // the remaining movement is redirected along its surface.
         if (placementCollider != null)
-        {
-            Vector3 delta = targetPosition - transform.position;
-            float distance = delta.magnitude;
-            if (distance > 0.001f)
-            {
-                Vector3 direction = delta / distance;
-                Bounds colliderBounds = placementCollider.bounds;
-                int hitCount = Physics.BoxCastNonAlloc(
-                    colliderBounds.center,
-                    colliderBounds.extents,
-                    direction,
-                    movementHits,
-                    Quaternion.identity,
-                    distance + wallClearance,
-                    Physics.DefaultRaycastLayers,
-                    QueryTriggerInteraction.Ignore
-                );
-                float allowedDistance = distance;
+            targetPosition = GetCollisionSlidingTarget(targetPosition);
 
-                for (int i = 0; i < hitCount; i++)
-                {
-                    Collider hit = movementHits[i].collider;
-                    if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform)
-                        || HasFloorTagInParents(hit.transform))
-                        continue;
-
-                    allowedDistance = Mathf.Min(allowedDistance,
-                        Mathf.Max(0f, movementHits[i].distance - wallClearance));
-                }
-
-                if (allowedDistance < distance)
-                    targetPosition = transform.position + direction * allowedDistance;
-            }
-        }
-
-        transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * moveSmoothness);
-        transform.rotation = Quaternion.Lerp(
+        // Exponential smoothing is frame-rate independent and avoids abrupt starts/stops.
+        float smooth = 1f - Mathf.Exp(-Mathf.Max(0.01f, moveSmoothness) * Time.deltaTime);
+        transform.position = Vector3.Lerp(transform.position, targetPosition, smooth);
+        transform.rotation = Quaternion.Slerp(
             transform.rotation,
             Quaternion.Euler(0f, currentRotation, 0f),
-            Time.deltaTime * moveSmoothness
+            smooth
         );
 
         // Keep the furniture's lowest visible point exactly on the floor while it follows the camera.
         SnapFurnitureToGround();
     }
 
+
+    [Header("Collision Sliding")]
+    [SerializeField, Range(1, 5)] private int maxSlideIterations = 3;
+
+    private Vector3 GetCollisionSlidingTarget(Vector3 desiredPosition)
+    {
+        Bounds bounds = placementCollider.bounds;
+        Vector3 currentPosition = transform.position;
+        Vector3 remaining = desiredPosition - currentPosition;
+
+        // Use a small safety margin so the furniture does not visibly scrape walls.
+        float skin = Mathf.Max(0.005f, wallClearance);
+
+        for (int iteration = 0; iteration < maxSlideIterations; iteration++)
+        {
+            float distance = remaining.magnitude;
+            if (distance <= 0.001f)
+                break;
+
+            Vector3 direction = remaining / distance;
+            int hitCount = Physics.BoxCastNonAlloc(
+                bounds.center + (currentPosition - transform.position),
+                bounds.extents,
+                direction,
+                movementHits,
+                placementCollider.transform.rotation,
+                distance + skin,
+                Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore
+            );
+
+            float nearestDistance = distance + skin;
+            Vector3 nearestNormal = Vector3.zero;
+            bool foundBlocker = false;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit hitInfo = movementHits[i];
+                Collider hit = hitInfo.collider;
+                movementHits[i] = default;
+
+                if (hit == null ||
+                    hit == placementCollider ||
+                    hit.transform == transform ||
+                    hit.transform.IsChildOf(transform) ||
+                    HasFloorTagInParents(hit.transform))
+                    continue;
+
+                if (hitInfo.distance < nearestDistance)
+                {
+                    nearestDistance = hitInfo.distance;
+                    nearestNormal = hitInfo.normal;
+                    foundBlocker = true;
+                }
+            }
+
+            if (!foundBlocker)
+            {
+                currentPosition += remaining;
+                remaining = Vector3.zero;
+                break;
+            }
+
+            float travel = Mathf.Max(0f, nearestDistance - skin);
+            Vector3 moved = direction * Mathf.Min(travel, distance);
+            currentPosition += moved;
+
+            Vector3 leftover = remaining - moved;
+            // Remove only the component pushing into the obstacle.
+            Vector3 slide = Vector3.ProjectOnPlane(leftover, nearestNormal);
+
+            // Avoid repeatedly trying to push into the same surface.
+            if (slide.sqrMagnitude <= 0.000001f ||
+                Vector3.Dot(slide, remaining) <= 0.0001f)
+            {
+                remaining = Vector3.zero;
+                break;
+            }
+
+            remaining = slide;
+            bounds.center += moved;
+        }
+
+        return currentPosition;
+    }
 
     private bool HasFloorTagInParents(Transform target)
     {
