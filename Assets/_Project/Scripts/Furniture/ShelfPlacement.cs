@@ -13,10 +13,9 @@ public class ShelfPlacement : MonoBehaviour
     public Collider placementCollider;
 
     [Header("Automatic Ground Placement")]
-    [Tooltip("Only layers included here can be used as the floor. Set this to your Ground/Floor layer if available.")]
-    public LayerMask groundMask = ~0;
-    [Min(0.1f)] public float groundRayHeight = 0.25f;
-    [Min(0.5f)] public float groundRayDistance = 5f;
+    [Tooltip("The exact floor height is supplied by the shipping carton when furniture is unpacked.")]
+    private float targetGroundY;
+    private bool hasTargetGroundY;
 
     [Header("Placement Preview")]
     [SerializeField] private Color validColor = new Color(0f, 1f, 0f, 1f);
@@ -77,49 +76,24 @@ public class ShelfPlacement : MonoBehaviour
     }
 
 
+    public void SetGroundHeight(float floorY)
+    {
+        targetGroundY = floorY;
+        hasTargetGroundY = true;
+        SnapFurnitureToGround();
+    }
+
     private void SnapFurnitureToGround()
     {
-        Bounds bounds = GetFurnitureWorldBounds();
-        // Cast from just below the furniture's lowest point, not from far above it.
-        // This prevents snapping to an upper floor, platform, shelf, or ceiling.
-        Vector3 rayOrigin = new Vector3(transform.position.x, bounds.min.y + groundRayHeight, transform.position.z);
-        RaycastHit[] hits = Physics.RaycastAll(
-            rayOrigin,
-            Vector3.down,
-            groundRayDistance,
-            groundMask,
-            QueryTriggerInteraction.Ignore
-        );
-
-        bool foundGround = false;
-        RaycastHit groundHit = default;
-        float nearestDistance = float.MaxValue;
-
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider == null || hit.collider.transform.IsChildOf(transform) || hit.collider.transform == transform)
-                continue;
-
-            // Ignore walls and ceilings; only accept surfaces that face upward like a floor.
-            if (Vector3.Dot(hit.normal, Vector3.up) < 0.5f)
-                continue;
-
-            if (hit.distance < nearestDistance)
-            {
-                nearestDistance = hit.distance;
-                groundHit = hit;
-                foundGround = true;
-            }
-        }
-
-        if (!foundGround)
+        if (!hasTargetGroundY)
         {
             SetPlacementValidity(false);
             return;
         }
 
+        Bounds bounds = GetFurnitureWorldBounds();
         Vector3 position = transform.position;
-        position.y += groundHit.point.y - bounds.min.y;
+        position.y += targetGroundY - bounds.min.y;
         transform.position = position;
         SetPlacementValidity(true);
     }
