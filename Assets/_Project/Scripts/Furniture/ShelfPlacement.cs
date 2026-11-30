@@ -94,6 +94,19 @@ public class ShelfPlacement : MonoBehaviour
     private Vector3 GetCollisionSlidingTarget(Vector3 desiredPosition)
     {
         Bounds bounds = placementCollider.bounds;
+        Vector3 castHalfExtents = bounds.extents;
+        Quaternion castOrientation = Quaternion.identity;
+
+        if (placementCollider is BoxCollider box)
+        {
+            Vector3 scale = box.transform.lossyScale;
+            castHalfExtents = Vector3.Scale(
+                box.size * 0.5f,
+                new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z))
+            );
+            castOrientation = box.transform.rotation;
+        }
+
         Vector3 currentPosition = transform.position;
         Vector3 remaining = desiredPosition - currentPosition;
 
@@ -109,10 +122,10 @@ public class ShelfPlacement : MonoBehaviour
             Vector3 direction = remaining / distance;
             int hitCount = Physics.BoxCastNonAlloc(
                 bounds.center,
-                bounds.extents,
+                castHalfExtents,
                 direction,
                 movementHits,
-                placementCollider.transform.rotation,
+                castOrientation,
                 distance + skin,
                 Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore
