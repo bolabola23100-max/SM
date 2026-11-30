@@ -9,7 +9,7 @@ public class FurnitureController : MonoBehaviour
     public float interactionDistance = 4f;
 
     [Header("UI")]
-    [Tooltip("Cancel button stays hidden until furniture is actually picked up with Hold.")]
+    [Tooltip("Shown while furniture is being carried.")]
     public GameObject cancelButton;
 
     private ShelfPlacement heldShelf;
@@ -34,15 +34,17 @@ public class FurnitureController : MonoBehaviour
             cancelButton.SetActive(visible);
     }
 
-    /// <summary>Called when a carton is opened. Furniture stays on the floor until the player holds Interact while aiming at it.</summary>
+    /// <summary>When the carton opens, the furniture immediately enters the player's hands.</summary>
     public void BeginHolding(ShelfPlacement shelf)
     {
-        if (shelf == null || heldShelf != null)
+        if (shelf == null || playerCamera == null || heldShelf != null)
             return;
 
-        availableShelf = shelf;
+        availableShelf = null;
         shelf.playerCamera = playerCamera;
-        SetCancelButtonVisible(false);
+        shelf.PickUp();
+        heldShelf = shelf;
+        SetCancelButtonVisible(true);
     }
 
     public void HoldButton()
