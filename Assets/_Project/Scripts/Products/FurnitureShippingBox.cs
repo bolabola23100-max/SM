@@ -208,6 +208,101 @@ public class FurnitureShippingBox : MonoBehaviour
         return floorY;
     }
 
+    /// <summary>
+    /// Makes every furniture prefab released from a furniture carton movable.
+    /// Existing prefab setup is preserved; missing placement components/colliders are supplied at runtime.
+    /// </summary>
+    private ShelfPlacement EnsureFurniturePlacement(GameObject furniture)
+    {
+        if (furniture == null) return null;
+
+        ShelfPlacement placement = furniture.GetComponentInChildren<ShelfPlacement>(true);
+
+        if (placement == null)
+        {
+            placement = furniture.AddComponent<ShelfPlacement>();
+            BoxCollider generatedCollider = furniture.GetComponent<BoxCollider>();
+            if (generatedCollider == null)
+                generatedCollider = furniture.AddComponent<BoxCollider>();
+
+            ConfigureColliderFromRenderers(generatedCollider, furniture.transform);
+            placement.placementCollider = generatedCollider;
+        }
+        else if (placement.placementCollider == null)
+        {
+            Collider foundCollider = placement.GetComponent<Collider>();
+            if (foundCollider == null)
+            {
+                Collider[] childColliders = placement.GetComponentsInChildren<Collider>(true);
+                foreach (Collider candidate in childColliders)
+                {
+                    if (candidate != null && !candidate.isTrigger)
+                    {
+                        foundCollider = candidate;
+                        break;
+                    }
+                }
+            }
+
+            if (foundCollider == null)
+            {
+                BoxCollider generatedCollider = placement.gameObject.AddComponent<BoxCollider>();
+                ConfigureColliderFromRenderers(generatedCollider, placement.transform);
+                foundCollider = generatedCollider;
+            }
+
+            placement.placementCollider = foundCollider;
+        }
+
+        PlacementChecker checker = placement.GetComponent<PlacementChecker>();
+        if (checker == null)
+        {
+            checker = placement.gameObject.AddComponent<PlacementChecker>();
+            checker.shelf = placement;
+        }
+
+        return placement;
+    }
+
+    private static void ConfigureColliderFromRenderers(BoxCollider box, Transform root)
+    {
+        Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        bool found = false;
+        Bounds localBounds = new Bounds(Vector3.zero, Vector3.one);
+
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer == null) continue;
+            Bounds world = renderer.bounds;
+
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3(
+                    (i & 1) == 0 ? world.min.x : world.max.x,
+                    (i & 2) == 0 ? world.min.y : world.max.y,
+                    (i & 4) == 0 ? world.min.z : world.max.z
+                );
+                Vector3 local = root.InverseTransformPoint(corner);
+
+                if (!found)
+                {
+                    localBounds = new Bounds(local, Vector3.zero);
+                    found = true;
+                }
+                else
+                {
+                    localBounds.Encapsulate(local);
+                }
+            }
+        }
+
+        if (!found)
+            localBounds = new Bounds(Vector3.zero, Vector3.one);
+
+        box.center = localBounds.center;
+        box.size = Vector3.Max(localBounds.size, Vector3.one * 0.05f);
+    }
+
     /// <summary>Removes the shipping carton immediately and starts furniture placement.</summary>
     public bool OpenAndReleaseFurniture(Camera playerCamera)
     {
@@ -220,8 +315,7 @@ public class FurnitureShippingBox : MonoBehaviour
         GameObject furniture = Instantiate(furniturePrefab, spawnPosition, spawnRotation);
         furniture.name = furnitureName;
 
-        ShelfPlacement placement = furniture.GetComponent<ShelfPlacement>();
-        if (placement == null) placement = furniture.GetComponentInChildren<ShelfPlacement>();
+        ShelfPlacement placement = EnsureFurniturePlacement(furniture);
 
         if (placement != null && playerCamera != null)
         {
