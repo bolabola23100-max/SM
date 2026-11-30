@@ -13,9 +13,17 @@ public class ProductDatabase : ScriptableObject
     }
 
     [Serializable]
+    public class DiscountEntry
+    {
+        public string productId;
+        [Range(0f, 100f)] public float percent;
+    }
+
+    [Serializable]
     public class SaveData
     {
         public List<SellPriceEntry> sellPrices = new List<SellPriceEntry>();
+        public List<DiscountEntry> discounts = new List<DiscountEntry>();
     }
 
     [Header("All Products")]
@@ -26,7 +34,8 @@ public class ProductDatabase : ScriptableObject
 
     private Dictionary<string, ProductData> productsById;
     private Dictionary<string, float> sellPricesById;
-    private const string SellPriceSaveKey = "SM_ProductDatabase_SellPrices_v1";
+    private Dictionary<string, float> discountsById;
+    private const string SellPriceSaveKey = "SM_ProductDatabase_SellPrices_v2";
 
     public static ProductDatabase Instance { get; private set; }
     public IReadOnlyList<ProductData> Products => products;
@@ -53,6 +62,7 @@ public class ProductDatabase : ScriptableObject
     {
         productsById = new Dictionary<string, ProductData>(StringComparer.OrdinalIgnoreCase);
         sellPricesById = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        discountsById = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
         foreach (ProductData product in products)
         {
@@ -118,40 +128,51 @@ public class ProductDatabase : ScriptableObject
         return product != null ? product.PackCost : 0f;
     }
 
-    public float GetSellPrice(string productId)
+    // The editable price starts at the supplier purchase cost, not the market price.
+    public float GetBaseSellPrice(string productId)
     {
         EnsureLookups();
         ProductData product = GetProduct(productId);
-        if (product == null)
-            return 0f;
-
+        if (product == null) return 0f;
         return sellPricesById.TryGetValue(product.productId, out float customPrice)
-            ? customPrice
-            : product.marketPrice;
+            ? customPrice : product.buyPrice;
+    }
+
+    public float GetDiscountPercent(string productId)
+    {
+        EnsureLookups();
+        ProductData product = GetProduct(productId);
+        if (product == null) return 0f;
+        return discountsById.TryGetValue(product.productId, out float percent) ? percent : 0f;
+    }
+
+    public float GetSellPrice(string productId)
+    {
+        float basePrice = GetBaseSellPrice(productId);
+        float discount = GetDiscountPercent(productId);
+        return Mathf.Max(0f, basePrice * (1f - Mathf.Clamp(discount, 0f, 100f) / 100f));
     }
 
     public bool SetSellPrice(string productId, float price)
     {
+        return SetPricing(productId, price, GetDiscountPercent(productId));
+    }
+
+    public bool SetPricing(string productId, float basePrice, float discountPercent)
+    {
         ProductData product = GetProduct(productId);
-        if (product == null)
-            return false;
-
-        price = Mathf.Max(0f, price);
+        if (product == null) return false;
         EnsureLookups();
-        sellPricesById[product.productId] = price;
+        basePrice = Mathf.Max(0f, basePrice);
+        discountPercent = Mathf.Clamp(discountPercent, 0f, 100f);
+        sellPricesById[product.productId] = basePrice;
+        discountsById[product.productId] = discountPercent;
 
-        SellPriceEntry existing = sellPriceOverrides.Find(
-            entry => entry != null && string.Equals(entry.productId, product.productId, StringComparison.OrdinalIgnoreCase));
-
-        if (existing == null)
-        {
-            existing = new SellPriceEntry { productId = product.productId, price = price };
-            sellPriceOverrides.Add(existing);
-        }
-        else
-        {
-            existing.price = price;
-        }
+        SellPriceEntry priceEntry = sellPriceOverrides.Find(entry => entry != null &&
+            string.Equals(entry.productId, product.productId, StringComparison.OrdinalIgnoreCase));
+        if (priceEntry == null)
+            sellPriceOverrides.Add(new SellPriceEntry { productId = product.productId, price = basePrice });
+        else priceEntry.price = basePrice;
 
         SaveRuntimeSellPrices();
         return true;
@@ -176,14 +197,9 @@ public class ProductDatabase : ScriptableObject
         var saveData = new SaveData();
 
         foreach (KeyValuePair<string, float> pair in sellPricesById)
-        {
-            saveData.sellPrices.Add(new SellPriceEntry
-            {
-                productId = pair.Key,
-                price = pair.Value
-            });
-        }
-
+            saveData.sellPrices.Add(new SellPriceEntry { productId = pair.Key, price = pair.Value });
+        foreach (KeyValuePair<string, float> pair in discountsById)
+            saveData.discounts.Add(new DiscountEntry { productId = pair.Key, percent = pair.Value });
         return saveData;
     }
 
@@ -206,6 +222,15 @@ public class ProductDatabase : ScriptableObject
         }
 
         RebuildLookups();
+        if (saveData != null && saveData.discounts != null)
+        {
+            foreach (DiscountEntry entry in saveData.discounts)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.productId)) continue;
+                if (GetProduct(entry.productId) != null)
+                    discountsById[entry.productId.Trim()] = Mathf.Clamp(entry.percent, 0f, 100f);
+            }
+        }
     }
 
     private void LoadRuntimeSellPrices()
@@ -216,12 +241,24 @@ public class ProductDatabase : ScriptableObject
         try
         {
             SaveData saved = JsonUtility.FromJson<SaveData>(json);
-            if (saved == null || saved.sellPrices == null) return;
-            foreach (SellPriceEntry entry in saved.sellPrices)
+            if (saved == null) return;
+            if (saved.sellPrices != null)
             {
-                if (entry == null || string.IsNullOrWhiteSpace(entry.productId)) continue;
-                ProductData product = GetProduct(entry.productId);
-                if (product != null) SetSellPriceWithoutSaving(product, entry.price);
+                foreach (SellPriceEntry entry in saved.sellPrices)
+                {
+                    if (entry == null || string.IsNullOrWhiteSpace(entry.productId)) continue;
+                    ProductData product = GetProduct(entry.productId);
+                    if (product != null) SetSellPriceWithoutSaving(product, entry.price);
+                }
+            }
+            if (saved.discounts != null)
+            {
+                foreach (DiscountEntry entry in saved.discounts)
+                {
+                    if (entry == null || string.IsNullOrWhiteSpace(entry.productId)) continue;
+                    ProductData product = GetProduct(entry.productId);
+                    if (product != null) discountsById[product.productId] = Mathf.Clamp(entry.percent, 0f, 100f);
+                }
             }
         }
         catch (Exception exception)
@@ -251,7 +288,7 @@ public class ProductDatabase : ScriptableObject
     }
     private void EnsureLookups()
     {
-        if (productsById == null || sellPricesById == null)
+        if (productsById == null || sellPricesById == null || discountsById == null)
             RebuildLookups();
     }
 }
