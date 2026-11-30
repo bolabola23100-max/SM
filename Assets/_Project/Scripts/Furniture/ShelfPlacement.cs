@@ -13,6 +13,8 @@ public class ShelfPlacement : MonoBehaviour
     public Collider placementCollider;
 
     [Header("Automatic Ground Placement")]
+    [Tooltip("Adjusts furniture height relative to the detected floor. Negative = lower, positive = higher.")]
+    [SerializeField] private float groundOffset = -0.02f;
     [Tooltip("The exact floor height is supplied by the shipping carton when furniture is unpacked.")]
     private float targetGroundY;
     private bool hasTargetGroundY;
@@ -78,7 +80,7 @@ public class ShelfPlacement : MonoBehaviour
 
     public void SetGroundHeight(float floorY)
     {
-        targetGroundY = floorY;
+        targetGroundY = floorY + groundOffset;
         hasTargetGroundY = true;
         SnapFurnitureToGround();
     }
