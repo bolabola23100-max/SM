@@ -471,15 +471,15 @@ public class ComputerShopUI : MonoBehaviour
             data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
             new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
 
-        CreateText(rect, "YOUR SELL PRICE", 15, FontStyle.Bold,
-            new Vector2(0.52f, 0.66f), new Vector2(0.66f, 0.92f), TextAnchor.MiddleCenter, Color.white);
+        CreateText(rect, "YOUR SELL PRICE", 19, FontStyle.Bold,
+            new Vector2(0.57f, 0.66f), new Vector2(0.72f, 0.92f), TextAnchor.MiddleCenter, Color.white);
         TMP_InputField priceInput = CreatePriceInput(rect, "SellPriceInput", baseSellPrice.ToString("0.##"),
-            new Vector2(0.52f, 0.35f), new Vector2(0.66f, 0.64f));
+            new Vector2(0.57f, 0.35f), new Vector2(0.72f, 0.64f));
 
-        CreateText(rect, "DISCOUNT %", 15, FontStyle.Bold,
-            new Vector2(0.67f, 0.66f), new Vector2(0.80f, 0.92f), TextAnchor.MiddleCenter, Color.white);
+        CreateText(rect, "DISCOUNT %", 19, FontStyle.Bold,
+            new Vector2(0.73f, 0.66f), new Vector2(0.88f, 0.92f), TextAnchor.MiddleCenter, Color.white);
         TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", discountPercent.ToString("0.##"),
-            new Vector2(0.67f, 0.35f), new Vector2(0.80f, 0.64f));
+            new Vector2(0.73f, 0.35f), new Vector2(0.88f, 0.64f));
 
         priceInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
         discountInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
@@ -487,7 +487,7 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(rect, "FINAL PRICE: " + finalSellPrice.ToString("0.##") +
             "     |     PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
             "     |     TOTAL PROFIT: " + totalProfit.ToString("0.##"),
-            15, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
+            18, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
             TextAnchor.MiddleLeft, totalProfit >= 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.48f, 0.42f));
     }
 
