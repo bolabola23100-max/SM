@@ -10,7 +10,7 @@ public class FurnitureShippingBox : MonoBehaviour
     [SerializeField] private string furnitureName = "Furniture";
 
     [Header("Box size (meters)")]
-    [SerializeField] private Vector3 boxSize = new Vector3(2f, 2f, 2f);
+    [SerializeField] private Vector3 boxSize = new Vector3(1f, 1f, 1f);
     [SerializeField] private float wallThickness = 0.018f;
     [SerializeField] private float openDuration = 0.25f;
     [SerializeField] private float openAngle = 115f;
