@@ -77,6 +77,14 @@ public class ProductInteraction : MonoBehaviour
     {
         if (IsHoldingProduct)
         {
+            // If the player is aiming at the trash bin, Interact discards the whole carton.
+            // This takes priority over opening the carton or stocking products.
+            if (IsAimingAtTrashBin())
+            {
+                DiscardHeldBox();
+                return;
+            }
+
             ProductBox box = heldProduct.GetComponent<ProductBox>();
             if (box == null) return;
 
@@ -92,6 +100,34 @@ public class ProductInteraction : MonoBehaviour
         }
 
         TryPickupBox();
+    }
+
+
+    private bool IsAimingAtTrashBin()
+    {
+        if (playerCamera == null)
+            return false;
+
+        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
+                out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore))
+            return false;
+
+        return HasTagInParents(hit.collider.transform, "TrashBin");
+    }
+
+    private void DiscardHeldBox()
+    {
+        if (!IsHoldingProduct || heldProduct == null)
+            return;
+
+        GameObject carton = heldProduct.gameObject;
+
+        // Clear references first so no other interaction can use the carton while it is destroyed.
+        ClearHeldState();
+        Destroy(carton);
+
+        Debug.Log("Carton discarded in trash bin.");
     }
 
     private bool TryPlaceOneProductFromHeldBox(ProductBox box)
