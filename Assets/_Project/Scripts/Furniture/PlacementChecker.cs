@@ -37,27 +37,33 @@ public class PlacementChecker : MonoBehaviour
 
     private void Awake()
     {
-        if (shelf == null) shelf = GetComponent<ShelfPlacement>();
+        // A furniture prefab can receive its Placement Collider at runtime when
+        // it is unpacked. Do not disable this checker just because that reference
+        // has not been assigned yet during Awake.
+        ResolveReferences();
+    }
+
+    private void ResolveReferences()
+    {
         if (shelf == null)
-        {
-            Debug.LogError("PlacementChecker: ShelfPlacement reference is missing.", this);
-            enabled = false;
-            return;
-        }
+            shelf = GetComponent<ShelfPlacement>();
 
-        shelfCollider = shelf.placementCollider;
-        if (shelfCollider == null)
-        {
-            Debug.LogError("PlacementChecker: Assign the shelf's BoxCollider as Placement Collider.", this);
-            enabled = false;
+        if (shelf == null)
             return;
-        }
 
-        furnitureColliders = shelf.GetComponentsInChildren<Collider>(true);
+        // Keep this reference synchronized because FurnitureShippingBox may
+        // assign/create the collider immediately after Instantiate().
+        if (shelfCollider == null || shelfCollider != shelf.placementCollider)
+            shelfCollider = shelf.placementCollider;
+
+        if (furnitureColliders == null || furnitureColliders.Length == 0)
+            furnitureColliders = shelf.GetComponentsInChildren<Collider>(true);
     }
 
     private void Update()
     {
+        ResolveReferences();
+
         if (shelf == null || shelfCollider == null || !shelf.IsHeld())
         {
             timer = 0f;
