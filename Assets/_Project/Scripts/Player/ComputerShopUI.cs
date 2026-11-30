@@ -411,12 +411,14 @@ public class ComputerShopUI : MonoBehaviour
         CreateScrollArea(contentArea, new Vector2(0.02f, 0.035f), new Vector2(0.98f, 0.87f),
             out RectTransform content);
 
+        Dictionary<ProductData, int> stockSnapshot = BuildStockSnapshot();
         int visible = 0;
         foreach (ProductData data in database.Products)
         {
             if (data == null) continue;
             visible++;
-            CreatePriceProductRow(content, data, database);
+            stockSnapshot.TryGetValue(data, out int stock);
+            CreatePriceProductRow(content, data, database, stock);
         }
 
         if (visible == 0)
@@ -424,7 +426,7 @@ public class ComputerShopUI : MonoBehaviour
                 new Vector2(0.05f, 0.7f), new Vector2(0.95f, 0.9f), TextAnchor.MiddleCenter, muted);
     }
 
-    private void CreatePriceProductRow(RectTransform parent, ProductData data, ProductDatabase database)
+    private void CreatePriceProductRow(RectTransform parent, ProductData data, ProductDatabase database, int stock)
     {
         Image row = CreatePanel(parent, "Price_" + data.productId,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.04f, 0.22f, 0.34f, 1f));
@@ -453,7 +455,6 @@ public class ComputerShopUI : MonoBehaviour
             placeholder.raycastTarget = false;
         }
 
-        int stock = GetTotalStock(data);
         float sellPrice = database.GetSellPrice(data.productId);
         float profitPerUnit = sellPrice - data.buyPrice;
         float totalProfit = profitPerUnit * stock;
@@ -543,12 +544,12 @@ public class ComputerShopUI : MonoBehaviour
         return input;
     }
 
-    private int GetTotalStock(ProductData data)
+    private Dictionary<ProductData, int> BuildStockSnapshot()
     {
-        if (data == null) return 0;
-
-        int total = 0;
+        Dictionary<ProductData, int> stock = new Dictionary<ProductData, int>();
         HashSet<Transform> countedProducts = new HashSet<Transform>();
+
+        // Products physically stocked on shelves.
         ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
         foreach (ShelfZone zone in zones)
         {
@@ -557,21 +558,27 @@ public class ComputerShopUI : MonoBehaviour
             {
                 if (stored == null || !countedProducts.Add(stored)) continue;
                 ProductItem item = stored.GetComponent<ProductItem>();
-                if (item != null && item.Data == data)
-                    total++;
+                if (item != null && item.Data != null)
+                    AddStock(stock, item.Data, 1);
             }
         }
 
-        // Count every remaining unit in every carton, including cartons in storage,
-        // cartons temporarily moved around the shop, and the carton currently held.
+        // Remaining units in cartons, including stock cartons in the storage area.
         ProductBox[] cartons = FindObjectsOfType<ProductBox>();
         foreach (ProductBox carton in cartons)
         {
-            if (carton == null || carton.Data != data) continue;
-            total += Mathf.Max(0, carton.RemainingCount);
+            if (carton == null || carton.Data == null) continue;
+            AddStock(stock, carton.Data, Mathf.Max(0, carton.RemainingCount));
         }
 
-        return total;
+        return stock;
+    }
+
+    private static void AddStock(Dictionary<ProductData, int> stock, ProductData data, int amount)
+    {
+        if (data == null || amount <= 0) return;
+        stock.TryGetValue(data, out int current);
+        stock[data] = current + amount;
     }
 
     private void ApplySellPrice(ProductData data, InputField input, ProductDatabase database)
