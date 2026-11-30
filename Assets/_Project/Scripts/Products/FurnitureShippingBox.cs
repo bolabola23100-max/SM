@@ -9,6 +9,10 @@ public class FurnitureShippingBox : MonoBehaviour
     [SerializeField] private GameObject furniturePrefab;
     [SerializeField] private string furnitureName = "Furniture";
 
+    [Header("Furniture Spawn Settings")]
+    [Tooltip("Fixed rotation applied to the furniture when its carton is opened. It does not inherit the carton rotation.")]
+    [SerializeField] private Vector3 furnitureSpawnRotation = Vector3.zero;
+
     [Header("Box size (meters)")]
     [SerializeField] private Vector3 boxSize = new Vector3(1f, 1f, 1f);
     [SerializeField] private float wallThickness = 0.018f;
@@ -112,7 +116,8 @@ public class FurnitureShippingBox : MonoBehaviour
         isReleased = true;
 
         Vector3 spawnPosition = transform.position;
-        Quaternion spawnRotation = transform.rotation;
+        // Use a fixed Inspector-controlled rotation instead of inheriting the carton rotation.
+        Quaternion spawnRotation = Quaternion.Euler(furnitureSpawnRotation);
         GameObject furniture = Instantiate(furniturePrefab, spawnPosition, spawnRotation);
         furniture.name = furnitureName;
 
