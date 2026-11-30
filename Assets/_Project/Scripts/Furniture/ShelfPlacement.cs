@@ -98,6 +98,10 @@ public class ShelfPlacement : MonoBehaviour
             if (hit.collider == null || hit.collider.transform.IsChildOf(transform) || hit.collider.transform == transform)
                 continue;
 
+            // Ignore walls and ceilings; only accept surfaces that face upward like a floor.
+            if (Vector3.Dot(hit.normal, Vector3.up) < 0.5f)
+                continue;
+
             if (hit.distance < nearestDistance)
             {
                 nearestDistance = hit.distance;
