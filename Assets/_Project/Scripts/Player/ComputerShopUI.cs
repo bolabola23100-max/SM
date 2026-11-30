@@ -1130,8 +1130,8 @@ public class ComputerShopUI : MonoBehaviour
             for(int n=0;n<e.Value;n++)
             {
                 Vector3 p = furnitureDeliveryPoint.position
-                    + furnitureDeliveryPoint.right * (n % 4 * 0.65f)
-                    + furnitureDeliveryPoint.forward * (n / 4 * 0.65f);
+                    + furnitureDeliveryPoint.right * (n % 4 * 1.1f)
+                    + furnitureDeliveryPoint.forward * (n / 4 * 1.1f);
                 GameObject cartonObject = new GameObject("FurnitureCarton_" + item.itemName);
                 cartonObject.transform.SetPositionAndRotation(p, furnitureDeliveryPoint.rotation);
                 cartonObject.AddComponent<Rigidbody>();
