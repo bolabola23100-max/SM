@@ -643,7 +643,7 @@ public class ComputerShopUI : MonoBehaviour
 
         int digitCount = 0;
         bool decimalFound = false;
-        System.TMP_Text.StringBuilder filtered = new System.TMP_Text.StringBuilder(5);
+        TMP_Text.StringBuilder filtered = new TMP_Text.StringBuilder(5);
 
         foreach (char character in value)
         {
@@ -1324,7 +1324,7 @@ public class ComputerShopUI : MonoBehaviour
         TMP_Text text = go.GetComponent<TMP_Text>();
         text.text = value;
         text.fontSize = fontSize;
-        text.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : style == FontStyle.Italic ? FontStyles.Italic : style == FontStyle.BoldAndItalic ? FontStyles.BoldItalic : FontStyles.Normal;
+        text.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : style == FontStyle.Italic ? FontStyles.Italic : style == FontStyle.BoldAndItalic ? (FontStyles.Bold | FontStyles.Italic) : FontStyles.Normal;
         text.alignment = ConvertAlignment(alignment);
         text.color = color;
         text.raycastTarget = false;
