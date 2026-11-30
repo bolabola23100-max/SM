@@ -479,11 +479,7 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.75f),
             TextAnchor.MiddleCenter, muted);
 
-        CreateButton(contentArea, "PRODUCTS", new Vector2(0.07f, 0.20f), new Vector2(0.47f, 0.59f),
-            green, Color.white, () => ShowPage("Store"));
 
-        CreateButton(contentArea, "MANAGE PRICES", new Vector2(0.53f, 0.20f), new Vector2(0.93f, 0.59f),
-            new Color(0.10f, 0.34f, 0.52f), Color.white, () => ShowPage("ManagePrices"));
     }
 
     private void BuildPriceManagementPage()
