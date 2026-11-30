@@ -108,7 +108,7 @@ public class ShelfPlacement : MonoBehaviour
 
             Vector3 direction = remaining / distance;
             int hitCount = Physics.BoxCastNonAlloc(
-                bounds.center + (currentPosition - transform.position),
+                bounds.center,
                 bounds.extents,
                 direction,
                 movementHits,
