@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -74,11 +75,12 @@ public class ComputerShopUI : MonoBehaviour
     private Text storageCountLabel;
     private Text statusLabel;
     private RectTransform contentArea;
+    private RectTransform productsNavRoot;
     private float balance;
     private bool wasFocused;
     private bool hasMonitorSurface;
     private Transform monitorSurfaceTransform;
-    private string currentPage = "Store";
+    private string currentPage = "Main";
     private bool showAllCategories = true;
     private ProductCategory selectedCategory = ProductCategory.Shelf;
 
@@ -297,7 +299,7 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.5f, 0.5f), Vector2.zero, panelSize, new Color(0.03f, 0.32f, 0.78f, 1f));
         pageRoot = background.rectTransform;
 
-        CreateText(pageRoot, "SUPERMARKET  /  SUPPLY STORE", 40, FontStyle.Bold,
+        CreateText(pageRoot, "SUPERMARKET  /  MANAGEMENT", 40, FontStyle.Bold,
             new Vector2(0.035f, 0.91f), new Vector2(0.60f, 0.99f),
             TextAnchor.MiddleLeft, ink);
 
@@ -305,11 +307,19 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.66f, 0.91f), new Vector2(0.965f, 0.99f),
             TextAnchor.MiddleRight, green);
 
-        CreateButton(pageRoot, "STORE", new Vector2(0.035f, 0.835f), new Vector2(0.19f, 0.90f),
+        GameObject productsNav = new GameObject("ProductsNavigation", typeof(RectTransform));
+        productsNavRoot = productsNav.GetComponent<RectTransform>();
+        productsNavRoot.SetParent(pageRoot, false);
+        productsNavRoot.anchorMin = new Vector2(0.035f, 0.835f);
+        productsNavRoot.anchorMax = new Vector2(0.53f, 0.90f);
+        productsNavRoot.offsetMin = Vector2.zero;
+        productsNavRoot.offsetMax = Vector2.zero;
+
+        CreateButton(productsNavRoot, "STORE", new Vector2(0f, 0f), new Vector2(0.31f, 1f),
             new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Store"));
-        CreateButton(pageRoot, "CART", new Vector2(0.205f, 0.835f), new Vector2(0.36f, 0.90f),
+        CreateButton(productsNavRoot, "CART", new Vector2(0.34f, 0f), new Vector2(0.64f, 1f),
             new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Cart"));
-        CreateButton(pageRoot, "MY ORDERS", new Vector2(0.375f, 0.835f), new Vector2(0.53f, 0.90f),
+        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.67f, 0f), new Vector2(1f, 1f),
             new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Orders"));
 
         cartCountLabel = CreateText(pageRoot, "0 / 50", 22, FontStyle.Bold,
@@ -332,22 +342,264 @@ public class ComputerShopUI : MonoBehaviour
             () => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
 
         RefreshHeader();
-        ShowPage("Store");
+        ShowPage("Main");
     }
 
     private void ShowPage(string page)
     {
+        if (page == "Products")
+            page = "Store";
+
         currentPage = page;
+        if (productsNavRoot != null)
+            productsNavRoot.gameObject.SetActive(page == "Store" || page == "Cart" || page == "Orders");
         ClearContent();
         SetStatus(string.Empty);
         RefreshHeader();
 
-        if (page == "Cart")
+        if (page == "Main")
+            BuildMainPage();
+        else if (page == "ManagePrices")
+            BuildPriceManagementPage();
+        else if (page == "Cart")
             BuildCartPage();
         else if (page == "Orders")
             BuildOrdersPage();
         else
             BuildStorePage();
+    }
+
+    private void BuildMainPage()
+    {
+        CreateText(contentArea, "STORE MANAGEMENT", 38, FontStyle.Bold,
+            new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.94f),
+            TextAnchor.MiddleCenter, ink);
+
+        CreateText(contentArea, "Choose what you want to manage.", 24, FontStyle.Normal,
+            new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.75f),
+            TextAnchor.MiddleCenter, muted);
+
+        CreateButton(contentArea, "PRODUCTS", new Vector2(0.07f, 0.20f), new Vector2(0.47f, 0.59f),
+            green, Color.white, () => ShowPage("Store"));
+
+        CreateButton(contentArea, "MANAGE PRICES", new Vector2(0.53f, 0.20f), new Vector2(0.93f, 0.59f),
+            new Color(0.10f, 0.34f, 0.52f), Color.white, () => ShowPage("ManagePrices"));
+    }
+
+    private void BuildPriceManagementPage()
+    {
+        ProductDatabase database = productDatabase != null ? productDatabase : ProductDatabase.Instance;
+        CreateText(contentArea, "PRODUCT PRICE MANAGEMENT", 30, FontStyle.Bold,
+            new Vector2(0.025f, 0.90f), new Vector2(0.72f, 0.99f), TextAnchor.MiddleLeft, ink);
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f),
+            new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
+
+        if (database == null || database.Products.Count == 0)
+        {
+            CreateText(contentArea, "PRODUCT DATABASE NOT ASSIGNED.", 25, FontStyle.Bold,
+                new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.65f), TextAnchor.MiddleCenter, muted);
+            return;
+        }
+
+        CreateScrollArea(contentArea, new Vector2(0.02f, 0.035f), new Vector2(0.98f, 0.87f),
+            out RectTransform content);
+
+        int visible = 0;
+        foreach (ProductData data in database.Products)
+        {
+            if (data == null) continue;
+            visible++;
+            CreatePriceProductRow(content, data, database);
+        }
+
+        if (visible == 0)
+            CreateText(content, "NO PRODUCTS FOUND.", 25, FontStyle.Bold,
+                new Vector2(0.05f, 0.7f), new Vector2(0.95f, 0.9f), TextAnchor.MiddleCenter, muted);
+    }
+
+    private void CreatePriceProductRow(RectTransform parent, ProductData data, ProductDatabase database)
+    {
+        Image row = CreatePanel(parent, "Price_" + data.productId,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(0.04f, 0.22f, 0.34f, 1f));
+        row.raycastTarget = false;
+        LayoutElement layout = row.gameObject.AddComponent<LayoutElement>();
+        layout.minHeight = 184f;
+        layout.preferredHeight = 184f;
+
+        RectTransform rect = row.rectTransform;
+        GameObject iconObject = new GameObject("ProductIcon", typeof(RectTransform), typeof(Image));
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.SetParent(rect, false);
+        iconRect.anchorMin = new Vector2(0.015f, 0.12f);
+        iconRect.anchorMax = new Vector2(0.13f, 0.88f);
+        iconRect.offsetMin = Vector2.zero;
+        iconRect.offsetMax = Vector2.zero;
+        Image icon = iconObject.GetComponent<Image>();
+        icon.sprite = data.productIcon;
+        icon.preserveAspect = true;
+        icon.color = data.productIcon != null ? Color.white : new Color(0.18f, 0.28f, 0.34f);
+        icon.raycastTarget = false;
+        if (data.productIcon == null)
+        {
+            Text placeholder = CreateText(iconRect, "NO IMAGE", 15, FontStyle.Bold,
+                Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
+            placeholder.raycastTarget = false;
+        }
+
+        int stock = GetTotalStock(data);
+        float sellPrice = database.GetSellPrice(data.productId);
+        float profitPerUnit = sellPrice - data.buyPrice;
+        float totalProfit = profitPerUnit * stock;
+
+        CreateText(rect, data.productName, 20, FontStyle.Bold,
+            new Vector2(0.15f, 0.61f), new Vector2(0.34f, 0.94f), TextAnchor.MiddleLeft, Color.white);
+        CreateText(rect, "IN STOCK: " + stock, 18, FontStyle.Bold,
+            new Vector2(0.15f, 0.34f), new Vector2(0.34f, 0.60f), TextAnchor.MiddleLeft,
+            new Color(0.45f, 1f, 0.68f));
+
+        CreateText(rect, "BUY: " + data.buyPrice.ToString("0.##") + "\nMARKET: " +
+            data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
+            new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
+
+        CreateText(rect, "SELL PRICE", 15, FontStyle.Bold,
+            new Vector2(0.52f, 0.66f), new Vector2(0.66f, 0.92f), TextAnchor.MiddleCenter, Color.white);
+        InputField priceInput = CreatePriceInput(rect, "SellPriceInput", sellPrice.ToString("0.##"),
+            new Vector2(0.52f, 0.35f), new Vector2(0.66f, 0.64f));
+
+        CreateText(rect, "DISCOUNT %", 15, FontStyle.Bold,
+            new Vector2(0.67f, 0.66f), new Vector2(0.80f, 0.92f), TextAnchor.MiddleCenter, Color.white);
+        InputField discountInput = CreatePriceInput(rect, "DiscountInput", "10",
+            new Vector2(0.67f, 0.35f), new Vector2(0.80f, 0.64f));
+
+        CreateButton(rect, "SAVE", new Vector2(0.81f, 0.55f), new Vector2(0.90f, 0.91f),
+            green, Color.white, () => ApplySellPrice(data, priceInput, database));
+        CreateButton(rect, "DISCOUNT", new Vector2(0.91f, 0.55f), new Vector2(0.99f, 0.91f),
+            new Color(0.75f, 0.43f, 0.08f), Color.white,
+            () => ApplyProductDiscount(data, discountInput, database));
+
+        CreateText(rect, "CURRENT PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
+            "     |     TOTAL EXPECTED PROFIT: " + totalProfit.ToString("0.##"),
+            16, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
+            TextAnchor.MiddleLeft, totalProfit >= 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.48f, 0.42f));
+    }
+
+    private static InputField CreatePriceInput(RectTransform parent, string objectName, string value,
+        Vector2 anchorMin, Vector2 anchorMax)
+    {
+        GameObject fieldObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(InputField));
+        RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
+        fieldRect.SetParent(parent, false);
+        fieldRect.anchorMin = anchorMin;
+        fieldRect.anchorMax = anchorMax;
+        fieldRect.offsetMin = new Vector2(5f, 3f);
+        fieldRect.offsetMax = new Vector2(-5f, -3f);
+        Image background = fieldObject.GetComponent<Image>();
+        background.color = new Color(0.92f, 0.95f, 0.97f);
+        InputField input = fieldObject.GetComponent<InputField>();
+        input.contentType = InputField.ContentType.DecimalNumber;
+        input.lineType = InputField.LineType.SingleLine;
+        input.characterLimit = 12;
+        input.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        RectTransform textRect = textObject.GetComponent<RectTransform>();
+        textRect.SetParent(fieldRect, false);
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = new Vector2(8f, 2f);
+        textRect.offsetMax = new Vector2(-8f, -2f);
+        Text text = textObject.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 19;
+        text.color = new Color(0.05f, 0.10f, 0.14f);
+        text.alignment = TextAnchor.MiddleCenter;
+        text.supportRichText = false;
+        input.textComponent = text;
+
+        GameObject placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(Text));
+        RectTransform placeholderRect = placeholderObject.GetComponent<RectTransform>();
+        placeholderRect.SetParent(fieldRect, false);
+        placeholderRect.anchorMin = Vector2.zero;
+        placeholderRect.anchorMax = Vector2.one;
+        placeholderRect.offsetMin = new Vector2(8f, 2f);
+        placeholderRect.offsetMax = new Vector2(-8f, -2f);
+        Text placeholder = placeholderObject.GetComponent<Text>();
+        placeholder.font = text.font;
+        placeholder.fontSize = 15;
+        placeholder.fontStyle = FontStyle.Italic;
+        placeholder.color = new Color(0.45f, 0.50f, 0.55f);
+        placeholder.alignment = TextAnchor.MiddleCenter;
+        placeholder.text = "0";
+        input.placeholder = placeholder;
+        input.text = value;
+        return input;
+    }
+
+    private int GetTotalStock(ProductData data)
+    {
+        if (data == null) return 0;
+
+        int total = 0;
+        HashSet<Transform> countedProducts = new HashSet<Transform>();
+        ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
+        foreach (ShelfZone zone in zones)
+        {
+            if (zone == null) continue;
+            foreach (Transform stored in zone.Products)
+            {
+                if (stored == null || !countedProducts.Add(stored)) continue;
+                ProductItem item = stored.GetComponent<ProductItem>();
+                if (item != null && item.Data == data)
+                    total++;
+            }
+        }
+
+        if (deliveryPoint != null)
+        {
+            ProductBox[] cartons = FindObjectsOfType<ProductBox>();
+            float radiusSquared = storageRadius * storageRadius;
+            foreach (ProductBox carton in cartons)
+            {
+                if (carton == null || carton.Data != data) continue;
+                if ((carton.transform.position - deliveryPoint.position).sqrMagnitude <= radiusSquared)
+                    total += Mathf.Max(0, carton.RemainingCount);
+            }
+        }
+
+        return total;
+    }
+
+    private void ApplySellPrice(ProductData data, InputField input, ProductDatabase database)
+    {
+        if (data == null || input == null || database == null ||
+            !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float price) ||
+            float.IsNaN(price) || float.IsInfinity(price) || price < 0f)
+        {
+            SetStatus("ENTER A VALID SELLING PRICE.");
+            return;
+        }
+
+        database.SetSellPrice(data.productId, price);
+        SetStatus(data.productName + " SELLING PRICE UPDATED.");
+        ShowPage("ManagePrices");
+    }
+
+    private void ApplyProductDiscount(ProductData data, InputField input, ProductDatabase database)
+    {
+        if (data == null || input == null || database == null ||
+            !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float percent) ||
+            float.IsNaN(percent) || float.IsInfinity(percent))
+        {
+            SetStatus("ENTER A VALID DISCOUNT PERCENTAGE.");
+            return;
+        }
+
+        percent = Mathf.Clamp(percent, 0f, 100f);
+        float currentPrice = database.GetSellPrice(data.productId);
+        float discountedPrice = currentPrice * (1f - percent / 100f);
+        database.SetSellPrice(data.productId, discountedPrice);
+        SetStatus(data.productName + " DISCOUNT APPLIED: " + percent.ToString("0.##") + "%.");
+        ShowPage("ManagePrices");
     }
 
     private void BuildStorePage()
