@@ -38,9 +38,9 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private Button manualCartButton;
     [SerializeField] private Button manualOrdersButton;
     [SerializeField] private Button manualExitButton;
-    [SerializeField] private Text manualCartCountLabel;
-    [SerializeField] private Text manualStorageCountLabel;
-    [SerializeField] private Text manualStatusLabel;
+    [SerializeField] private TMP_Text manualCartCountLabel;
+    [SerializeField] private TMP_Text manualStorageCountLabel;
+    [SerializeField] private TMP_Text manualStatusLabel;
 
     [Header("Click Fixes")]
     [Tooltip("Objects to hide while the computer is focused (e.g. mobile joystick/look-pad canvases " +
@@ -76,15 +76,15 @@ public class ComputerShopUI : MonoBehaviour
     private readonly Dictionary<ProductData, int> selectedQuantities = new Dictionary<ProductData, int>();
     private readonly Dictionary<ProductData, int> cart = new Dictionary<ProductData, int>();
     private readonly List<OrderEntry> orderHistory = new List<OrderEntry>();
-    private readonly Dictionary<ProductData, Text> selectedQuantityLabels = new Dictionary<ProductData, Text>();
+    private readonly Dictionary<ProductData, TMP_Text> selectedQuantityLabels = new Dictionary<ProductData, TMP_Text>();
     private readonly List<RaycastResult> debugHits = new List<RaycastResult>();
 
     private Canvas canvas;
     private GraphicRaycaster raycaster;
     private RectTransform pageRoot;
-    private Text cartCountLabel;
-    private Text storageCountLabel;
-    private Text statusLabel;
+    private TMP_Text cartCountLabel;
+    private TMP_Text storageCountLabel;
+    private TMP_Text statusLabel;
     private RectTransform contentArea;
     private RectTransform productsNavRoot;
     private bool wasFocused;
@@ -510,7 +510,7 @@ public class ComputerShopUI : MonoBehaviour
         icon.raycastTarget = false;
         if (data.productIcon == null)
         {
-            Text placeholder = CreateText(iconRect, "NO IMAGE", 15, FontStyle.Bold,
+            TMP_Text placeholder = CreateText(iconRect, "NO IMAGE", 15, FontStyle.Bold,
                 Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, Color.white);
             placeholder.raycastTarget = false;
         }
@@ -540,7 +540,7 @@ public class ComputerShopUI : MonoBehaviour
         TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", discountPercent.ToString("0.##"),
             new Vector2(0.73f, 0.35f), new Vector2(0.88f, 0.64f));
 
-        Text summaryLabel = CreateText(rect, "", 18, FontStyle.Bold,
+        TMP_Text summaryLabel = CreateText(rect, "", 18, FontStyle.Bold,
             new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
             TextAnchor.MiddleLeft, Color.white);
 
@@ -594,7 +594,7 @@ public class ComputerShopUI : MonoBehaviour
         viewportRect.offsetMin = new Vector2(8f, 2f);
         viewportRect.offsetMax = new Vector2(-8f, -2f);
 
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
+        GameObject textObject = new GameObject("TMP_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform textRect = textObject.GetComponent<RectTransform>();
         textRect.SetParent(viewportRect, false);
         textRect.anchorMin = Vector2.zero;
@@ -643,7 +643,7 @@ public class ComputerShopUI : MonoBehaviour
 
         int digitCount = 0;
         bool decimalFound = false;
-        System.Text.StringBuilder filtered = new System.Text.StringBuilder(5);
+        System.TMP_Text.StringBuilder filtered = new System.TMP_Text.StringBuilder(5);
 
         foreach (char character in value)
         {
@@ -710,7 +710,7 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private void UpdatePriceSummary(ProductData data, TMP_InputField priceInput,
-        TMP_InputField discountInput, int stock, Text summaryLabel)
+        TMP_InputField discountInput, int stock, TMP_Text summaryLabel)
     {
         if (data == null || priceInput == null || discountInput == null || summaryLabel == null)
             return;
@@ -743,7 +743,7 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private void SaveProductPricing(ProductData data, TMP_InputField priceInput,
-        TMP_InputField discountInput, ProductDatabase database, int stock, Text summaryLabel)
+        TMP_InputField discountInput, ProductDatabase database, int stock, TMP_Text summaryLabel)
     {
         if (data == null || priceInput == null || discountInput == null || database == null)
             return;
@@ -865,7 +865,7 @@ public class ComputerShopUI : MonoBehaviour
 
         if (data.productIcon == null)
         {
-            Text placeholder = CreateText(iconRect, "NO IMAGE", 18, FontStyle.Bold,
+            TMP_Text placeholder = CreateText(iconRect, "NO IMAGE", 18, FontStyle.Bold,
                 Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, new Color(0.75f, 0.82f, 0.86f));
             placeholder.raycastTarget = false;
         }
@@ -885,7 +885,7 @@ public class ComputerShopUI : MonoBehaviour
 
         CreateButton(r, "−", new Vector2(0.59f, 0.58f), new Vector2(0.65f, 0.90f),
             new Color(0.14f, 0.30f, 0.40f), Color.white, () => ChangeSelectedQuantity(data, -1));
-        Text quantity = CreateText(r, selectedQuantities[data].ToString(), 27, FontStyle.Bold,
+        TMP_Text quantity = CreateText(r, selectedQuantities[data].ToString(), 27, FontStyle.Bold,
             new Vector2(0.65f, 0.58f), new Vector2(0.71f, 0.90f),
             TextAnchor.MiddleCenter, Color.white);
         selectedQuantityLabels[data] = quantity;
@@ -899,7 +899,7 @@ public class ComputerShopUI : MonoBehaviour
     private void ChangeSelectedQuantity(ProductData data, int delta)
     {
         selectedQuantities[data] = Mathf.Clamp(selectedQuantities[data] + delta, 1, 10);
-        if (selectedQuantityLabels.TryGetValue(data, out Text label) && label != null)
+        if (selectedQuantityLabels.TryGetValue(data, out TMP_Text label) && label != null)
             label.text = selectedQuantities[data].ToString();
     }
 
@@ -1294,22 +1294,38 @@ public class ComputerShopUI : MonoBehaviour
         return image;
     }
 
-    private static Text CreateText(Transform parent, string value, int fontSize, FontStyle style,
+    private static TextAlignmentOptions ConvertAlignment(TextAnchor alignment)
+    {
+        switch (alignment)
+        {
+            case TextAnchor.UpperLeft: return TextAlignmentOptions.TopLeft;
+            case TextAnchor.UpperCenter: return TextAlignmentOptions.Top;
+            case TextAnchor.UpperRight: return TextAlignmentOptions.TopRight;
+            case TextAnchor.MiddleLeft: return TextAlignmentOptions.Left;
+            case TextAnchor.MiddleCenter: return TextAlignmentOptions.Center;
+            case TextAnchor.MiddleRight: return TextAlignmentOptions.Right;
+            case TextAnchor.LowerLeft: return TextAlignmentOptions.BottomLeft;
+            case TextAnchor.LowerCenter: return TextAlignmentOptions.Bottom;
+            case TextAnchor.LowerRight: return TextAlignmentOptions.BottomRight;
+            default: return TextAlignmentOptions.Center;
+        }
+    }
+
+    private static TMP_Text CreateText(Transform parent, string value, int fontSize, FontStyle style,
         Vector2 anchorMin, Vector2 anchorMax, TextAnchor alignment, Color color)
     {
-        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        GameObject go = new GameObject("TMP_Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform rect = go.GetComponent<RectTransform>();
         rect.SetParent(parent, false);
         rect.anchorMin = anchorMin;
         rect.anchorMax = anchorMax;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        Text text = go.GetComponent<Text>();
+        TMP_Text text = go.GetComponent<TMP_Text>();
         text.text = value;
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         text.fontSize = fontSize;
-        text.fontStyle = style;
-        text.alignment = alignment;
+        text.fontStyle = style == FontStyle.Bold ? TMP_FontStyleFlags.Bold : style == FontStyle.Italic ? TMP_FontStyleFlags.Italic : style == FontStyle.BoldAndItalic ? TMP_FontStyleFlags.Bold | TMP_FontStyleFlags.Italic : TMP_FontStyleFlags.Normal;
+        text.alignment = ConvertAlignment(alignment);
         text.color = color;
         text.raycastTarget = false;
         return text;
@@ -1344,7 +1360,7 @@ public class ComputerShopUI : MonoBehaviour
         if (action != null)
             button.onClick.AddListener(action);
 
-        Text text = CreateText(rect, label, fontSize, FontStyle.Bold,
+        TMP_Text text = CreateText(rect, label, fontSize, FontStyle.Bold,
             Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, foreground);
         text.raycastTarget = false;
         text.enabled = true;
