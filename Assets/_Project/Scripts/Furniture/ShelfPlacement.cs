@@ -29,6 +29,8 @@ public class ShelfPlacement : MonoBehaviour
     private Quaternion originalRotation;
     private float currentRotation;
     private Rigidbody rb;
+    private readonly RaycastHit[] movementHits = new RaycastHit[32];
+    [SerializeField, Min(0f)] private float wallClearance = 0.03f;
 
     private sealed class ProductPose { public Transform product; public Vector3 localPosition; public Quaternion localRotation; public Rigidbody body; public bool wasKinematic; public bool usedGravity; }
     private readonly List<ProductPose> heldProducts = new List<ProductPose>();
@@ -66,6 +68,33 @@ public class ShelfPlacement : MonoBehaviour
         Vector3 targetPosition = playerCamera.transform.position + flatForward * moveDistance;
         targetPosition.y = transform.position.y;
 
+        // Sweep the furniture collider toward the target so it cannot move through walls.
+        if (placementCollider != null)
+        {
+            Vector3 delta = targetPosition - transform.position;
+            float distance = delta.magnitude;
+            if (distance > 0.001f)
+            {
+                Vector3 direction = delta / distance;
+                int hitCount = placementCollider.Cast(direction, movementHits, distance + wallClearance, true);
+                float allowedDistance = distance;
+
+                for (int i = 0; i < hitCount; i++)
+                {
+                    Collider hit = movementHits[i].collider;
+                    if (hit == null || hit.transform == transform || hit.transform.IsChildOf(transform)
+                        || HasFloorTagInParents(hit.transform))
+                        continue;
+
+                    allowedDistance = Mathf.Min(allowedDistance,
+                        Mathf.Max(0f, movementHits[i].distance - wallClearance));
+                }
+
+                if (allowedDistance < distance)
+                    targetPosition = transform.position + direction * allowedDistance;
+            }
+        }
+
         transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * moveSmoothness);
         transform.rotation = Quaternion.Lerp(
             transform.rotation,
@@ -77,6 +106,18 @@ public class ShelfPlacement : MonoBehaviour
         SnapFurnitureToGround();
     }
 
+
+    private bool HasFloorTagInParents(Transform target)
+    {
+        Transform current = target;
+        while (current != null)
+        {
+            if (current.CompareTag("ShelfFloor"))
+                return true;
+            current = current.parent;
+        }
+        return false;
+    }
 
     public void SetGroundHeight(float floorY)
     {
