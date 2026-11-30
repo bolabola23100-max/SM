@@ -24,6 +24,9 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private FurnitureShopCatalog furnitureCatalog;
     [SerializeField] private Transform furnitureDeliveryPoint;
 
+    [Header("Expansion Shop")]
+    [SerializeField] private ExpansionManager expansionManager;
+
     [Header("Monitor UI")]
     [SerializeField] private ComputerInteraction computerInteraction;
     [Tooltip("Assign the flat front surface of the monitor. If empty, ComputerInteraction.Screen Surface is used.")]
@@ -45,6 +48,7 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private Button manualCartButton;
     [SerializeField] private Button manualOrdersButton;
     [SerializeField] private Button manualFurnitureButton;
+    [SerializeField] private Button manualExpansionButton;
     [SerializeField] private Button manualMarketPricesButton;
     [SerializeField] private Button manualExitButton;
     [SerializeField] private TMP_Text manualCartCountLabel;
@@ -311,6 +315,7 @@ public class ComputerShopUI : MonoBehaviour
         if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
         if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
         if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));
+        if (manualExpansionButton != null) { manualExpansionButton.onClick.RemoveAllListeners(); manualExpansionButton.onClick.AddListener(() => ShowPage("Expansions")); }
         if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
         if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
         RefreshHeader();
@@ -436,6 +441,8 @@ public class ComputerShopUI : MonoBehaviour
             BuildPriceManagementPage();
         else if (page == "Furniture")
             BuildFurniturePage();
+        else if (page == "Expansions")
+            BuildExpansionPage();
         else if (page == "Cart")
             BuildCartPage();
         else if (page == "Orders")
@@ -445,6 +452,89 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private void BuildMainPage() { }
+
+    private void BuildExpansionPage()
+    {
+        CreateText(contentArea, "SUPERMARKET & STORAGE EXPANSIONS", 30, FontStyle.Bold,
+            new Vector2(0.025f, 0.90f), new Vector2(0.72f, 0.99f), TextAnchor.MiddleLeft, ink);
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f),
+            new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
+
+        if (expansionManager == null)
+            expansionManager = FindObjectOfType<ExpansionManager>();
+
+        if (expansionManager == null)
+        {
+            CreateText(contentArea, "EXPANSION MANAGER NOT ASSIGNED.", 25, FontStyle.Bold,
+                new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.65f), TextAnchor.MiddleCenter, muted);
+            return;
+        }
+
+        IReadOnlyList<ExpansionManager.Expansion> items = expansionManager.Expansions;
+        if (items == null || items.Count == 0)
+        {
+            CreateText(contentArea, "NO EXPANSIONS CONFIGURED. ADD ITEMS IN EXPANSION MANAGER.",
+                24, FontStyle.Bold, new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.65f),
+                TextAnchor.MiddleCenter, muted);
+            return;
+        }
+
+        CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.87f),
+            out RectTransform listContent);
+
+        foreach (ExpansionManager.Expansion expansion in items)
+        {
+            if (expansion == null) continue;
+
+            Image row = CreatePanel(listContent, "Expansion_" + expansion.id,
+                new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white);
+            row.raycastTarget = false;
+            LayoutElement layout = row.gameObject.AddComponent<LayoutElement>();
+            layout.minHeight = 112f;
+            layout.preferredHeight = 112f;
+
+            RectTransform r = row.rectTransform;
+            string typeName = expansion.type == ExpansionManager.ExpansionType.Supermarket
+                ? "SUPERMARKET EXPANSION" : "STORAGE EXPANSION";
+            CreateText(r, expansion.displayName, 23, FontStyle.Bold,
+                new Vector2(0.025f, 0.53f), new Vector2(0.58f, 0.94f),
+                TextAnchor.MiddleLeft, ink);
+            CreateText(r, typeName + "  |  PRICE: " + expansion.price.ToString("0.##"),
+                18, FontStyle.Normal, new Vector2(0.025f, 0.10f), new Vector2(0.64f, 0.52f),
+                TextAnchor.MiddleLeft, muted);
+
+            bool purchased = expansionManager.IsPurchased(expansion);
+            if (purchased)
+            {
+                CreateButton(r, "PURCHASED", new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
+                    new Color(0.72f, 0.86f, 0.78f), new Color(0.08f, 0.35f, 0.18f), null, 18);
+            }
+            else
+            {
+                CreateButton(r, "BUY", new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
+                    green, Color.white, () => PurchaseExpansion(expansion), 20);
+            }
+        }
+    }
+
+    private void PurchaseExpansion(ExpansionManager.Expansion expansion)
+    {
+        if (expansionManager == null)
+        {
+            SetStatus("EXPANSION MANAGER NOT FOUND.");
+            return;
+        }
+
+        if (expansionManager.Purchase(expansion, out string message))
+        {
+            ShowPage("Expansions");
+            SetStatus(message + " " + expansion.displayName);
+        }
+        else
+        {
+            SetStatus(message);
+        }
+    }
 
     private void BuildPriceManagementPage()
     {
