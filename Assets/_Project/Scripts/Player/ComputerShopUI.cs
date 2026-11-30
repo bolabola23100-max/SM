@@ -1127,7 +1127,18 @@ public class ComputerShopUI : MonoBehaviour
         }
         foreach(var e in furnitureCart){
             FurnitureShopItem item=e.Key;orderHistory.Add(new OrderEntry{productName=item.itemName,quantity=e.Value,total=money.ApplySupplierDiscount(item.price*e.Value),time=DateTime.Now.ToString("HH:mm")});
-            for(int n=0;n<e.Value;n++){Vector3 p=furnitureDeliveryPoint.position+furnitureDeliveryPoint.right*(n*1.5f);GameObject obj=Instantiate(item.prefab,p,furnitureDeliveryPoint.rotation);ShelfPlacement placement=obj.GetComponent<ShelfPlacement>();if(placement==null)placement=obj.GetComponentInChildren<ShelfPlacement>();if(placement!=null&&computerInteraction!=null)placement.playerCamera=computerInteraction.playerCamera;}
+            for(int n=0;n<e.Value;n++)
+            {
+                Vector3 p = furnitureDeliveryPoint.position
+                    + furnitureDeliveryPoint.right * (n % 4 * 0.65f)
+                    + furnitureDeliveryPoint.forward * (n / 4 * 0.65f);
+                GameObject cartonObject = new GameObject("FurnitureCarton_" + item.itemName);
+                cartonObject.transform.SetPositionAndRotation(p, furnitureDeliveryPoint.rotation);
+                cartonObject.AddComponent<Rigidbody>();
+                cartonObject.AddComponent<BoxCollider>();
+                FurnitureShippingBox shippingBox = cartonObject.AddComponent<FurnitureShippingBox>();
+                shippingBox.Initialize(item.prefab, item.itemName);
+            }
         }
         cart.Clear();furnitureCart.Clear();RefreshHeader();ShowPage("Orders");SetStatus("ORDER CONFIRMED. ITEMS DELIVERED TO RECEIVING AREAS.");
     }
