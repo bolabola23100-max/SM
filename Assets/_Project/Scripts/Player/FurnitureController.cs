@@ -9,11 +9,10 @@ public class FurnitureController : MonoBehaviour
     public float interactionDistance = 4f;
 
     [Header("UI")]
-    [Tooltip("Shown while furniture is being carried.")]
+    [Tooltip("Shown while furniture picked up from the floor is being carried.")]
     public GameObject cancelButton;
 
     private ShelfPlacement heldShelf;
-    private ShelfPlacement availableShelf;
 
     public bool IsHoldingShelf => heldShelf != null;
 
@@ -34,43 +33,47 @@ public class FurnitureController : MonoBehaviour
             cancelButton.SetActive(visible);
     }
 
-    /// <summary>When the carton opens, the furniture immediately enters the player's hands.</summary>
+    /// <summary>Called when a furniture carton opens. The furniture immediately enters the player's hands.</summary>
     public void BeginHolding(ShelfPlacement shelf)
     {
         if (shelf == null || playerCamera == null || heldShelf != null)
             return;
 
-        availableShelf = null;
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
-        // First pickup directly from the shipping carton: Cancel stays hidden.
+
+        // Furniture taken directly from a shipping carton cannot be cancelled back into that carton.
         SetCancelButtonVisible(false);
     }
 
+    /// <summary>
+    /// Called after a one-second hold while aiming at furniture on the floor.
+    /// The furniture is picked up; it is not placed by this method.
+    /// </summary>
     public void HoldButton()
     {
-        if (playerCamera == null)
+        if (heldShelf != null || playerCamera == null)
             return;
 
-        if (heldShelf == null)
-        {
-            TryPickupShelf();
-            return;
-        }
+        TryPickupShelf();
+    }
 
-        if (heldShelf.CanPlace())
-        {
-            heldShelf.ConfirmPlacement();
-            heldShelf = null;
-            availableShelf = null;
-            SetCancelButtonVisible(false);
-        }
+    /// <summary>A normal tap while carrying furniture places it only when the preview is valid.</summary>
+    public bool TryPlaceHeldFurniture()
+    {
+        if (heldShelf == null || !heldShelf.CanPlace())
+            return false;
+
+        heldShelf.ConfirmPlacement();
+        heldShelf = null;
+        SetCancelButtonVisible(false);
+        return true;
     }
 
     private void TryPickupShelf()
     {
-        if (playerCamera == null)
+        if (playerCamera == null || heldShelf != null)
             return;
 
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
@@ -84,14 +87,15 @@ public class FurnitureController : MonoBehaviour
             return;
 
         ShelfPlacement shelf = hit.collider.GetComponentInParent<ShelfPlacement>();
-        if (shelf == null || shelf.IsHeld() || availableShelf == null || shelf != availableShelf)
+        if (shelf == null || shelf.IsHeld())
             return;
 
-        // The shelf can come from its own prefab/scene, so inject the active player camera when picked up.
+        // Works for any furniture prefab that has ShelfPlacement, not just shelves.
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
-        // Second pickup from the floor: now allow the player to cancel carrying.
+
+        // Furniture picked up again from the floor can be cancelled.
         SetCancelButtonVisible(true);
     }
 
@@ -108,7 +112,6 @@ public class FurnitureController : MonoBehaviour
 
         heldShelf.CancelPlacement();
         heldShelf = null;
-        availableShelf = null;
         SetCancelButtonVisible(false);
     }
 }
