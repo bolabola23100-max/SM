@@ -21,7 +21,8 @@ public class FurnitureController : MonoBehaviour
         if (heldShelf != null && heldShelf != shelf)
             heldShelf.CancelPlacement();
 
-        shelf.playerCamera = playerCamera;
+        if (playerCamera != null)
+            shelf.playerCamera = playerCamera;
         heldShelf = shelf;
         if (!heldShelf.IsHeld())
             heldShelf.PickUp();
