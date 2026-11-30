@@ -456,8 +456,10 @@ public class ComputerShopUI : MonoBehaviour
             placeholder.raycastTarget = false;
         }
 
-        float sellPrice = database.GetSellPrice(data.productId);
-        float profitPerUnit = sellPrice - data.buyPrice;
+        float baseSellPrice = database.GetBaseSellPrice(data.productId);
+        float discountPercent = database.GetDiscountPercent(data.productId);
+        float finalSellPrice = database.GetSellPrice(data.productId);
+        float profitPerUnit = finalSellPrice - data.buyPrice;
         float totalProfit = profitPerUnit * stock;
 
         CreateText(rect, data.productName, 20, FontStyle.Bold,
@@ -465,30 +467,27 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(rect, "IN STOCK: " + stock, 18, FontStyle.Bold,
             new Vector2(0.15f, 0.34f), new Vector2(0.34f, 0.60f), TextAnchor.MiddleLeft,
             new Color(0.45f, 1f, 0.68f));
-
-        CreateText(rect, "BUY: " + data.buyPrice.ToString("0.##") + "\nMARKET: " +
+        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "\\nMARKET: " +
             data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
             new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
 
-        CreateText(rect, "SELL PRICE", 15, FontStyle.Bold,
+        CreateText(rect, "YOUR SELL PRICE", 15, FontStyle.Bold,
             new Vector2(0.52f, 0.66f), new Vector2(0.66f, 0.92f), TextAnchor.MiddleCenter, Color.white);
-        TMP_InputField priceInput = CreatePriceInput(rect, "SellPriceInput", sellPrice.ToString("0.##"),
+        TMP_InputField priceInput = CreatePriceInput(rect, "SellPriceInput", baseSellPrice.ToString("0.##"),
             new Vector2(0.52f, 0.35f), new Vector2(0.66f, 0.64f));
 
         CreateText(rect, "DISCOUNT %", 15, FontStyle.Bold,
             new Vector2(0.67f, 0.66f), new Vector2(0.80f, 0.92f), TextAnchor.MiddleCenter, Color.white);
-        TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", "10",
+        TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", discountPercent.ToString("0.##"),
             new Vector2(0.67f, 0.35f), new Vector2(0.80f, 0.64f));
 
-        CreateButton(rect, "SAVE", new Vector2(0.81f, 0.55f), new Vector2(0.90f, 0.91f),
-            green, Color.white, () => ApplySellPrice(data, priceInput, database), 18);
-        CreateButton(rect, "DISCOUNT", new Vector2(0.91f, 0.55f), new Vector2(0.99f, 0.91f),
-            new Color(0.75f, 0.43f, 0.08f), Color.white,
-            () => ApplyProductDiscount(data, discountInput, database), 14);
+        priceInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
+        discountInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
 
-        CreateText(rect, "CURRENT PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
-            "     |     TOTAL EXPECTED PROFIT: " + totalProfit.ToString("0.##"),
-            16, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
+        CreateText(rect, "FINAL PRICE: " + finalSellPrice.ToString("0.##") +
+            "     |     PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
+            "     |     TOTAL PROFIT: " + totalProfit.ToString("0.##"),
+            15, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
             TextAnchor.MiddleLeft, totalProfit >= 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.48f, 0.42f));
     }
 
@@ -585,36 +584,25 @@ public class ComputerShopUI : MonoBehaviour
         stock[data] = current + amount;
     }
 
-    private void ApplySellPrice(ProductData data, TMP_InputField input, ProductDatabase database)
+    private void SaveProductPricing(ProductData data, TMP_InputField priceInput,
+        TMP_InputField discountInput, ProductDatabase database)
     {
-        if (data == null || input == null || database == null ||
-            !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float price) ||
-            float.IsNaN(price) || float.IsInfinity(price) || price < 0f)
+        if (data == null || priceInput == null || discountInput == null || database == null)
+            return;
+
+        if (!float.TryParse(priceInput.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float basePrice) ||
+            float.IsNaN(basePrice) || float.IsInfinity(basePrice) || basePrice < 0f ||
+            !float.TryParse(discountInput.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float discount) ||
+            float.IsNaN(discount) || float.IsInfinity(discount))
         {
-            SetStatus("ENTER A VALID SELLING PRICE.");
+            SetStatus("ENTER VALID PRICE AND DISCOUNT VALUES.");
             return;
         }
 
-        database.SetSellPrice(data.productId, price);
-        SetStatus(data.productName + " SELLING PRICE UPDATED.");
-        ShowPage("ManagePrices");
-    }
-
-    private void ApplyProductDiscount(ProductData data, TMP_InputField input, ProductDatabase database)
-    {
-        if (data == null || input == null || database == null ||
-            !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float percent) ||
-            float.IsNaN(percent) || float.IsInfinity(percent))
-        {
-            SetStatus("ENTER A VALID DISCOUNT PERCENTAGE.");
-            return;
-        }
-
-        percent = Mathf.Clamp(percent, 0f, 100f);
-        float currentPrice = database.GetSellPrice(data.productId);
-        float discountedPrice = currentPrice * (1f - percent / 100f);
-        database.SetSellPrice(data.productId, discountedPrice);
-        SetStatus(data.productName + " DISCOUNT APPLIED: " + percent.ToString("0.##") + "%.");
+        discount = Mathf.Clamp(discount, 0f, 100f);
+        database.SetPricing(data.productId, basePrice, discount);
+        SetStatus(data.productName + " PRICING SAVED AUTOMATICALLY.");
+        // Rebuild after editing ends so the final price and profit update immediately.
         ShowPage("ManagePrices");
     }
 
