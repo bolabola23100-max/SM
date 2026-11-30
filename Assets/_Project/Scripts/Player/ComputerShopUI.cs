@@ -6,6 +6,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using TMPro;
 
 /// <summary>
 /// World-space supply shop displayed on the computer monitor.
@@ -471,12 +472,12 @@ public class ComputerShopUI : MonoBehaviour
 
         CreateText(rect, "SELL PRICE", 15, FontStyle.Bold,
             new Vector2(0.52f, 0.66f), new Vector2(0.66f, 0.92f), TextAnchor.MiddleCenter, Color.white);
-        InputField priceInput = CreatePriceInput(rect, "SellPriceInput", sellPrice.ToString("0.##"),
+        TMP_InputField priceInput = CreatePriceInput(rect, "SellPriceInput", sellPrice.ToString("0.##"),
             new Vector2(0.52f, 0.35f), new Vector2(0.66f, 0.64f));
 
         CreateText(rect, "DISCOUNT %", 15, FontStyle.Bold,
             new Vector2(0.67f, 0.66f), new Vector2(0.80f, 0.92f), TextAnchor.MiddleCenter, Color.white);
-        InputField discountInput = CreatePriceInput(rect, "DiscountInput", "10",
+        TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", "10",
             new Vector2(0.67f, 0.35f), new Vector2(0.80f, 0.64f));
 
         CreateButton(rect, "SAVE", new Vector2(0.81f, 0.55f), new Vector2(0.90f, 0.91f),
@@ -491,10 +492,10 @@ public class ComputerShopUI : MonoBehaviour
             TextAnchor.MiddleLeft, totalProfit >= 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.48f, 0.42f));
     }
 
-    private static InputField CreatePriceInput(RectTransform parent, string objectName, string value,
+    private static TMP_InputField CreatePriceInput(RectTransform parent, string objectName, string value,
         Vector2 anchorMin, Vector2 anchorMax)
     {
-        GameObject fieldObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(InputField));
+        GameObject fieldObject = new GameObject(objectName, typeof(RectTransform), typeof(Image), typeof(TMP_InputField));
         RectTransform fieldRect = fieldObject.GetComponent<RectTransform>();
         fieldRect.SetParent(parent, false);
         fieldRect.anchorMin = anchorMin;
@@ -503,42 +504,45 @@ public class ComputerShopUI : MonoBehaviour
         fieldRect.offsetMax = new Vector2(-5f, -3f);
         Image background = fieldObject.GetComponent<Image>();
         background.color = new Color(0.92f, 0.95f, 0.97f);
-        InputField input = fieldObject.GetComponent<InputField>();
+        TMP_InputField input = fieldObject.GetComponent<TMP_InputField>();
         input.targetGraphic = background;
-        input.contentType = InputField.ContentType.DecimalNumber;
-        input.lineType = InputField.LineType.SingleLine;
+        input.contentType = TMP_InputField.ContentType.DecimalNumber;
+        input.lineType = TMP_InputField.LineType.SingleLine;
         input.characterLimit = 12;
         input.navigation = new Navigation { mode = Navigation.Mode.None };
 
-        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform textRect = textObject.GetComponent<RectTransform>();
         textRect.SetParent(fieldRect, false);
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
         textRect.offsetMin = new Vector2(8f, 2f);
         textRect.offsetMax = new Vector2(-8f, -2f);
-        Text text = textObject.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+        text.font = TMP_Settings.defaultFontAsset;
         text.fontSize = 19;
         text.color = new Color(0.05f, 0.10f, 0.14f);
-        text.alignment = TextAnchor.MiddleCenter;
-        text.supportRichText = false;
+        text.alignment = TextAlignmentOptions.Center;
+        text.richText = false;
+        text.raycastTarget = false;
         input.textComponent = text;
+        input.textViewport = textRect;
 
-        GameObject placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(Text));
+        GameObject placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform placeholderRect = placeholderObject.GetComponent<RectTransform>();
         placeholderRect.SetParent(fieldRect, false);
         placeholderRect.anchorMin = Vector2.zero;
         placeholderRect.anchorMax = Vector2.one;
         placeholderRect.offsetMin = new Vector2(8f, 2f);
         placeholderRect.offsetMax = new Vector2(-8f, -2f);
-        Text placeholder = placeholderObject.GetComponent<Text>();
+        TextMeshProUGUI placeholder = placeholderObject.GetComponent<TextMeshProUGUI>();
         placeholder.font = text.font;
         placeholder.fontSize = 15;
-        placeholder.fontStyle = FontStyle.Italic;
+        placeholder.fontStyle = FontStyles.Italic;
         placeholder.color = new Color(0.45f, 0.50f, 0.55f);
-        placeholder.alignment = TextAnchor.MiddleCenter;
+        placeholder.alignment = TextAlignmentOptions.Center;
         placeholder.text = "0";
+        placeholder.raycastTarget = false;
         input.placeholder = placeholder;
         input.text = value;
         return input;
@@ -581,7 +585,7 @@ public class ComputerShopUI : MonoBehaviour
         stock[data] = current + amount;
     }
 
-    private void ApplySellPrice(ProductData data, InputField input, ProductDatabase database)
+    private void ApplySellPrice(ProductData data, TMP_InputField input, ProductDatabase database)
     {
         if (data == null || input == null || database == null ||
             !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float price) ||
@@ -596,7 +600,7 @@ public class ComputerShopUI : MonoBehaviour
         ShowPage("ManagePrices");
     }
 
-    private void ApplyProductDiscount(ProductData data, InputField input, ProductDatabase database)
+    private void ApplyProductDiscount(ProductData data, TMP_InputField input, ProductDatabase database)
     {
         if (data == null || input == null || database == null ||
             !float.TryParse(input.text, NumberStyles.Float, CultureInfo.InvariantCulture, out float percent) ||
