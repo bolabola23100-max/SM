@@ -549,7 +549,7 @@ public class ComputerShopUI : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.richText = false;
         text.raycastTarget = false;
-        text.enableWordWrapping = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
         input.textComponent = text;
         input.textViewport = viewportRect;
 
