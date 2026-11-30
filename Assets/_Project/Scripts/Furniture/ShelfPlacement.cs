@@ -68,12 +68,11 @@ public class ShelfPlacement : MonoBehaviour
         Vector3 targetPosition = playerCamera.transform.position + flatForward * moveDistance;
         targetPosition.y = transform.position.y;
 
-        // Move toward the camera target while sliding along walls and other obstacles.
-        // A collision blocks only the movement component going into the obstacle;
-        // the remaining movement is redirected along its surface.
-        if (placementCollider != null)
-            targetPosition = GetCollisionSlidingTarget(targetPosition);
-
+        // While held, do not physically push the furniture against walls.
+        // BoxCast sliding caused the preview to alternate between blocked and unblocked
+        // positions near corners/doorways, which looked like shaking.
+        // PlacementChecker still validates overlaps before allowing confirmation.
+        
         // Exponential smoothing is frame-rate independent and avoids abrupt starts/stops.
         float smooth = 1f - Mathf.Exp(-Mathf.Max(0.01f, moveSmoothness) * Time.deltaTime);
         transform.position = Vector3.Lerp(transform.position, targetPosition, smooth);
