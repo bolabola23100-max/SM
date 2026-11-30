@@ -508,26 +508,40 @@ public class ComputerShopUI : MonoBehaviour
         fieldRect.anchorMax = anchorMax;
         fieldRect.offsetMin = new Vector2(5f, 3f);
         fieldRect.offsetMax = new Vector2(-5f, -3f);
+
         Image background = fieldObject.GetComponent<Image>();
-        background.color = new Color(0.92f, 0.95f, 0.97f);
+        background.color = new Color(0.92f, 0.95f, 0.97f, 1f);
+        background.raycastTarget = true;
+
         TMP_InputField input = fieldObject.GetComponent<TMP_InputField>();
         input.targetGraphic = background;
         input.caretColor = new Color(0.03f, 0.12f, 0.20f, 1f);
+        input.customCaretColor = true;
+        input.caretWidth = 3;
         input.selectionColor = new Color(0.20f, 0.55f, 0.95f, 0.45f);
         input.contentType = TMP_InputField.ContentType.DecimalNumber;
         input.lineType = TMP_InputField.LineType.SingleLine;
-        // Allow at most 4 numeric digits (the decimal separator does not count).
         input.characterLimit = 5;
-        input.onValueChanged.AddListener(value => LimitInputToFourDigits(input, value));
+        input.onValueChanged.AddListener(v => LimitInputToFourDigits(input, v));
         input.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        // Proper viewport: TMP's caret and selection need a separate clipped viewport,
+        // not the text object's own RectTransform.
+        GameObject viewportObject = new GameObject("TextViewport", typeof(RectTransform), typeof(RectMask2D));
+        RectTransform viewportRect = viewportObject.GetComponent<RectTransform>();
+        viewportRect.SetParent(fieldRect, false);
+        viewportRect.anchorMin = Vector2.zero;
+        viewportRect.anchorMax = Vector2.one;
+        viewportRect.offsetMin = new Vector2(8f, 2f);
+        viewportRect.offsetMax = new Vector2(-8f, -2f);
 
         GameObject textObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform textRect = textObject.GetComponent<RectTransform>();
-        textRect.SetParent(fieldRect, false);
+        textRect.SetParent(viewportRect, false);
         textRect.anchorMin = Vector2.zero;
         textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = new Vector2(8f, 2f);
-        textRect.offsetMax = new Vector2(-8f, -2f);
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
         TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
         text.font = TMP_Settings.defaultFontAsset;
         text.fontSize = 19;
@@ -535,16 +549,17 @@ public class ComputerShopUI : MonoBehaviour
         text.alignment = TextAlignmentOptions.Center;
         text.richText = false;
         text.raycastTarget = false;
+        text.enableWordWrapping = false;
         input.textComponent = text;
-        input.textViewport = textRect;
+        input.textViewport = viewportRect;
 
         GameObject placeholderObject = new GameObject("Placeholder", typeof(RectTransform), typeof(TextMeshProUGUI));
         RectTransform placeholderRect = placeholderObject.GetComponent<RectTransform>();
-        placeholderRect.SetParent(fieldRect, false);
+        placeholderRect.SetParent(viewportRect, false);
         placeholderRect.anchorMin = Vector2.zero;
         placeholderRect.anchorMax = Vector2.one;
-        placeholderRect.offsetMin = new Vector2(8f, 2f);
-        placeholderRect.offsetMax = new Vector2(-8f, -2f);
+        placeholderRect.offsetMin = Vector2.zero;
+        placeholderRect.offsetMax = Vector2.zero;
         TextMeshProUGUI placeholder = placeholderObject.GetComponent<TextMeshProUGUI>();
         placeholder.font = text.font;
         placeholder.fontSize = 15;
@@ -556,14 +571,12 @@ public class ComputerShopUI : MonoBehaviour
         input.placeholder = placeholder;
         input.text = value;
 
-        // Make the active field obvious while keeping the text caret visible.
         Color normalColor = new Color(0.92f, 0.95f, 0.97f, 1f);
         Color selectedColor = new Color(0.72f, 0.86f, 1f, 1f);
         input.onSelect.AddListener(_ => background.color = selectedColor);
         input.onDeselect.AddListener(_ => background.color = normalColor);
         return input;
     }
-
     private static void LimitInputToFourDigits(TMP_InputField input, string value)
     {
         if (input == null || string.IsNullOrEmpty(value))
