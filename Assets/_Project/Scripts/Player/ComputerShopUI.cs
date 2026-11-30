@@ -36,7 +36,9 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private Button manualMainButton;
     [SerializeField] private Button manualStoreButton;
     [SerializeField] private Button manualCartButton;
-    [SerializeField] private Button manualOrdersButton;\n    [SerializeField] private Button manualFurnitureButton;\n    [SerializeField] private Button manualMarketPricesButton;
+    [SerializeField] private Button manualOrdersButton;
+    [SerializeField] private Button manualFurnitureButton;
+    [SerializeField] private Button manualMarketPricesButton;
     [SerializeField] private Button manualExitButton;
     [SerializeField] private TMP_Text manualCartCountLabel;
     [SerializeField] private TMP_Text manualStorageCountLabel;
@@ -74,7 +76,8 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private readonly Dictionary<ProductData, int> selectedQuantities = new Dictionary<ProductData, int>();
-    private readonly Dictionary<ProductData, int> cart = new Dictionary<ProductData, int>();\n    private readonly Dictionary<FurnitureShopItem, int> furnitureCart = new Dictionary<FurnitureShopItem, int>();
+    private readonly Dictionary<ProductData, int> cart = new Dictionary<ProductData, int>();
+    private readonly Dictionary<FurnitureShopItem, int> furnitureCart = new Dictionary<FurnitureShopItem, int>();
     private readonly List<OrderEntry> orderHistory = new List<OrderEntry>();
     private readonly Dictionary<ProductData, TMP_Text> selectedQuantityLabels = new Dictionary<ProductData, TMP_Text>();
     private readonly List<RaycastResult> debugHits = new List<RaycastResult>();
@@ -290,7 +293,9 @@ public class ComputerShopUI : MonoBehaviour
         if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Main"));
         if (manualStoreButton != null) manualStoreButton.onClick.AddListener(() => ShowPage("Store"));
         if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
-        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));\n        if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));\n        if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
+        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
+        if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));
+        if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
         if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
         RefreshHeader();
         ShowPage("Main");
@@ -428,6 +433,8 @@ public class ComputerShopUI : MonoBehaviour
             BuildMainPage();
         else if (page == "ManagePrices")
             BuildPriceManagementPage();
+        else if (page == "Furniture")
+            BuildFurniturePage();
         else if (page == "Cart")
             BuildCartPage();
         else if (page == "Orders")
@@ -526,7 +533,8 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(rect, "IN STOCK: " + stock, 18, FontStyle.Bold,
             new Vector2(0.15f, 0.34f), new Vector2(0.34f, 0.60f), TextAnchor.MiddleLeft,
             new Color(0.45f, 1f, 0.68f));
-        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "\nMARKET: " +
+        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "
+MARKET: " +
             data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
             new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
 
@@ -957,7 +965,8 @@ public class ComputerShopUI : MonoBehaviour
         CreateButton(r,"+",new Vector2(.90f,.18f),new Vector2(.96f,.82f),new Color(.86f,.89f,.92f),ink,()=>ChangeFurnitureQuantity(item,1));
     }
     private float CalculateFurnitureCartTotal(){float total=0;foreach(var e in furnitureCart)if(e.Key!=null)total+=e.Key.price*e.Value;return total;}
-    \n    private void BuildCartPage()
+    
+    private void BuildCartPage()
     {
         CreateText(contentArea, "SHOPPING CART", 32, FontStyle.Bold,
             new Vector2(0.025f, 0.91f), new Vector2(0.70f, 0.99f), TextAnchor.MiddleLeft, ink);
@@ -965,9 +974,9 @@ public class ComputerShopUI : MonoBehaviour
         CreateButton(contentArea, "VIEW MY ORDERS", new Vector2(0.76f, 0.91f), new Vector2(0.975f, 0.99f),
             new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Orders"));
 
-        if (cart.Count == 0)
+        if (cart.Count == 0 && furnitureCart.Count == 0)
         {
-            CreateText(contentArea, "YOUR CART IS EMPTY. GO TO STORE TO ADD PRODUCTS.",
+            CreateText(contentArea, "YOUR CART IS EMPTY. GO TO STORE TO ADD PRODUCTS OR FURNITURE.",
                 27, FontStyle.Bold, new Vector2(0.06f, 0.48f), new Vector2(0.94f, 0.72f),
                 TextAnchor.MiddleCenter, muted);
             return;
@@ -977,12 +986,10 @@ public class ComputerShopUI : MonoBehaviour
             out RectTransform content);
 
         foreach (KeyValuePair<ProductData, int> entry in cart)
-        {
-            if (entry.Key != null)
-                CreateCartRow(content, entry.Key, entry.Value);
-        }
+        { if (entry.Key != null) CreateCartRow(content, entry.Key, entry.Value); }
+        foreach (KeyValuePair<FurnitureShopItem,int> entry in furnitureCart) if(entry.Key!=null) CreateFurnitureCartRow(content,entry.Key,entry.Value);
 
-        float total = CalculateCartTotal();
+        float total = CalculateCartTotal() + CalculateFurnitureCartTotal();
         CreateText(contentArea, "CART TOTAL: " + total.ToString("0.##"),
             20, FontStyle.Bold, new Vector2(0.03f, 0.08f), new Vector2(0.55f, 0.18f),
             TextAnchor.MiddleLeft, ink);
@@ -1103,7 +1110,8 @@ public class ComputerShopUI : MonoBehaviour
         }
         cart.Clear();furnitureCart.Clear();RefreshHeader();ShowPage("Orders");SetStatus("ORDER CONFIRMED. ITEMS DELIVERED TO RECEIVING AREAS.");
     }
-    \n    private int CountStoredCartons()
+    
+    private int CountStoredCartons()
     {
         if (deliveryPoint == null) return 0;
         ProductBox[] cartons = FindObjectsOfType<ProductBox>();
