@@ -13,7 +13,6 @@ public class FurnitureController : MonoBehaviour
     public GameObject cancelButton;
 
     private ShelfPlacement heldShelf;
-    private ShelfPlacement availableShelf;
 
     public bool IsHoldingShelf => heldShelf != null;
 
@@ -34,19 +33,22 @@ public class FurnitureController : MonoBehaviour
             cancelButton.SetActive(visible);
     }
 
-    /// <summary>Registers newly unpacked furniture as the active placement preview.</summary>
+    /// <summary>Called when a furniture carton is opened. The furniture immediately goes into the player's hands.</summary>
     public void BeginHolding(ShelfPlacement shelf)
     {
-        if (shelf == null)
+        if (shelf == null || playerCamera == null)
             return;
 
-        // Unpacking a carton only makes the furniture available to pick up.
-        // It must remain on the ground until the player holds the Interact button.
-        availableShelf = shelf;
-        if (playerCamera != null)
-            availableShelf.playerCamera = playerCamera;
+        // If another item is already being held, leave it untouched.
+        if (heldShelf != null && heldShelf != shelf)
+            return;
 
-        SetCancelButtonVisible(false);
+        shelf.playerCamera = playerCamera;
+        shelf.PickUp();
+        heldShelf = shelf;
+
+        // The player can now move the furniture, rotate it, place it, or cancel it.
+        SetCancelButtonVisible(true);
     }
 
     public void HoldButton()
