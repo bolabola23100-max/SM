@@ -472,10 +472,10 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.67f, 0.35f), new Vector2(0.80f, 0.64f));
 
         CreateButton(rect, "SAVE", new Vector2(0.81f, 0.55f), new Vector2(0.90f, 0.91f),
-            green, Color.white, () => ApplySellPrice(data, priceInput, database));
+            green, Color.white, () => ApplySellPrice(data, priceInput, database), 18);
         CreateButton(rect, "DISCOUNT", new Vector2(0.91f, 0.55f), new Vector2(0.99f, 0.91f),
             new Color(0.75f, 0.43f, 0.08f), Color.white,
-            () => ApplyProductDiscount(data, discountInput, database));
+            () => ApplyProductDiscount(data, discountInput, database), 14);
 
         CreateText(rect, "CURRENT PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
             "     |     TOTAL EXPECTED PROFIT: " + totalProfit.ToString("0.##"),
@@ -496,6 +496,7 @@ public class ComputerShopUI : MonoBehaviour
         Image background = fieldObject.GetComponent<Image>();
         background.color = new Color(0.92f, 0.95f, 0.97f);
         InputField input = fieldObject.GetComponent<InputField>();
+        input.targetGraphic = background;
         input.contentType = InputField.ContentType.DecimalNumber;
         input.lineType = InputField.LineType.SingleLine;
         input.characterLimit = 12;
@@ -554,16 +555,13 @@ public class ComputerShopUI : MonoBehaviour
             }
         }
 
-        if (deliveryPoint != null)
+        // Count every remaining unit in every carton, including cartons in storage,
+        // cartons temporarily moved around the shop, and the carton currently held.
+        ProductBox[] cartons = FindObjectsOfType<ProductBox>();
+        foreach (ProductBox carton in cartons)
         {
-            ProductBox[] cartons = FindObjectsOfType<ProductBox>();
-            float radiusSquared = storageRadius * storageRadius;
-            foreach (ProductBox carton in cartons)
-            {
-                if (carton == null || carton.Data != data) continue;
-                if ((carton.transform.position - deliveryPoint.position).sqrMagnitude <= radiusSquared)
-                    total += Mathf.Max(0, carton.RemainingCount);
-            }
+            if (carton == null || carton.Data != data) continue;
+            total += Mathf.Max(0, carton.RemainingCount);
         }
 
         return total;
@@ -1157,7 +1155,8 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private static Button CreateButton(Transform parent, string label, Vector2 anchorMin,
-        Vector2 anchorMax, Color background, Color foreground, UnityEngine.Events.UnityAction action)
+        Vector2 anchorMax, Color background, Color foreground, UnityEngine.Events.UnityAction action,
+        int fontSize = 26)
     {
         GameObject go = new GameObject("Button_" + label, typeof(RectTransform),
             typeof(Image), typeof(Button));
@@ -1184,7 +1183,7 @@ public class ComputerShopUI : MonoBehaviour
         if (action != null)
             button.onClick.AddListener(action);
 
-        Text text = CreateText(rect, label, 26, FontStyle.Bold,
+        Text text = CreateText(rect, label, fontSize, FontStyle.Bold,
             Vector2.zero, Vector2.one, TextAnchor.MiddleCenter, foreground);
         text.raycastTarget = false;
         text.enabled = true;
