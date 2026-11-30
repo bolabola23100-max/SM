@@ -160,14 +160,19 @@ public class PlacementChecker : MonoBehaviour
                     continue;
 
                 if (!string.IsNullOrEmpty(wallTag) && HasTagInParents(hit.transform, wallTag))
-                    return false;
+                {
+                    if (IsActuallyOverlapping(ownCollider, hit))
+                        return false;
+                    continue;
+                }
 
-                // Do not treat a floor collider as a wall merely because its thickness
-                // intersects the small safety padding around the furniture.
+                // Ignore floor slabs below the furniture, then use Unity's exact collider
+                // penetration test instead of an expanded axis-aligned bounds test.
                 if (IsBelowFurnitureBase(hit, ownBounds))
                     continue;
 
-                return false;
+                if (IsActuallyOverlapping(ownCollider, hit))
+                    return false;
             }
         }
 
@@ -226,6 +231,20 @@ public class PlacementChecker : MonoBehaviour
         }
 
         return true;
+    }
+
+    private bool IsActuallyOverlapping(Collider ownCollider, Collider other)
+    {
+        if (ownCollider == null || other == null || !ownCollider.enabled || !other.enabled)
+            return false;
+
+        // ComputePenetration tests the real collider shapes, avoiding false positives
+        // from the axis-aligned bounds used only to collect nearby candidates.
+        return Physics.ComputePenetration(
+            ownCollider, ownCollider.transform.position, ownCollider.transform.rotation,
+            other, other.transform.position, other.transform.rotation,
+            out _, out float distance
+        ) && distance > 0.0005f;
     }
 
     private bool IsBelowFurnitureBase(Collider other, Bounds furnitureBounds)
