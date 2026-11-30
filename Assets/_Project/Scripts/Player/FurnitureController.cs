@@ -44,7 +44,8 @@ public class FurnitureController : MonoBehaviour
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
-        SetCancelButtonVisible(true);
+        // First pickup directly from the shipping carton: Cancel stays hidden.
+        SetCancelButtonVisible(false);
     }
 
     public void HoldButton()
@@ -90,6 +91,7 @@ public class FurnitureController : MonoBehaviour
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
+        // Second pickup from the floor: now allow the player to cancel carrying.
         SetCancelButtonVisible(true);
     }
 
