@@ -643,7 +643,7 @@ public class ComputerShopUI : MonoBehaviour
 
         int digitCount = 0;
         bool decimalFound = false;
-        TMP_Text.StringBuilder filtered = new TMP_Text.StringBuilder(5);
+        System.Text.StringBuilder filtered = new System.Text.StringBuilder(5);
 
         foreach (char character in value)
         {
