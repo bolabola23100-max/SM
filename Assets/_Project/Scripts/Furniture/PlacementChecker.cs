@@ -14,7 +14,7 @@ public class PlacementChecker : MonoBehaviour
     public string wallTag = "ShelfWall";
 
     [Header("Settings")]
-    [Min(0.1f)] public float checkInterval = 0.2f;
+    [Min(0.02f)] public float checkInterval = 0.05f;
     [Range(0.5f, 0.98f)] public float floorSampleInset = 0.85f;
     public float floorRayStartOffset = 0.25f;
     public float floorRayExtraDistance = 3f;
