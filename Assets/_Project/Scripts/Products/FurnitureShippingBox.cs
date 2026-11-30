@@ -125,6 +125,7 @@ public class FurnitureShippingBox : MonoBehaviour
             // Use its bottom face as the exact ground height instead of guessing via raycasts.
             BoxCollider cartonCollider = GetComponent<BoxCollider>();
             float floorY = cartonCollider != null ? cartonCollider.bounds.min.y : transform.position.y - 0.5f;
+            floorY -= 0.05f; // Lower furniture by 5 cm to remove the visible gap at the floor.
             placement.SetGroundHeight(floorY);
             placement.playerCamera = playerCamera;
             FurnitureController controller = FindFirstObjectByType<FurnitureController>();
