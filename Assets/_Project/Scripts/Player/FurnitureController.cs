@@ -93,8 +93,6 @@ public class FurnitureController : MonoBehaviour
         shelf.playerCamera = playerCamera;
         shelf.PickUp();
         heldShelf = shelf;
-        if (availableShelf == shelf)
-            availableShelf = null;
         SetCancelButtonVisible(true);
     }
 
