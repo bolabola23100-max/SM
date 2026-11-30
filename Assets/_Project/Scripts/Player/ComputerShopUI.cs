@@ -20,9 +20,6 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private ProductBox productBoxPrefab;
     [SerializeField] private Transform deliveryPoint;
 
-    [Header("Money")]
-    [Min(0f)][SerializeField] private float startingBalance = 1000f;
-
     [Header("Monitor UI")]
     [SerializeField] private ComputerInteraction computerInteraction;
     [Tooltip("Assign the flat front surface of the monitor. If empty, ComputerInteraction.Screen Surface is used.")]
@@ -71,13 +68,11 @@ public class ComputerShopUI : MonoBehaviour
     private Canvas canvas;
     private GraphicRaycaster raycaster;
     private RectTransform pageRoot;
-    private Text balanceLabel;
     private Text cartCountLabel;
     private Text storageCountLabel;
     private Text statusLabel;
     private RectTransform contentArea;
     private RectTransform productsNavRoot;
-    private float balance;
     private bool wasFocused;
     private bool hasMonitorSurface;
     private Transform monitorSurfaceTransform;
@@ -96,7 +91,6 @@ public class ComputerShopUI : MonoBehaviour
 
     private void Awake()
     {
-        balance = MoneyManager.Instance != null ? MoneyManager.Instance.Balance : startingBalance;
         EnsureEventSystem();
         BuildInterface();
         if (canvas != null)
@@ -303,10 +297,6 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(pageRoot, "SUPERMARKET  /  MANAGEMENT", 40, FontStyle.Bold,
             new Vector2(0.035f, 0.91f), new Vector2(0.60f, 0.99f),
             TextAnchor.MiddleLeft, ink);
-
-        balanceLabel = CreateText(pageRoot, "", 30, FontStyle.Bold,
-            new Vector2(0.66f, 0.91f), new Vector2(0.965f, 0.99f),
-            TextAnchor.MiddleRight, green);
 
         GameObject productsNav = new GameObject("ProductsNavigation", typeof(RectTransform));
         productsNavRoot = productsNav.GetComponent<RectTransform>();
@@ -1008,12 +998,16 @@ public class ComputerShopUI : MonoBehaviour
 
         float rawTotal = CalculateCartTotal();
         MoneyManager money = MoneyManager.Instance;
-        float total = money != null ? money.ApplySupplierDiscount(rawTotal) : rawTotal;
-        balance = money != null ? money.Balance : balance;
-        if (balance < total)
+        if (money == null)
+        {
+            SetStatus("MONEY MANAGER IS NOT AVAILABLE.");
+            return;
+        }
+        float total = money.ApplySupplierDiscount(rawTotal);
+        if (money.Balance < total)
         {
             SetStatus("INSUFFICIENT FUNDS. REQUIRED: " + total.ToString("0.##") +
-                " | AVAILABLE: " + balance.ToString("0.##") + ".");
+                " | AVAILABLE: " + money.Balance.ToString("0.##") + ".");
             return;
         }
 
@@ -1027,15 +1021,10 @@ public class ComputerShopUI : MonoBehaviour
             }
         }
 
-        if (money != null)
+        if (!money.TryPurchaseStock(rawTotal, "Supplier stock order", out total))
         {
-            if (!money.TryPurchaseStock(rawTotal, "Supplier stock order", out total))
-            {
-                SetStatus("INSUFFICIENT FUNDS."); RefreshHeader(); return;
-            }
-            balance = money.Balance;
+            SetStatus("INSUFFICIENT FUNDS."); RefreshHeader(); return;
         }
-        else balance -= total;
         int cartonIndex = storedCartons;
         int perRow = Mathf.Max(1, cartonsPerRow);
         const int depthRowsPerLevel = 10;
@@ -1141,9 +1130,6 @@ public class ComputerShopUI : MonoBehaviour
 
     private void RefreshHeader()
     {
-        if (balanceLabel != null)
-            balanceLabel.text = "BALANCE: " + balance.ToString("0.##");
-
         if (cartCountLabel != null)
         {
             cartCountLabel.text = GetCartCartonCount() + " / 50";
