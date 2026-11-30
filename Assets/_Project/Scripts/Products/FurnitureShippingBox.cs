@@ -1,0 +1,147 @@
+using System.Collections;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
+public class FurnitureShippingBox : MonoBehaviour
+{
+    [Header("Furniture")]
+    [SerializeField] private GameObject furniturePrefab;
+    [SerializeField] private string furnitureName = "Furniture";
+
+    [Header("Box size (meters)")]
+    [SerializeField] private Vector3 boxSize = new Vector3(0.5f, 0.5f, 0.5f);
+    [SerializeField] private float wallThickness = 0.018f;
+    [SerializeField] private float openDuration = 0.25f;
+    [SerializeField] private float openAngle = 115f;
+
+    private Transform visuals;
+    private Transform leftFlap;
+    private Transform rightFlap;
+    private bool isOpen;
+    private bool isReleased;
+
+    public bool IsOpen => isOpen;
+
+    public void Initialize(GameObject prefab, string itemName)
+    {
+        furniturePrefab = prefab;
+        furnitureName = string.IsNullOrWhiteSpace(itemName) ? "Furniture" : itemName;
+        BuildBox();
+    }
+
+    private void Awake()
+    {
+        if (visuals == null) BuildBox();
+    }
+
+    private void BuildBox()
+    {
+        if (visuals != null)
+        {
+            if (Application.isPlaying) Destroy(visuals.gameObject);
+            else DestroyImmediate(visuals.gameObject);
+        }
+
+        boxSize = new Vector3(Mathf.Max(.1f, boxSize.x), Mathf.Max(.1f, boxSize.y), Mathf.Max(.1f, boxSize.z));
+        wallThickness = Mathf.Clamp(wallThickness, .005f, .05f);
+        BoxCollider boxCollider = GetComponent<BoxCollider>();
+        boxCollider.center = Vector3.zero;
+        boxCollider.size = boxSize;
+
+        Rigidbody body = GetComponent<Rigidbody>();
+        body.mass = 2f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+
+        if (!CompareTag("Box")) gameObject.tag = "Box";
+
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        if (shader == null) return;
+        Material cardboard = new Material(shader);
+        cardboard.color = new Color(.57f, .35f, .18f);
+        Material dark = new Material(shader);
+        dark.color = new Color(.27f, .14f, .07f);
+        Material tape = new Material(shader);
+        tape.color = new Color(.92f, .90f, .82f);
+
+        visuals = new GameObject("FurnitureCartonVisuals").transform;
+        visuals.SetParent(transform, false);
+        Vector3 s = boxSize;
+        float t = wallThickness;
+        MakeCube("Bottom", visuals, cardboard, new Vector3(s.x, t, s.z), new Vector3(0, -s.y * .5f + t * .5f, 0));
+        MakeCube("Front", visuals, cardboard, new Vector3(s.x, s.y, t), new Vector3(0, 0, s.z * .5f - t * .5f));
+        MakeCube("Back", visuals, cardboard, new Vector3(s.x, s.y, t), new Vector3(0, 0, -s.z * .5f + t * .5f));
+        MakeCube("Left", visuals, cardboard, new Vector3(t, s.y, s.z), new Vector3(-s.x * .5f + t * .5f, 0, 0));
+        MakeCube("Right", visuals, cardboard, new Vector3(t, s.y, s.z), new Vector3(s.x * .5f - t * .5f, 0, 0));
+
+        float flapWidth = (s.x - t) * .5f;
+        leftFlap = MakeFlap("LeftFlap", new Vector3(-s.x * .5f + t * .5f, s.y * .5f - t * .5f, 0), flapWidth, s.z - t, 1, cardboard);
+        rightFlap = MakeFlap("RightFlap", new Vector3(s.x * .5f - t * .5f, s.y * .5f - t * .5f, 0), flapWidth, s.z - t, -1, cardboard);
+        MakeCube("WhiteCenterTape", visuals, tape, new Vector3(.055f, .004f, s.z * .92f), new Vector3(0, s.y * .5f + .002f, 0));
+        MakeCube("FrontLabel", visuals, tape, new Vector3(s.x * .34f, s.y * .20f, .003f), new Vector3(0, .04f, s.z * .5f + .002f));
+    }
+
+    private Transform MakeFlap(string label, Vector3 pivot, float width, float depth, float direction, Material material)
+    {
+        Transform flap = new GameObject(label).transform;
+        flap.SetParent(visuals, false);
+        flap.localPosition = pivot;
+        MakeCube("CardboardPanel", flap, material, new Vector3(width, wallThickness, depth),
+            new Vector3(direction * width * .5f, 0, 0));
+        return flap;
+    }
+
+    private static GameObject MakeCube(string label, Transform parent, Material material, Vector3 size, Vector3 position)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = label;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = position;
+        go.transform.localScale = size;
+        go.GetComponent<MeshRenderer>().sharedMaterial = material;
+        Collider col = go.GetComponent<Collider>();
+        if (col != null) Destroy(col);
+        return go;
+    }
+
+    public bool OpenAndReleaseFurniture()
+    {
+        if (isReleased || furniturePrefab == null) return false;
+        if (!isOpen)
+        {
+            isOpen = true;
+            StartCoroutine(OpenFlaps());
+            return true;
+        }
+
+        isReleased = true;
+        Vector3 spawnPosition = transform.position + transform.forward * .8f + Vector3.up * .05f;
+        GameObject furniture = Instantiate(furniturePrefab, spawnPosition, transform.rotation);
+        furniture.name = furnitureName;
+        ShelfPlacement placement = furniture.GetComponent<ShelfPlacement>();
+        if (placement == null) placement = furniture.GetComponentInChildren<ShelfPlacement>();
+        if (placement != null) placement.enabled = true;
+        Destroy(gameObject);
+        return true;
+    }
+
+    private IEnumerator OpenFlaps()
+    {
+        Quaternion leftStart = leftFlap.localRotation;
+        Quaternion rightStart = rightFlap.localRotation;
+        Quaternion leftEnd = Quaternion.Euler(0, 0, openAngle);
+        Quaternion rightEnd = Quaternion.Euler(0, 0, -openAngle);
+        float elapsed = 0;
+        while (elapsed < openDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / Mathf.Max(.01f, openDuration)));
+            leftFlap.localRotation = Quaternion.Slerp(leftStart, leftEnd, t);
+            rightFlap.localRotation = Quaternion.Slerp(rightStart, rightEnd, t);
+            yield return null;
+        }
+        leftFlap.localRotation = leftEnd;
+        rightFlap.localRotation = rightEnd;
+    }
+}
