@@ -146,7 +146,7 @@ public class ShelfPlacement : MonoBehaviour
                     hit.transform == transform ||
                     hit.transform.IsChildOf(transform) ||
                     HasFloorTagInParents(hit.transform) ||
-                    hit.normal.y > 0.65f)
+                    hitInfo.normal.y > 0.65f)
                     continue;
 
                 if (hitInfo.distance < nearestDistance)
