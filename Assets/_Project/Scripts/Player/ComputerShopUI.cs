@@ -296,131 +296,16 @@ public class ComputerShopUI : MonoBehaviour
         cartCountLabel = manualCartCountLabel;
         storageCountLabel = manualStorageCountLabel;
         statusLabel = manualStatusLabel;
-        if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Main"));
+        if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Store"));
         if (manualBackToMainButton != null)
         {
             backToMainButton = manualBackToMainButton;
             backToMainButton.onClick.RemoveAllListeners();
-            backToMainButton.onClick.AddListener(() => ShowPage("Main"));
+            backToMainButton.onClick.AddListener(() => ShowPage("Store"));
         }
         else
         {
-            backToMainButton = CreateButton(pageRoot, "BACK TO MAIN",
-                new Vector2(0.80f, 0.775f), new Vector2(0.975f, 0.835f),
-                new Color(0.14f, 0.30f, 0.40f), Color.white,
-                () => ShowPage("Main"), 20);
-        }
-        if (manualStoreButton != null) manualStoreButton.onClick.AddListener(() => ShowPage("Store"));
-        if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
-        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
-        if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));
-        if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
-        if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
-        RefreshHeader();
-        ShowPage("Main");
-    }
-
-    private void canvasRectSetup()
-    {
-        Transform surface = screenSurface != null ? screenSurface : (computerInteraction != null ? computerInteraction.screenSurface : null);
-        RectTransform canvasRect = canvas.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = panelSize;
-        canvasRect.localScale = Vector3.one * (screenWorldWidth / Mathf.Max(1f, panelSize.x));
-        if (surface != null)
-        {
-            hasMonitorSurface = true;
-            monitorSurfaceTransform = surface;
-            if (canvasRect.parent != surface) canvasRect.SetParent(surface, false);
-            canvasRect.localPosition = Vector3.forward * surfaceOffset;
-            canvasRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        }
-        else Debug.LogError("ComputerShopUI: Assign Screen Surface to the flat front of the computer monitor.");
-        CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
-        if (scaler != null) { scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize; scaler.scaleFactor = 1f; }
-    }
-
-    private void BuildInterfaceAuto()
-    {
-        Transform monitorSurface = screenSurface != null
-            ? screenSurface
-            : (computerInteraction != null ? computerInteraction.screenSurface : null);
-
-        GameObject canvasObject = new GameObject("ComputerShopCanvas",
-            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-
-        canvas = canvasObject.GetComponent<Canvas>();
-        raycaster = canvasObject.GetComponent<GraphicRaycaster>();
-        raycaster.ignoreReversedGraphics = false;
-        raycaster.blockingObjects = GraphicRaycaster.BlockingObjects.None;
-
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.worldCamera = computerInteraction != null && computerInteraction.playerCamera != null
-            ? computerInteraction.playerCamera
-            : Camera.main;
-        canvas.overrideSorting = true;
-        canvas.sortingOrder = 50;
-
-        RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
-        canvasRect.sizeDelta = panelSize;
-        canvasRect.localScale = Vector3.one * (screenWorldWidth / Mathf.Max(1f, panelSize.x));
-
-        if (monitorSurface != null)
-        {
-            hasMonitorSurface = true;
-            monitorSurfaceTransform = monitorSurface;
-            canvasRect.SetParent(monitorSurface, false);
-            canvasRect.localPosition = Vector3.forward * surfaceOffset;
-            canvasRect.localRotation = Quaternion.Euler(0f, 180f, 0f);
-        }
-        else
-        {
-            Debug.LogError("ComputerShopUI: Assign Screen Surface to the flat front of the computer monitor.");
-            canvasObject.SetActive(false);
-            return;
-        }
-
-        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-        scaler.scaleFactor = 1f;
-
-        Image background = CreatePanel(canvasObject.transform, "ShopBackground",
-            new Vector2(0.5f, 0.5f), Vector2.zero, panelSize, new Color(0.03f, 0.32f, 0.78f, 1f));
-        pageRoot = background.rectTransform;
-
-        CreateText(pageRoot, "SUPERMARKET  /  MANAGEMENT", 40, FontStyle.Bold,
-            new Vector2(0.035f, 0.91f), new Vector2(0.60f, 0.99f),
-            TextAnchor.MiddleLeft, ink);
-
-        GameObject productsNav = new GameObject("ProductsNavigation", typeof(RectTransform));
-        productsNavRoot = productsNav.GetComponent<RectTransform>();
-        productsNavRoot.SetParent(pageRoot, false);
-        productsNavRoot.anchorMin = new Vector2(0.035f, 0.835f);
-        productsNavRoot.anchorMax = new Vector2(0.70f, 0.90f);
-        productsNavRoot.offsetMin = Vector2.zero;
-        productsNavRoot.offsetMax = Vector2.zero;
-
-        CreateButton(productsNavRoot, "MAIN", new Vector2(0f, 0f), new Vector2(0.23f, 1f),
-            new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"), 20);
-        CreateButton(productsNavRoot, "STORE", new Vector2(0.25f, 0f), new Vector2(0.48f, 1f),
-            new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Store"), 20);
-        CreateButton(productsNavRoot, "CART", new Vector2(0.50f, 0f), new Vector2(0.73f, 1f),
-            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Cart"), 20);
-        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.75f, 0f), new Vector2(1f, 1f),
-            new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Orders"), 17);
-
-        cartCountLabel = CreateText(pageRoot, "0 / 50", 22, FontStyle.Bold,
-            new Vector2(0.205f, 0.775f), new Vector2(0.36f, 0.83f),
-            TextAnchor.MiddleCenter, green);
-        storageCountLabel = CreateText(pageRoot, "", 22, FontStyle.Bold,
-            new Vector2(0.55f, 0.775f), new Vector2(0.80f, 0.83f),
-            TextAnchor.MiddleLeft, new Color(0.05f, 0.45f, 0.65f));
-
-        backToMainButton = CreateButton(pageRoot, "BACK TO MAIN",
-            new Vector2(0.80f, 0.775f), new Vector2(0.975f, 0.835f),
-            new Color(0.14f, 0.30f, 0.40f), Color.white,
-            () => ShowPage("Main"), 20);
-
-        contentArea = CreatePanel(pageRoot, "PageContent",
+            contentArea = CreatePanel(pageRoot, "PageContent",
             new Vector2(0.5f, 0.47f), Vector2.zero, new Vector2(panelSize.x * 0.93f, panelSize.y * 0.59f),
             new Color(0.78f, 0.89f, 1f, 1f)).rectTransform;
 
@@ -433,12 +318,12 @@ public class ComputerShopUI : MonoBehaviour
             () => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
 
         RefreshHeader();
-        ShowPage("Main");
+        ShowPage("Store");
     }
 
     private void ShowPage(string page)
     {
-        if (page == "Products")
+        if (page == "Products" || page == "Main")
             page = "Store";
 
         currentPage = page;
@@ -471,15 +356,8 @@ public class ComputerShopUI : MonoBehaviour
 
     private void BuildMainPage()
     {
-        CreateText(contentArea, "STORE MANAGEMENT", 38, FontStyle.Bold,
-            new Vector2(0.05f, 0.76f), new Vector2(0.95f, 0.94f),
-            TextAnchor.MiddleCenter, ink);
-
-        CreateText(contentArea, "Choose what you want to manage.", 24, FontStyle.Normal,
-            new Vector2(0.08f, 0.62f), new Vector2(0.92f, 0.75f),
-            TextAnchor.MiddleCenter, muted);
-
-
+        // The autogenerated STORE MANAGEMENT landing page was removed.
+        BuildStorePage();
     }
 
     private void BuildPriceManagementPage()
