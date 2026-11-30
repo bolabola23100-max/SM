@@ -1324,7 +1324,7 @@ public class ComputerShopUI : MonoBehaviour
         TMP_Text text = go.GetComponent<TMP_Text>();
         text.text = value;
         text.fontSize = fontSize;
-        text.fontStyle = style == FontStyle.Bold ? TMP_FontStyleFlags.Bold : style == FontStyle.Italic ? TMP_FontStyleFlags.Italic : style == FontStyle.BoldAndItalic ? TMP_FontStyleFlags.Bold | TMP_FontStyleFlags.Italic : TMP_FontStyleFlags.Normal;
+        text.fontStyle = style == FontStyle.Bold ? FontStyles.Bold : style == FontStyle.Italic ? FontStyles.Italic : style == FontStyle.BoldAndItalic ? FontStyles.BoldItalic : FontStyles.Normal;
         text.alignment = ConvertAlignment(alignment);
         text.color = color;
         text.raycastTarget = false;
