@@ -42,8 +42,9 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
             || (productInteraction != null && productInteraction.IsHoldingProduct))
             return;
 
-        // When furniture is already in hand, a full Hold confirms placement.
-        // A short tap does nothing.
+        // While carrying furniture:
+        // - release before one second = attempt placement (handled in OnPointerUp)
+        // - hold for one second = cancel the tap action; do not place accidentally.
         if (startedWhileHoldingShelf)
         {
             float carryProgress = longPressDuration <= 0f
@@ -53,7 +54,6 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
 
             if (carryProgress >= 1f)
             {
-                furnitureController.HoldButton();
                 holdTriggered = true;
                 SetProgress(0f);
             }
@@ -86,8 +86,7 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        // In checkout mode the same button is a scanner. It must still work
-        // even if furniture/carton references are not assigned on this button.
+        // In checkout mode the same button is a scanner.
         if (CheckoutManager.Instance != null && CheckoutManager.Instance.IsActive)
         {
             isPressing = true;
@@ -138,9 +137,11 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
 
         targetShelf = null;
 
+        // A short tap while carrying furniture confirms placement only if the
+        // PlacementChecker has marked the current position as valid.
         if (startedWhileHoldingShelf)
         {
-            // Releasing before the Hold duration must not place carried furniture.
+            furnitureController.TryPlaceHeldFurniture();
             return;
         }
 
