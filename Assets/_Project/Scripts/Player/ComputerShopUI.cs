@@ -36,7 +36,7 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private Button manualMainButton;
     [SerializeField] private Button manualStoreButton;
     [SerializeField] private Button manualCartButton;
-    [SerializeField] private Button manualOrdersButton;
+    [SerializeField] private Button manualOrdersButton;\n    [SerializeField] private Button manualFurnitureButton;\n    [SerializeField] private Button manualMarketPricesButton;
     [SerializeField] private Button manualExitButton;
     [SerializeField] private TMP_Text manualCartCountLabel;
     [SerializeField] private TMP_Text manualStorageCountLabel;
@@ -74,7 +74,7 @@ public class ComputerShopUI : MonoBehaviour
     }
 
     private readonly Dictionary<ProductData, int> selectedQuantities = new Dictionary<ProductData, int>();
-    private readonly Dictionary<ProductData, int> cart = new Dictionary<ProductData, int>();
+    private readonly Dictionary<ProductData, int> cart = new Dictionary<ProductData, int>();\n    private readonly Dictionary<FurnitureShopItem, int> furnitureCart = new Dictionary<FurnitureShopItem, int>();
     private readonly List<OrderEntry> orderHistory = new List<OrderEntry>();
     private readonly Dictionary<ProductData, TMP_Text> selectedQuantityLabels = new Dictionary<ProductData, TMP_Text>();
     private readonly List<RaycastResult> debugHits = new List<RaycastResult>();
@@ -290,7 +290,7 @@ public class ComputerShopUI : MonoBehaviour
         if (manualMainButton != null) manualMainButton.onClick.AddListener(() => ShowPage("Main"));
         if (manualStoreButton != null) manualStoreButton.onClick.AddListener(() => ShowPage("Store"));
         if (manualCartButton != null) manualCartButton.onClick.AddListener(() => ShowPage("Cart"));
-        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));
+        if (manualOrdersButton != null) manualOrdersButton.onClick.AddListener(() => ShowPage("Orders"));\n        if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));\n        if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
         if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
         RefreshHeader();
         ShowPage("Main");
@@ -413,7 +413,7 @@ public class ComputerShopUI : MonoBehaviour
             page = "Store";
 
         currentPage = page;
-        bool showingProducts = page == "Store" || page == "Cart" || page == "Orders";
+        bool showingProducts = page == "Store" || page == "Furniture" || page == "Cart" || page == "Orders";
         if (productsNavRoot != null)
             productsNavRoot.gameObject.SetActive(showingProducts);
         if (cartCountLabel != null)
@@ -927,7 +927,37 @@ public class ComputerShopUI : MonoBehaviour
             : "ADDED " + accepted + " CARTON(S) OF " + data.productName + " TO CART.");
     }
 
-    private void BuildCartPage()
+    private void BuildFurniturePage()
+    {
+        CreateText(contentArea, "FURNITURE STORE", 32, FontStyle.Bold, new Vector2(0.025f, 0.90f), new Vector2(0.72f, 0.99f), TextAnchor.MiddleLeft, ink);
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f), new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
+        if (furnitureCatalog == null || furnitureCatalog.items == null || furnitureCatalog.items.Count == 0)
+        { CreateText(contentArea, "FURNITURE CATALOG NOT ASSIGNED OR EMPTY.", 25, FontStyle.Bold, new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.65f), TextAnchor.MiddleCenter, muted); return; }
+        CreateScrollArea(contentArea, new Vector2(0.02f, 0.04f), new Vector2(0.98f, 0.87f), out RectTransform list);
+        foreach (FurnitureShopItem item in furnitureCatalog.items)
+        {
+            if (item == null || item.prefab == null) continue;
+            Image row=CreatePanel(list,"Furniture_"+item.itemName,new Vector2(.5f,.5f),Vector2.zero,Vector2.zero,Color.white);row.raycastTarget=false;
+            LayoutElement le=row.gameObject.AddComponent<LayoutElement>();le.minHeight=110;le.preferredHeight=110;RectTransform rect=row.rectTransform;
+            if(item.icon!=null){GameObject g=new GameObject("Icon",typeof(RectTransform),typeof(Image));RectTransform ir=g.GetComponent<RectTransform>();ir.SetParent(rect,false);ir.anchorMin=new Vector2(.02f,.12f);ir.anchorMax=new Vector2(.18f,.88f);ir.offsetMin=Vector2.zero;ir.offsetMax=Vector2.zero;Image im=g.GetComponent<Image>();im.sprite=item.icon;im.preserveAspect=true;im.raycastTarget=false;}
+            CreateText(rect,item.itemName,22,FontStyle.Bold,new Vector2(.20f,.25f),new Vector2(.52f,.75f),TextAnchor.MiddleLeft,ink);
+            CreateText(rect,"PRICE: "+item.price.ToString("0.##"),20,FontStyle.Normal,new Vector2(.53f,.25f),new Vector2(.72f,.75f),TextAnchor.MiddleCenter,muted);
+            CreateButton(rect,"ADD TO CART",new Vector2(.75f,.20f),new Vector2(.97f,.80f),green,Color.white,()=>AddFurnitureToCart(item));
+        }
+    }
+    private void AddFurnitureToCart(FurnitureShopItem item){if(item==null||item.prefab==null){SetStatus("INVALID FURNITURE ITEM.");return;}furnitureCart.TryGetValue(item,out int amount);furnitureCart[item]=amount+1;ShowPage("Furniture");SetStatus(item.itemName+" ADDED TO CART.");}
+    private void ChangeFurnitureQuantity(FurnitureShopItem item,int delta){if(!furnitureCart.TryGetValue(item,out int amount))return;amount+=delta;if(amount<=0)furnitureCart.Remove(item);else furnitureCart[item]=amount;ShowPage("Cart");}
+    private void CreateFurnitureCartRow(RectTransform parent,FurnitureShopItem item,int amount)
+    {
+        Image row=CreatePanel(parent,"FurnitureCart_"+item.itemName,new Vector2(.5f,.5f),Vector2.zero,Vector2.zero,Color.white);row.raycastTarget=false;
+        LayoutElement e=row.gameObject.AddComponent<LayoutElement>();e.minHeight=76;e.preferredHeight=76;RectTransform r=row.rectTransform;
+        CreateText(r,item.itemName+" × "+amount,24,FontStyle.Bold,new Vector2(.025f,.15f),new Vector2(.55f,.85f),TextAnchor.MiddleLeft,ink);
+        CreateText(r,"TOTAL: "+(item.price*amount).ToString("0.##"),22,FontStyle.Normal,new Vector2(.56f,.15f),new Vector2(.80f,.85f),TextAnchor.MiddleCenter,muted);
+        CreateButton(r,"−",new Vector2(.83f,.18f),new Vector2(.89f,.82f),new Color(.86f,.89f,.92f),ink,()=>ChangeFurnitureQuantity(item,-1));
+        CreateButton(r,"+",new Vector2(.90f,.18f),new Vector2(.96f,.82f),new Color(.86f,.89f,.92f),ink,()=>ChangeFurnitureQuantity(item,1));
+    }
+    private float CalculateFurnitureCartTotal(){float total=0;foreach(var e in furnitureCart)if(e.Key!=null)total+=e.Key.price*e.Value;return total;}
+    \n    private void BuildCartPage()
     {
         CreateText(contentArea, "SHOPPING CART", 32, FontStyle.Bold,
             new Vector2(0.025f, 0.91f), new Vector2(0.70f, 0.99f), TextAnchor.MiddleLeft, ink);
@@ -1043,129 +1073,37 @@ public class ComputerShopUI : MonoBehaviour
 
     private void PlaceOrder()
     {
-        if (cart.Count == 0)
-        {
-            SetStatus("YOUR CART IS EMPTY.");
-            return;
+        if(cart.Count==0 && furnitureCart.Count==0){SetStatus("YOUR CART IS EMPTY.");return;}
+        if(cart.Count>0 && (productBoxPrefab==null||deliveryPoint==null)){SetStatus("ASSIGN PRODUCT BOX PREFAB AND DELIVERY POINT.");return;}
+        if(furnitureCart.Count>0 && furnitureDeliveryPoint==null){SetStatus("ASSIGN FURNITURE DELIVERY POINT IN THE INSPECTOR.");return;}
+        int stored=CountStoredCartons(), cartons=GetCartCartonCount();
+        if(cartons>0 && stored+cartons>storageCapacity){SetStatus("STORAGE FULL. "+stored+"/"+storageCapacity+" CARTONS.");RefreshHeader();return;}
+        float raw=CalculateCartTotal()+CalculateFurnitureCartTotal();MoneyManager money=MoneyManager.Instance;
+        if(money==null){SetStatus("MONEY MANAGER IS NOT AVAILABLE.");return;}
+        float final=money.ApplySupplierDiscount(raw);
+        if(money.Balance<final){SetStatus("INSUFFICIENT FUNDS. REQUIRED: "+final.ToString("0.##")+" | AVAILABLE: "+money.Balance.ToString("0.##"));return;}
+        foreach(var e in cart)if(e.Key==null||e.Key.productPrefab==null||e.Value<=0){SetStatus("INVALID PRODUCT IN CART.");return;}
+        foreach(var e in furnitureCart)if(e.Key==null||e.Key.prefab==null||e.Value<=0){SetStatus("INVALID FURNITURE IN CART.");return;}
+        if(cartons>0){
+            int perRow=Mathf.Max(1,cartonsPerRow),depthRows=10;float heightLimit=4f,step=Mathf.Max(.45f,cartonSpacingY);
+            int perLevel=perRow*depthRows,maxLevels=Mathf.Max(1,Mathf.FloorToInt((heightLimit-spawnLift)/step)+1);
+            if(stored+cartons>perLevel*maxLevels){SetStatus("RECEIVING AREA HEIGHT LIMIT REACHED.");return;}
         }
-
-        if (productBoxPrefab == null || deliveryPoint == null)
-        {
-            SetStatus("ASSIGN PRODUCT BOX PREFAB AND DELIVERY POINT IN THE INSPECTOR.");
-            return;
+        if(!money.TryPurchaseStock(raw,"Supplier order (products and furniture)",out final)){SetStatus("INSUFFICIENT FUNDS.");RefreshHeader();return;}
+        int index=stored,perRow2=Mathf.Max(1,cartonsPerRow),perLevel2=perRow2*10;float step2=Mathf.Max(.45f,cartonSpacingY);
+        foreach(var e in cart){
+            ProductData d=e.Key;orderHistory.Add(new OrderEntry{productName=d.productName,quantity=e.Value,total=money.ApplySupplierDiscount(d.PackCost*e.Value),time=DateTime.Now.ToString("HH:mm")});
+            for(int n=0;n<e.Value;n++){int column=index%perRow2,slot=index%perLevel2,depth=slot/perRow2,level=index/perLevel2;
+                Vector3 p=deliveryPoint.position+deliveryPoint.right*(column*cartonSpacingX)+deliveryPoint.forward*(depth*cartonSpacingZ)+Vector3.up*(spawnLift+level*step2);
+                try{ProductBox box=Instantiate(productBoxPrefab,p,deliveryPoint.rotation);box.SetProduct(d,d.packSize);}catch(Exception ex){Debug.LogError("[Order] Carton spawn failed: "+ex);}index++;}
         }
-
-        int storedCartons = CountStoredCartons();
-        int orderCartons = GetCartCartonCount();
-        if (storedCartons + orderCartons > storageCapacity)
-        {
-            SetStatus("STORAGE FULL/INSUFFICIENT SPACE. " + storedCartons + "/" + storageCapacity +
-                " STORED. THIS ORDER NEEDS " + orderCartons + " SPACE.");
-            RefreshHeader();
-            return;
+        foreach(var e in furnitureCart){
+            FurnitureShopItem item=e.Key;orderHistory.Add(new OrderEntry{productName=item.itemName,quantity=e.Value,total=money.ApplySupplierDiscount(item.price*e.Value),time=DateTime.Now.ToString("HH:mm")});
+            for(int n=0;n<e.Value;n++){Vector3 p=furnitureDeliveryPoint.position+furnitureDeliveryPoint.right*(n*1.5f);GameObject obj=Instantiate(item.prefab,p,furnitureDeliveryPoint.rotation);ShelfPlacement placement=obj.GetComponent<ShelfPlacement>();if(placement==null)placement=obj.GetComponentInChildren<ShelfPlacement>();if(placement!=null&&computerInteraction!=null)placement.playerCamera=computerInteraction.playerCamera;}
         }
-
-        float rawTotal = CalculateCartTotal();
-        MoneyManager money = MoneyManager.Instance;
-        if (money == null)
-        {
-            SetStatus("MONEY MANAGER IS NOT AVAILABLE.");
-            return;
-        }
-        float total = money.ApplySupplierDiscount(rawTotal);
-        if (money.Balance < total)
-        {
-            SetStatus("INSUFFICIENT FUNDS. REQUIRED: " + total.ToString("0.##") +
-                " | AVAILABLE: " + money.Balance.ToString("0.##") + ".");
-            return;
-        }
-
-        // Validate every item before deducting money or spawning any cartons.
-        foreach (KeyValuePair<ProductData, int> entry in cart)
-        {
-            if (entry.Key == null || entry.Key.productPrefab == null || entry.Value <= 0)
-            {
-                SetStatus("INVALID PRODUCT IN CART. REMOVE IT AND TRY AGAIN.");
-                return;
-            }
-        }
-
-        if (!money.TryPurchaseStock(rawTotal, "Supplier stock order", out total))
-        {
-            SetStatus("INSUFFICIENT FUNDS."); RefreshHeader(); return;
-        }
-        int cartonIndex = storedCartons;
-        int perRow = Mathf.Max(1, cartonsPerRow);
-        const int depthRowsPerLevel = 10;
-        const float receivingHeightLimit = 4f;
-        int cartonsPerLevel = perRow * depthRowsPerLevel;
-        float safeLayerStep = Mathf.Max(0.45f, cartonSpacingY);
-        int maxLevels = Mathf.Max(1, Mathf.FloorToInt((receivingHeightLimit - spawnLift) / safeLayerStep) + 1);
-
-        // The receiving area is a fixed 3D grid: columns across, 10 rows deep,
-        // then stacked upward. This prevents the old layout from creating
-        // an endlessly tall column after every ten cartons.
-        if (storedCartons + orderCartons > cartonsPerLevel * maxLevels)
-        {
-            SetStatus("RECEIVING AREA HEIGHT LIMIT REACHED (4 METERS).");
-            return;
-        }
-
-        foreach (KeyValuePair<ProductData, int> entry in cart)
-        {
-            ProductData data = entry.Key;
-            int count = entry.Value;
-
-            orderHistory.Add(new OrderEntry
-            {
-                productName = data.productName,
-                quantity = count,
-                total = money != null ? money.ApplySupplierDiscount(data.PackCost * count) : data.PackCost * count,
-                time = DateTime.Now.ToString("HH:mm")
-            });
-
-            for (int i = 0; i < count; i++)
-            {
-                int column = cartonIndex % perRow;
-                int slotInLevel = cartonIndex % cartonsPerLevel;
-                int depthRow = slotInLevel / perRow;
-                int level = cartonIndex / cartonsPerLevel;
-
-                // Each level has a 3 x 10 grid. Levels rise in controlled
-                // increments and never exceed the 4 m receiving-area limit.
-                Vector3 position = deliveryPoint.position
-                    + deliveryPoint.right * (column * cartonSpacingX)
-                    + deliveryPoint.forward * (depthRow * cartonSpacingZ)
-                    + Vector3.up * (spawnLift + level * safeLayerStep);
-
-                try
-                {
-                    ProductBox carton = Instantiate(productBoxPrefab, position, deliveryPoint.rotation);
-                    Vector3 scaleBefore = carton.transform.localScale;
-                    carton.SetProduct(data, data.packSize);
-
-                    Debug.Log("[Order] " + data.productName + " #" + (i + 1) +
-                        " | scale before: " + scaleBefore +
-                        " | scale after: " + carton.transform.localScale +
-                        " | pos: " + carton.transform.position);
-                }
-                catch (Exception e)
-                {
-                    // One bad carton must not stop the remaining ones from spawning.
-                    Debug.LogError("[Order] Failed to spawn carton: " + e);
-                }
-
-                cartonIndex++;
-            }
-        }
-
-        cart.Clear();
-        RefreshHeader();
-        ShowPage("Orders");
-        SetStatus("ORDER CONFIRMED. " + (rawTotal > total ? "SUPPLIER DISCOUNT APPLIED. " : "") + "CARTONS SENT TO THE DELIVERY POINT.");
+        cart.Clear();furnitureCart.Clear();RefreshHeader();ShowPage("Orders");SetStatus("ORDER CONFIRMED. ITEMS DELIVERED TO RECEIVING AREAS.");
     }
-
-    private int CountStoredCartons()
+    \n    private int CountStoredCartons()
     {
         if (deliveryPoint == null) return 0;
         ProductBox[] cartons = FindObjectsOfType<ProductBox>();
