@@ -12,6 +12,12 @@ public class ShelfPlacement : MonoBehaviour
     public Camera playerCamera;
     public Collider placementCollider;
 
+    [Header("Automatic Ground Placement")]
+    [Tooltip("Only layers included here can be used as the floor. Set this to your Ground/Floor layer if available.")]
+    public LayerMask groundMask = ~0;
+    [Min(1f)] public float groundRayHeight = 100f;
+    [Min(1f)] public float groundRayDistance = 200f;
+
     [Header("Placement Preview")]
     [SerializeField] private Color validColor = new Color(0f, 1f, 0f, 1f);
     [SerializeField] private Color invalidColor = new Color(1f, 0f, 0f, 1f);
@@ -57,7 +63,7 @@ public class ShelfPlacement : MonoBehaviour
         if (flatForward.sqrMagnitude < 0.001f) flatForward = Vector3.forward;
 
         Vector3 targetPosition = playerCamera.transform.position + flatForward * moveDistance;
-        targetPosition.y = originalPosition.y;
+        targetPosition.y = transform.position.y;
 
         transform.position = Vector3.Lerp(transform.position, targetPosition, Time.deltaTime * moveSmoothness);
         transform.rotation = Quaternion.Lerp(
@@ -65,6 +71,99 @@ public class ShelfPlacement : MonoBehaviour
             Quaternion.Euler(0f, currentRotation, 0f),
             Time.deltaTime * moveSmoothness
         );
+
+        // Keep the furniture's lowest visible point exactly on the floor while it follows the camera.
+        SnapFurnitureToGround();
+    }
+
+
+    private void SnapFurnitureToGround()
+    {
+        Bounds bounds = GetFurnitureWorldBounds();
+        Vector3 rayOrigin = new Vector3(transform.position.x, transform.position.y + groundRayHeight, transform.position.z);
+        RaycastHit[] hits = Physics.RaycastAll(
+            rayOrigin,
+            Vector3.down,
+            groundRayDistance,
+            groundMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        bool foundGround = false;
+        RaycastHit groundHit = default;
+        float nearestDistance = float.MaxValue;
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider == null || hit.collider.transform.IsChildOf(transform) || hit.collider.transform == transform)
+                continue;
+
+            if (hit.distance < nearestDistance)
+            {
+                nearestDistance = hit.distance;
+                groundHit = hit;
+                foundGround = true;
+            }
+        }
+
+        if (!foundGround)
+        {
+            SetPlacementValidity(false);
+            return;
+        }
+
+        Vector3 position = transform.position;
+        position.y += groundHit.point.y - bounds.min.y;
+        transform.position = position;
+        SetPlacementValidity(true);
+    }
+
+    private Bounds GetFurnitureWorldBounds()
+    {
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        Bounds bounds = new Bounds(transform.position, Vector3.zero);
+        bool found = false;
+
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer == null || !renderer.enabled)
+                continue;
+
+            if (!found)
+            {
+                bounds = renderer.bounds;
+                found = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        if (!found)
+        {
+            Collider[] colliders = GetComponentsInChildren<Collider>(true);
+            foreach (Collider item in colliders)
+            {
+                if (item == null || item.isTrigger)
+                    continue;
+
+                if (!found)
+                {
+                    bounds = item.bounds;
+                    found = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(item.bounds);
+                }
+            }
+        }
+
+        if (!found)
+            bounds = new Bounds(transform.position, Vector3.one);
+
+        return bounds;
     }
 
     public void PickUp()
