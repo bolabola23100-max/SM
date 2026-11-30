@@ -353,8 +353,13 @@ public class ComputerShopUI : MonoBehaviour
             page = "Store";
 
         currentPage = page;
+        bool showingProducts = page == "Store" || page == "Cart" || page == "Orders";
         if (productsNavRoot != null)
-            productsNavRoot.gameObject.SetActive(page == "Store" || page == "Cart" || page == "Orders");
+            productsNavRoot.gameObject.SetActive(showingProducts);
+        if (cartCountLabel != null)
+            cartCountLabel.gameObject.SetActive(showingProducts);
+        if (storageCountLabel != null)
+            storageCountLabel.gameObject.SetActive(showingProducts);
         ClearContent();
         SetStatus(string.Empty);
         RefreshHeader();
