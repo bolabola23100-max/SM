@@ -13,6 +13,7 @@ public class FurnitureController : MonoBehaviour
     public GameObject cancelButton;
 
     private ShelfPlacement heldShelf;
+    private ShelfPlacement availableShelf;
 
     public bool IsHoldingShelf => heldShelf != null;
 
@@ -33,22 +34,15 @@ public class FurnitureController : MonoBehaviour
             cancelButton.SetActive(visible);
     }
 
-    /// <summary>Called when a furniture carton is opened. The furniture immediately goes into the player's hands.</summary>
+    /// <summary>Called when a carton is opened. Furniture stays on the floor until the player holds Interact while aiming at it.</summary>
     public void BeginHolding(ShelfPlacement shelf)
     {
-        if (shelf == null || playerCamera == null)
+        if (shelf == null || heldShelf != null)
             return;
 
-        // If another item is already being held, leave it untouched.
-        if (heldShelf != null && heldShelf != shelf)
-            return;
-
+        availableShelf = shelf;
         shelf.playerCamera = playerCamera;
-        shelf.PickUp();
-        heldShelf = shelf;
-
-        // The player can now move the furniture, rotate it, place it, or cancel it.
-        SetCancelButtonVisible(true);
+        SetCancelButtonVisible(false);
     }
 
     public void HoldButton()
@@ -66,6 +60,7 @@ public class FurnitureController : MonoBehaviour
         {
             heldShelf.ConfirmPlacement();
             heldShelf = null;
+            availableShelf = null;
             SetCancelButtonVisible(false);
         }
     }
@@ -86,7 +81,7 @@ public class FurnitureController : MonoBehaviour
             return;
 
         ShelfPlacement shelf = hit.collider.GetComponentInParent<ShelfPlacement>();
-        if (shelf == null || shelf.IsHeld())
+        if (shelf == null || shelf.IsHeld() || availableShelf == null || shelf != availableShelf)
             return;
 
         // The shelf can come from its own prefab/scene, so inject the active player camera when picked up.
@@ -109,6 +104,7 @@ public class FurnitureController : MonoBehaviour
 
         heldShelf.CancelPlacement();
         heldShelf = null;
+        availableShelf = null;
         SetCancelButtonVisible(false);
     }
 }
