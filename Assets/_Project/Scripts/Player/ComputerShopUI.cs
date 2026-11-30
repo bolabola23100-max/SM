@@ -956,8 +956,26 @@ public class ComputerShopUI : MonoBehaviour
             CreateButton(rect,"ADD TO CART",new Vector2(.75f,.20f),new Vector2(.97f,.80f),green,Color.white,()=>AddFurnitureToCart(item));
         }
     }
-    private void AddFurnitureToCart(FurnitureShopItem item){if(item==null||item.prefab==null){SetStatus("INVALID FURNITURE ITEM.");return;}furnitureCart.TryGetValue(item,out int amount);furnitureCart[item]=amount+1;ShowPage("Furniture");SetStatus(item.itemName+" ADDED TO CART.");}
-    private void ChangeFurnitureQuantity(FurnitureShopItem item,int delta){if(!furnitureCart.TryGetValue(item,out int amount))return;amount+=delta;if(amount<=0)furnitureCart.Remove(item);else furnitureCart[item]=amount;ShowPage("Cart");}
+    private void AddFurnitureToCart(FurnitureShopItem item)
+    {
+        if (item == null || item.prefab == null) { SetStatus("INVALID FURNITURE ITEM."); return; }
+        furnitureCart.TryGetValue(item, out int amount);
+        int total = GetTotalCartItemCount();
+        if (amount >= 10) { SetStatus("MAXIMUM 10 UNITS PER FURNITURE."); return; }
+        if (total >= 50) { SetStatus("CART LIMIT REACHED: 50 ITEMS TOTAL."); return; }
+        furnitureCart[item] = amount + 1;
+        ShowPage("Furniture");
+        SetStatus(item.itemName + " ADDED TO CART.");
+    }
+    private void ChangeFurnitureQuantity(FurnitureShopItem item, int delta)
+    {
+        if (!furnitureCart.TryGetValue(item, out int amount)) return;
+        if (delta > 0 && GetTotalCartItemCount() >= 50) { SetStatus("CART LIMIT REACHED: 50 ITEMS TOTAL."); return; }
+        amount += delta;
+        if (amount <= 0) furnitureCart.Remove(item);
+        else furnitureCart[item] = Mathf.Min(amount, 10);
+        ShowPage("Cart");
+    }
     private void CreateFurnitureCartRow(RectTransform parent,FurnitureShopItem item,int amount)
     {
         Image row=CreatePanel(parent,"FurnitureCart_"+item.itemName,new Vector2(.5f,.5f),Vector2.zero,Vector2.zero,Color.white);row.raycastTarget=false;
@@ -1137,6 +1155,20 @@ public class ComputerShopUI : MonoBehaviour
         return count;
     }
 
+    // Furniture purchases share the same 50-item cart limit as product cartons.
+    private int GetTotalCartItemCount()
+    {
+        return GetCartCartonCount() + GetFurnitureCartItemCount();
+    }
+
+    private int GetFurnitureCartItemCount()
+    {
+        int count = 0;
+        foreach (int value in furnitureCart.Values)
+            count += value;
+        return count;
+    }
+
     private float CalculateCartTotal()
     {
         float total = 0f;
@@ -1150,7 +1182,7 @@ public class ComputerShopUI : MonoBehaviour
     {
         if (cartCountLabel != null)
         {
-            cartCountLabel.text = GetCartCartonCount() + " / 50";
+            cartCountLabel.text = GetTotalCartItemCount() + " / 50";
             if (storageCountLabel != null)
                 storageCountLabel.text = "STORAGE: " + CountStoredCartons() + " / " + storageCapacity;
         }
