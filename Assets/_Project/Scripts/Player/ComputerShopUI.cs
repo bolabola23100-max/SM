@@ -975,8 +975,8 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(contentArea, "SHOPPING CART", 32, FontStyle.Bold,
             new Vector2(0.025f, 0.91f), new Vector2(0.70f, 0.99f), TextAnchor.MiddleLeft, ink);
 
-        CreateButton(contentArea, "VIEW MY ORDERS", new Vector2(0.76f, 0.91f), new Vector2(0.975f, 0.99f),
-            new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Orders"));
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.76f, 0.91f), new Vector2(0.975f, 0.99f),
+            new Color(0.84f, 0.89f, 0.93f), ink, () => ShowPage("Main"));
 
         if (cart.Count == 0 && furnitureCart.Count == 0)
         {
@@ -1047,8 +1047,8 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(contentArea, "ORDER HISTORY", 32, FontStyle.Bold,
             new Vector2(0.025f, 0.91f), new Vector2(0.70f, 0.99f), TextAnchor.MiddleLeft, ink);
 
-        CreateButton(contentArea, "BACK TO CART", new Vector2(0.76f, 0.91f), new Vector2(0.975f, 0.99f),
-            new Color(0.84f, 0.89f, 0.93f), ink, () => ShowPage("Cart"));
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.76f, 0.91f), new Vector2(0.975f, 0.99f),
+            new Color(0.84f, 0.89f, 0.93f), ink, () => ShowPage("Main"));
 
         if (orderHistory.Count == 0)
         {
