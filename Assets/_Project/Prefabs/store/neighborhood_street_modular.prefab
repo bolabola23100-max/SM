@@ -311,6 +311,7 @@ PrefabInstance:
     - {fileID: 3139080362258897772, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
     - {fileID: 3805688533704568073, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
     - {fileID: -4309080579798057188, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
+    - {fileID: -4103641013846490811, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 4427281750138562490, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
       insertIndex: 1
@@ -331,39 +332,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -2961226745838670071, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4174296092792916772}
-    - targetCorrespondingSourceObject: {fileID: -1666356982680600247, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5653046178564840850}
     - targetCorrespondingSourceObject: {fileID: -6898866670730238122, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9158006607876442220}
   m_SourcePrefab: {fileID: -8037938140082288066, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
---- !u!1 &1611656290193779096 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -1666356982680600247, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
-  m_PrefabInstance: {fileID: 9115894759390636241}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &5653046178564840850
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1611656290193779096}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 10.6, y: 12.65, z: 9.8}
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1801197276555072655 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7385070635265145950, guid: 129191ffec8303b4d881fe2518bb6877, type: 3}
