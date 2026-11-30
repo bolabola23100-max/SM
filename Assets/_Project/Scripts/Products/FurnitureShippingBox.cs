@@ -13,6 +13,10 @@ public class FurnitureShippingBox : MonoBehaviour
     [Tooltip("Fixed rotation applied to the furniture when its carton is opened. It does not inherit the carton rotation.")]
     [SerializeField] private Vector3 furnitureSpawnRotation = Vector3.zero;
 
+    [Header("Floor Detection")]
+    [Tooltip("Tag of the supermarket floor. Furniture always uses this floor's height, wherever the carton is opened.")]
+    [SerializeField] private string shelfFloorTag = "ShelfFloor";
+
     [Header("Box size (meters)")]
     [SerializeField] private Vector3 boxSize = new Vector3(1f, 1f, 1f);
     [SerializeField] private float wallThickness = 0.018f;
@@ -109,6 +113,101 @@ public class FurnitureShippingBox : MonoBehaviour
         return go;
     }
 
+    /// <summary>
+    /// Returns the top height of the object tagged with shelfFloorTag (the supermarket floor).
+    /// If several objects share the tag, the highest one is used.
+    /// </summary>
+    private bool TryGetShelfFloorY(out float floorY)
+    {
+        floorY = 0f;
+
+        if (string.IsNullOrEmpty(shelfFloorTag))
+            return false;
+
+        GameObject[] floors;
+        try
+        {
+            floors = GameObject.FindGameObjectsWithTag(shelfFloorTag);
+        }
+        catch (UnityException)
+        {
+            // The tag is not defined in the Tag Manager.
+            return false;
+        }
+
+        bool found = false;
+        foreach (GameObject floor in floors)
+        {
+            if (floor == null) continue;
+
+            float top;
+            Collider col = floor.GetComponent<Collider>();
+            if (col == null) col = floor.GetComponentInChildren<Collider>();
+
+            if (col != null)
+            {
+                top = col.bounds.max.y;
+            }
+            else
+            {
+                Renderer rend = floor.GetComponentInChildren<Renderer>();
+                if (rend == null) continue;
+                top = rend.bounds.max.y;
+            }
+
+            if (!found || top > floorY)
+            {
+                floorY = top;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>Fallback: detects the surface beneath the carton with a raycast from above it.</summary>
+    private float GetFloorYBelowCarton()
+    {
+        BoxCollider cartonCollider = GetComponent<BoxCollider>();
+        Bounds cartonBounds = cartonCollider != null
+            ? cartonCollider.bounds
+            : new Bounds(transform.position, Vector3.one);
+
+        float floorY = cartonBounds.min.y;
+        Vector3 rayOrigin = new Vector3(
+            cartonBounds.center.x,
+            cartonBounds.max.y + 2f,
+            cartonBounds.center.z
+        );
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            rayOrigin,
+            Vector3.down,
+            20f,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        float nearestDistance = float.MaxValue;
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider == null || hit.collider == cartonCollider)
+                continue;
+
+            // Ignore other delivery cartons; they are not the ground.
+            if (hit.collider.CompareTag("Box"))
+                continue;
+
+            if (hit.distance < nearestDistance)
+            {
+                nearestDistance = hit.distance;
+                floorY = hit.point.y;
+            }
+        }
+
+        return floorY;
+    }
+
     /// <summary>Removes the shipping carton immediately and starts furniture placement.</summary>
     public bool OpenAndReleaseFurniture(Camera playerCamera)
     {
@@ -126,50 +225,16 @@ public class FurnitureShippingBox : MonoBehaviour
 
         if (placement != null && playerCamera != null)
         {
-            // Detect the actual surface beneath the carton from ABOVE it.
-            // Starting near the carton bottom can put the ray origin below outdoor terrain,
-            // which made furniture spawn underground when opened outside the supermarket.
-            BoxCollider cartonCollider = GetComponent<BoxCollider>();
-            Bounds cartonBounds = cartonCollider != null
-                ? cartonCollider.bounds
-                : new Bounds(transform.position, Vector3.one);
+            // Always prefer the supermarket floor (tag: ShelfFloor), wherever the carton is opened.
+            // If no such floor exists, fall back to detecting the surface under the carton.
+            float floorY;
+            if (!TryGetShelfFloorY(out floorY))
+                floorY = GetFloorYBelowCarton();
 
-            float floorY = cartonBounds.min.y;
-            Vector3 rayOrigin = new Vector3(
-                cartonBounds.center.x,
-                cartonBounds.max.y + 2f,
-                cartonBounds.center.z
-            );
-
-            RaycastHit[] hits = Physics.RaycastAll(
-                rayOrigin,
-                Vector3.down,
-                20f,
-                Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore
-            );
-
-            float nearestDistance = float.MaxValue;
-            foreach (RaycastHit hit in hits)
-            {
-                if (hit.collider == null || hit.collider == cartonCollider)
-                    continue;
-
-                // Ignore other delivery cartons; they are not the ground.
-                if (hit.collider.CompareTag("Box"))
-                    continue;
-
-                if (hit.distance < nearestDistance)
-                {
-                    nearestDistance = hit.distance;
-                    floorY = hit.point.y;
-                }
-            }
-
-            // Keep this small adjustment fixed for every opening location.
-            floorY -= 0.02f;
+            // The small downward offset is applied inside ShelfPlacement (groundOffset).
             placement.SetGroundHeight(floorY);
             placement.playerCamera = playerCamera;
+
             FurnitureController controller = FindFirstObjectByType<FurnitureController>();
             if (controller != null)
                 controller.BeginHolding(placement);

@@ -310,7 +310,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.80555, y: 0.80555, z: 0.80555}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7259949627045753281}
@@ -381,6 +381,7 @@ MonoBehaviour:
   rotationStep: 90
   playerCamera: {fileID: 0}
   placementCollider: {fileID: 3142550801480278131}
+  groundOffset: -0.35
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
   outlineWidth: 0.025
