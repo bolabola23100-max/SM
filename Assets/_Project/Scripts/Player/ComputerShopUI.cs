@@ -481,14 +481,21 @@ public class ComputerShopUI : MonoBehaviour
         TMP_InputField discountInput = CreatePriceInput(rect, "DiscountInput", discountPercent.ToString("0.##"),
             new Vector2(0.73f, 0.35f), new Vector2(0.88f, 0.64f));
 
-        priceInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
-        discountInput.onEndEdit.AddListener(_ => SaveProductPricing(data, priceInput, discountInput, database));
+        Text summaryLabel = CreateText(rect, "", 18, FontStyle.Bold,
+            new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
+            TextAnchor.MiddleLeft, Color.white);
 
-        CreateText(rect, "FINAL PRICE: " + finalSellPrice.ToString("0.##") +
-            "     |     PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
-            "     |     TOTAL PROFIT: " + totalProfit.ToString("0.##"),
-            18, FontStyle.Bold, new Vector2(0.15f, 0.04f), new Vector2(0.99f, 0.28f),
-            TextAnchor.MiddleLeft, totalProfit >= 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.48f, 0.42f));
+        priceInput.onValueChanged.AddListener(_ =>
+            UpdatePriceSummary(data, priceInput, discountInput, stock, summaryLabel));
+        discountInput.onValueChanged.AddListener(_ =>
+            UpdatePriceSummary(data, priceInput, discountInput, stock, summaryLabel));
+
+        priceInput.onEndEdit.AddListener(_ =>
+            SaveProductPricing(data, priceInput, discountInput, database, stock, summaryLabel));
+        discountInput.onEndEdit.AddListener(_ =>
+            SaveProductPricing(data, priceInput, discountInput, database, stock, summaryLabel));
+
+        UpdatePriceSummary(data, priceInput, discountInput, stock, summaryLabel);
     }
 
     private static TMP_InputField CreatePriceInput(RectTransform parent, string objectName, string value,
@@ -505,6 +512,8 @@ public class ComputerShopUI : MonoBehaviour
         background.color = new Color(0.92f, 0.95f, 0.97f);
         TMP_InputField input = fieldObject.GetComponent<TMP_InputField>();
         input.targetGraphic = background;
+        input.caretColor = new Color(0.03f, 0.12f, 0.20f, 1f);
+        input.selectionColor = new Color(0.20f, 0.55f, 0.95f, 0.45f);
         input.contentType = TMP_InputField.ContentType.DecimalNumber;
         input.lineType = TMP_InputField.LineType.SingleLine;
         input.characterLimit = 12;
@@ -544,6 +553,12 @@ public class ComputerShopUI : MonoBehaviour
         placeholder.raycastTarget = false;
         input.placeholder = placeholder;
         input.text = value;
+
+        // Make the active field obvious while keeping the text caret visible.
+        Color normalColor = new Color(0.92f, 0.95f, 0.97f, 1f);
+        Color selectedColor = new Color(0.72f, 0.86f, 1f, 1f);
+        input.onSelect.AddListener(_ => background.color = selectedColor);
+        input.onDeselect.AddListener(_ => background.color = normalColor);
         return input;
     }
 
@@ -584,8 +599,41 @@ public class ComputerShopUI : MonoBehaviour
         stock[data] = current + amount;
     }
 
+    private void UpdatePriceSummary(ProductData data, TMP_InputField priceInput,
+        TMP_InputField discountInput, int stock, Text summaryLabel)
+    {
+        if (data == null || priceInput == null || discountInput == null || summaryLabel == null)
+            return;
+
+        bool validPrice = float.TryParse(priceInput.text, NumberStyles.Float,
+            CultureInfo.InvariantCulture, out float basePrice) &&
+            !float.IsNaN(basePrice) && !float.IsInfinity(basePrice) && basePrice >= 0f;
+        bool validDiscount = float.TryParse(discountInput.text, NumberStyles.Float,
+            CultureInfo.InvariantCulture, out float discount) &&
+            !float.IsNaN(discount) && !float.IsInfinity(discount);
+
+        if (!validPrice || !validDiscount)
+        {
+            summaryLabel.text = "ENTER VALID PRICE AND DISCOUNT";
+            summaryLabel.color = Color.white;
+            return;
+        }
+
+        discount = Mathf.Clamp(discount, 0f, 100f);
+        float finalPrice = basePrice * (1f - discount / 100f);
+        float profitPerUnit = finalPrice - data.buyPrice;
+        float totalProfit = profitPerUnit * stock;
+
+        summaryLabel.text = "FINAL PRICE: " + finalPrice.ToString("0.##") +
+            "     |     PROFIT / UNIT: " + profitPerUnit.ToString("0.##") +
+            "     |     TOTAL PROFIT: " + totalProfit.ToString("0.##");
+        summaryLabel.color = Mathf.Approximately(profitPerUnit, 0f)
+            ? Color.white
+            : (profitPerUnit > 0f ? new Color(0.45f, 1f, 0.68f) : new Color(1f, 0.35f, 0.35f));
+    }
+
     private void SaveProductPricing(ProductData data, TMP_InputField priceInput,
-        TMP_InputField discountInput, ProductDatabase database)
+        TMP_InputField discountInput, ProductDatabase database, int stock, Text summaryLabel)
     {
         if (data == null || priceInput == null || discountInput == null || database == null)
             return;
@@ -601,9 +649,10 @@ public class ComputerShopUI : MonoBehaviour
 
         discount = Mathf.Clamp(discount, 0f, 100f);
         database.SetPricing(data.productId, basePrice, discount);
+        UpdatePriceSummary(data, priceInput, discountInput, stock, summaryLabel);
         SetStatus(data.productName + " PRICING SAVED AUTOMATICALLY.");
-        // Rebuild after editing ends so the final price and profit update immediately.
-        ShowPage("ManagePrices");
+        // Do not rebuild the page here: rebuilding resets the ScrollRect to the top
+        // and destroys the active input field/caret while the player is editing.
     }
 
     private void BuildStorePage()
