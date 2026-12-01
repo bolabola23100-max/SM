@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class ShelfPlacement : MonoBehaviour
 {
@@ -29,6 +30,7 @@ public class ShelfPlacement : MonoBehaviour
     private Quaternion originalRotation;
     private float currentRotation;
     private Rigidbody rb;
+    private NavMeshObstacle navMeshObstacle;
     private readonly RaycastHit[] movementHits = new RaycastHit[32];
     [SerializeField, Min(0f)] private float wallClearance = 0.03f;
 
@@ -43,6 +45,13 @@ public class ShelfPlacement : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
+
+        // Carve navigation only while furniture is stationary.
+        navMeshObstacle = GetComponent<NavMeshObstacle>();
+        if (navMeshObstacle == null)
+            navMeshObstacle = gameObject.AddComponent<NavMeshObstacle>();
+        ConfigureNavMeshObstacle();
+        navMeshObstacle.enabled = true;
         if (rb != null)
         {
             rb.isKinematic = true;
@@ -280,6 +289,7 @@ public class ShelfPlacement : MonoBehaviour
         currentRotation = transform.eulerAngles.y;
         isHeld = true;
         canPlace = false;
+        if (navMeshObstacle != null) navMeshObstacle.enabled = false;
         CaptureShelfProducts();
 
         if (rb != null)
@@ -306,6 +316,7 @@ public class ShelfPlacement : MonoBehaviour
         heldProducts.Clear();
         isHeld = false;
         SetOutlineVisible(false);
+        EnableNavMeshObstacle();
 
         if (rb != null)
         {
@@ -325,6 +336,7 @@ public class ShelfPlacement : MonoBehaviour
         isHeld = false;
         canPlace = false;
         SetOutlineVisible(false);
+        EnableNavMeshObstacle();
     }
 
     public void SetPlacementValidity(bool valid)
@@ -465,6 +477,74 @@ public class ShelfPlacement : MonoBehaviour
                 pose.body.isKinematic = pose.wasKinematic;
                 pose.body.useGravity = pose.usedGravity;
             }
+    }
+
+
+    private void ConfigureNavMeshObstacle()
+    {
+        if (navMeshObstacle == null) return;
+
+        Bounds localBounds;
+        if (!TryGetLocalSolidColliderBounds(out localBounds))
+        {
+            navMeshObstacle.enabled = false;
+            return;
+        }
+
+        navMeshObstacle.shape = NavMeshObstacleShape.Box;
+        navMeshObstacle.center = localBounds.center;
+        navMeshObstacle.size = Vector3.Max(localBounds.size, Vector3.one * 0.05f);
+        navMeshObstacle.carving = true;
+        navMeshObstacle.carveOnlyStationary = true;
+        navMeshObstacle.carvingMoveThreshold = 0.1f;
+        navMeshObstacle.carvingTimeToStationary = 0.25f;
+    }
+
+    private bool TryGetLocalSolidColliderBounds(out Bounds localBounds)
+    {
+        localBounds = new Bounds();
+        bool found = false;
+
+        if (placementCollider != null && !placementCollider.isTrigger)
+        {
+            EncapsulateColliderBounds(placementCollider, ref localBounds, ref found);
+            return found;
+        }
+
+        Collider[] colliders = GetComponentsInChildren<Collider>(true);
+        foreach (Collider item in colliders)
+        {
+            if (item == null || item.isTrigger) continue;
+            EncapsulateColliderBounds(item, ref localBounds, ref found);
+        }
+        return found;
+    }
+
+    private void EncapsulateColliderBounds(Collider item, ref Bounds localBounds, ref bool found)
+    {
+        Bounds world = item.bounds;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = new Vector3(
+                (i & 1) == 0 ? world.min.x : world.max.x,
+                (i & 2) == 0 ? world.min.y : world.max.y,
+                (i & 4) == 0 ? world.min.z : world.max.z
+            );
+            Vector3 local = transform.InverseTransformPoint(corner);
+            if (!found)
+            {
+                localBounds = new Bounds(local, Vector3.zero);
+                found = true;
+            }
+            else localBounds.Encapsulate(local);
+        }
+    }
+
+    private void EnableNavMeshObstacle()
+    {
+        if (navMeshObstacle == null) return;
+        ConfigureNavMeshObstacle();
+        navMeshObstacle.enabled = true;
     }
 
     public bool IsHeld() => isHeld;
