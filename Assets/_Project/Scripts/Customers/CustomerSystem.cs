@@ -112,6 +112,17 @@ public class CustomerSystem : MonoBehaviour
         Debug.Log("[CustomerSystem] Character customer spawned.");
     }
 
+
+    public void RefreshCustomersAfterNavMeshRebuild()
+    {
+        customers.RemoveAll(customer => customer == null);
+        foreach (CustomerAgent customer in customers)
+        {
+            if (customer != null)
+                customer.RefreshNavigationAfterNavMeshRebuild();
+        }
+    }
+
     public int GetRandomProductCount()
     {
         // Inclusive range: each customer randomly wants between one and five items.
