@@ -50,8 +50,7 @@ public class ShelfPlacement : MonoBehaviour
         navMeshObstacle = GetComponent<NavMeshObstacle>();
         if (navMeshObstacle == null)
             navMeshObstacle = gameObject.AddComponent<NavMeshObstacle>();
-        ConfigureNavMeshObstacle();
-        navMeshObstacle.enabled = true;
+        navMeshObstacle.enabled = ConfigureNavMeshObstacle();
         if (rb != null)
         {
             rb.isKinematic = true;
@@ -480,15 +479,14 @@ public class ShelfPlacement : MonoBehaviour
     }
 
 
-    private void ConfigureNavMeshObstacle()
+    private bool ConfigureNavMeshObstacle()
     {
-        if (navMeshObstacle == null) return;
+        if (navMeshObstacle == null) return false;
 
         Bounds localBounds;
         if (!TryGetLocalSolidColliderBounds(out localBounds))
         {
-            navMeshObstacle.enabled = false;
-            return;
+            return false;
         }
 
         navMeshObstacle.shape = NavMeshObstacleShape.Box;
@@ -498,6 +496,7 @@ public class ShelfPlacement : MonoBehaviour
         navMeshObstacle.carveOnlyStationary = true;
         navMeshObstacle.carvingMoveThreshold = 0.1f;
         navMeshObstacle.carvingTimeToStationary = 0.25f;
+        return true;
     }
 
     private bool TryGetLocalSolidColliderBounds(out Bounds localBounds)
@@ -543,8 +542,7 @@ public class ShelfPlacement : MonoBehaviour
     private void EnableNavMeshObstacle()
     {
         if (navMeshObstacle == null) return;
-        ConfigureNavMeshObstacle();
-        navMeshObstacle.enabled = true;
+        navMeshObstacle.enabled = ConfigureNavMeshObstacle();
     }
 
     public bool IsHeld() => isHeld;
