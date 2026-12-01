@@ -68,7 +68,7 @@ public class LevelsPageRuntime : MonoBehaviour
         main.margin=new Vector4(18,12,165,12);main.textWrappingMode=TextWrappingModes.Normal;main.overflowMode=TextOverflowModes.Ellipsis;
         string state=level==manager.CurrentLevel?"CURRENT":level<manager.CurrentLevel?"UNLOCKED":"LOCKED";
         var stateText=AddText(card.transform,state,18,new Vector2(-18,0),new Vector2(1,.5f),new Vector2(1,.5f),new Vector2(1,.5f),new Vector2(150,60),TextAlignmentOptions.Right);
-        stateText.fontStyle=FontStyles.Bold;stateText.enableWordWrapping=false;
+        stateText.fontStyle=FontStyles.Bold;stateText.textWrappingMode=TextWrappingModes.NoWrap;
     }
     void Refresh(int total,int level)
     {
