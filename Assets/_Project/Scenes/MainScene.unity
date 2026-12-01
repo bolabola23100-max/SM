@@ -1287,6 +1287,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1006159875 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7845339043829522728, guid: d685c9cf22baa084f94820ff49eba934, type: 3}
+  m_PrefabInstance: {fileID: 2034020217}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1151448899
 GameObject:
   m_ObjectHideFlags: 0
@@ -3016,368 +3027,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b722a2d589d4ef34b8ef745673298e97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExpansionManager
-  navMeshSurface: {fileID: 0}
-  expansions:
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
-  - id: 
-    displayName: 
-    type: 0
-    price: 0
-    objectsToEnable: []
-    objectsToDisable: []
+  navMeshSurface: {fileID: 1787197156}
+  expansions: []
 --- !u!4 &1944976413
 Transform:
   m_ObjectHideFlags: 0
@@ -3813,7 +3464,7 @@ MonoBehaviour:
   deliveryPoint: {fileID: 23915326}
   furnitureCatalog: {fileID: 11400000, guid: 0f72fe79ac021b94da1e9cbdd5d126c8, type: 2}
   furnitureDeliveryPoint: {fileID: 23915326}
-  expansionManager: {fileID: 0}
+  expansionManager: {fileID: 1944976412}
   computerInteraction: {fileID: 2048202607}
   screenSurface: {fileID: 2034020218}
   screenWorldWidth: 0.65
@@ -3829,7 +3480,7 @@ MonoBehaviour:
   manualCartButton: {fileID: 2034020222}
   manualOrdersButton: {fileID: 2034020221}
   manualFurnitureButton: {fileID: 1729535241}
-  manualExpansionButton: {fileID: 0}
+  manualExpansionButton: {fileID: 1006159875}
   manualMarketPricesButton: {fileID: 1729535240}
   manualExitButton: {fileID: 2034020225}
   manualCartCountLabel: {fileID: 2089153958}
