@@ -16,6 +16,25 @@ public class ShelfZone : MonoBehaviour
     [SerializeField] private ProductCategory acceptedCategory = ProductCategory.Shelf;
     public ProductCategory AcceptedCategory => acceptedCategory;
 
+    [Header("Customer Shopping Access")]
+    [Tooltip("Turn this off for warehouse/storage shelves. Customers will never choose products from this shelf.")]
+    [SerializeField] private bool customerAccessible = true;
+    [Tooltip("Empty transform placed on the floor in front of this shelf. If empty, a point is calculated in front of the ShelfZone.")]
+    [SerializeField] private Transform customerStandPoint;
+    [SerializeField, Min(0.2f)] private float automaticStandDistance = 0.85f;
+
+    public bool CustomerAccessible => customerAccessible;
+    public Vector3 CustomerStandPosition => customerStandPoint != null
+        ? customerStandPoint.position
+        : transform.position + transform.forward * automaticStandDistance;
+
+    public bool IsCustomerAtStandPoint(Vector3 customerPosition, float tolerance = 0.75f)
+    {
+        Vector3 a = new Vector3(customerPosition.x, 0f, customerPosition.z);
+        Vector3 b = new Vector3(CustomerStandPosition.x, 0f, CustomerStandPosition.z);
+        return Vector3.Distance(a, b) <= tolerance;
+    }
+
     [Header("Optional Limit")]
     [Min(0)]
     [SerializeField] private int maxProducts = 0; // 0 = unlimited
