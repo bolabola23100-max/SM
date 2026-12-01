@@ -248,6 +248,33 @@ public class CustomerAgent : MonoBehaviour
         }
     }
 
+
+    /// <summary>Reattaches this customer to the rebuilt NavMesh and resumes its current target.</summary>
+    public void RefreshNavigationAfterNavMeshRebuild()
+    {
+        if (navAgent == null || !navAgent.enabled) return;
+
+        NavMeshHit currentHit;
+        if (!NavMesh.SamplePosition(transform.position, out currentHit, 3f, NavMesh.AllAreas))
+        {
+            navAgent.enabled = false;
+            return;
+        }
+
+        navAgent.Warp(currentHit.position);
+        if (!navAgent.isOnNavMesh) return;
+
+        navAgent.ResetPath();
+
+        // Stationary checkout/scanner states must remain stationary.
+        if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
+            return;
+
+        NavMeshHit targetHit;
+        if (NavMesh.SamplePosition(directTarget, out targetHit, 3f, NavMesh.AllAreas))
+            navAgent.SetDestination(targetHit.position);
+    }
+
     private void UpdateAnimation()
     {
         if (customerAnimator == null)
