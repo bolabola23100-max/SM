@@ -40,7 +40,66 @@ public class ExpansionManager : MonoBehaviour
     private void Awake()
     {
         purchased.Clear();
+        AutoCreateExpansionsFromSections();
         ApplyState();
+    }
+
+    // Automatically links the 60 wall/floor section objects named 1_1 through 1_60
+    // beneath the Supermarket_Main prefab instance. Each purchase hides its section.
+    private void AutoCreateExpansionsFromSections()
+    {
+        Transform supermarketRoot = null;
+        GameObject rootObject = GameObject.Find("Supermarket_Main");
+        if (rootObject != null) supermarketRoot = rootObject.transform;
+
+        if (supermarketRoot == null)
+        {
+            Debug.LogError("[ExpansionManager] Supermarket_Main was not found in the scene.");
+            return;
+        }
+
+        expansions.Clear();
+        int linked = 0;
+
+        for (int i = 1; i <= 60; i++)
+        {
+            string sectionName = "1_" + i;
+            Transform section = FindChildByExactName(supermarketRoot, sectionName);
+            if (section == null)
+            {
+                Debug.LogWarning("[ExpansionManager] Section not found: " + sectionName);
+                continue;
+            }
+
+            // Progressive pricing, starting modestly and escalating across the map.
+            float price = 250f + (i * 200f) + (i * i * 25f);
+            Expansion expansion = new Expansion
+            {
+                id = sectionName,
+                displayName = "Expansion " + i,
+                type = ExpansionType.Supermarket,
+                price = price,
+                objectsToEnable = Array.Empty<GameObject>(),
+                objectsToDisable = new GameObject[] { section.gameObject }
+            };
+            expansions.Add(expansion);
+            linked++;
+        }
+
+        Debug.Log("[ExpansionManager] Automatically linked " + linked + "/60 sections.");
+    }
+
+    private static Transform FindChildByExactName(Transform root, string targetName)
+    {
+        if (root == null) return null;
+        if (root.name == targetName) return root;
+
+        for (int i = 0; i < root.childCount; i++)
+        {
+            Transform result = FindChildByExactName(root.GetChild(i), targetName);
+            if (result != null) return result;
+        }
+        return null;
     }
 
     public bool IsPurchased(Expansion e) =>
