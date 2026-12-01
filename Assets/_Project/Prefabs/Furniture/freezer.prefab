@@ -68,6 +68,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
   acceptedCategory: 2
+  customerAccessible: 1
+  customerStandPoint: {fileID: 805200449806359638}
+  automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
 --- !u!1 &7945162664840822185
@@ -138,8 +141,42 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
   acceptedCategory: 2
+  customerAccessible: 1
+  customerStandPoint: {fileID: 805200449806359638}
+  automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!1 &8920852539715113007
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 805200449806359638}
+  m_Layer: 0
+  m_Name: CustomerStandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &805200449806359638
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8920852539715113007}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.86, y: 0, z: 0.441}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3981013916166618825}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &5265725481884376958
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -201,6 +238,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -131454873273130569, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7565947831808821006}
+    - targetCorrespondingSourceObject: {fileID: -131454873273130569, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 805200449806359638}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6156902042414624892, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
       insertIndex: -1
@@ -258,9 +298,12 @@ MonoBehaviour:
   rotationStep: 90
   playerCamera: {fileID: 0}
   placementCollider: {fileID: 3079567128319972938}
+  groundOffset: -0.02
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  wallClearance: 0.03
   outlineWidth: 0.025
+  maxSlideIterations: 3
 --- !u!114 &7071783856581705908
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,10 +322,13 @@ MonoBehaviour:
     m_Bits: 4294967295
   floorTag: ShelfFloor
   wallTag: ShelfWall
-  checkInterval: 0.2
   floorSampleInset: 0.85
+  minimumFloorNormalY: 0.65
   floorRayStartOffset: 0.25
   floorRayExtraDistance: 3
+  checkInterval: 0.2
+  stableChecksRequired: 2
+  collisionPadding: 0.015
   overlapInset: 0.96
 --- !u!54 &2643345898502266578
 Rigidbody:
