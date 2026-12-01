@@ -44,8 +44,8 @@ public class ExpansionManager : MonoBehaviour
     private void AutoCreateExpansionsFromSections()
     {
         expansions.Clear();
-        int supermarketLinked = LinkSections(GameObject.Find("Supermarket_Main")?.transform, 60, ExpansionType.Supermarket, "1_", "Expansion ", 250f);
-        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 21, ExpansionType.Storage, "Storage_1_", "Storage Expansion ", 400f);
+        int supermarketLinked = LinkSections(GameObject.Find("Supermarket_Main")?.transform, 60, ExpansionType.Supermarket, "", "Expansion ", 250f);
+        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 21, ExpansionType.Storage, "Storage_", "Storage Expansion ", 400f);
         Debug.Log($"[ExpansionManager] Linked {supermarketLinked}/60 supermarket sections and {storageLinked}/21 storage sections.");
     }
 
