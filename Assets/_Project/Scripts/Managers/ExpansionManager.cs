@@ -22,9 +22,6 @@ public class ExpansionManager : MonoBehaviour
         [Tooltip("Objects deactivated after purchase. Activated before purchase.")]
         public GameObject[] objectsToDisable;
 
-        [Header("Collision Objects")]
-        [Tooltip("Assign wall/obstacle colliders here if their collider is on a separate object from the visible wall. They are disabled after purchase and restored before purchase.")]
-        public Collider[] collidersToDisable;
     }
 
     [SerializeField] private List<Expansion> expansions = new List<Expansion>();
@@ -104,23 +101,21 @@ public class ExpansionManager : MonoBehaviour
 
                 obj.SetActive(!isPurchased);
 
-                // Explicitly switch off every collider under the selected wall/object.
-                // This also covers setups where a visual child is disabled separately.
-                Collider[] childColliders = obj.GetComponentsInChildren<Collider>(true);
-                foreach (Collider childCollider in childColliders)
+                // Remove every collider inside this selected group after purchase.
+                // The group itself is assigned once; no per-collider setup is needed.
+                // Destroy is runtime-only, so reloading the scene restores the authored colliders.
+                if (isPurchased)
                 {
-                    if (childCollider != null)
-                        childCollider.enabled = !isPurchased;
-                }
-            }
-        }
+                    Collider[] childColliders = obj.GetComponentsInChildren<Collider>(true);
+                    foreach (Collider childCollider in childColliders)
+                    {
+                        if (childCollider == null)
+                            continue;
 
-        if (e.collidersToDisable != null)
-        {
-            foreach (Collider targetCollider in e.collidersToDisable)
-            {
-                if (targetCollider != null)
-                    targetCollider.enabled = !isPurchased;
+                        childCollider.enabled = false;
+                        Destroy(childCollider);
+                    }
+                }
             }
         }
     }
