@@ -28,14 +28,14 @@ public class ExpansionManager : MonoBehaviour
     }
 
     [SerializeField] private List<Expansion> expansions = new List<Expansion>();
-    private const string SaveKey = "SM_PurchasedExpansions_v1";
+    // Temporary test mode: expansion purchases are kept only in memory.
     private readonly HashSet<string> purchased = new HashSet<string>();
 
     public IReadOnlyList<Expansion> Expansions => expansions;
 
     private void Awake()
     {
-        LoadPurchased();
+        purchased.Clear();
         ApplyState();
     }
 
@@ -69,7 +69,6 @@ public class ExpansionManager : MonoBehaviour
         }
 
         purchased.Add(e.id);
-        SavePurchased();
         ApplyExpansionState(e, true);
         Physics.SyncTransforms();
         message = "Expansion purchased!";
@@ -126,29 +125,10 @@ public class ExpansionManager : MonoBehaviour
         }
     }
 
-    private void LoadPurchased()
-    {
-        purchased.Clear();
-        if (!PlayerPrefs.HasKey(SaveKey))
-            return;
-
-        string raw = PlayerPrefs.GetString(SaveKey, "");
-        foreach (string id in raw.Split('|'))
-            if (!string.IsNullOrEmpty(id))
-                purchased.Add(id);
-    }
-
-    private void SavePurchased()
-    {
-        PlayerPrefs.SetString(SaveKey, string.Join("|", purchased));
-        PlayerPrefs.Save();
-    }
-
-    [ContextMenu("Reset Purchased Expansions (Save)")]
+    [ContextMenu("Reset Purchased Expansions (Session)")]
     public void ResetPurchased()
     {
         purchased.Clear();
-        PlayerPrefs.DeleteKey(SaveKey);
         ApplyState();
     }
 }
