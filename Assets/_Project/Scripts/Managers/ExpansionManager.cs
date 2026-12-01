@@ -46,11 +46,19 @@ public class ExpansionManager : MonoBehaviour
     public bool IsPurchased(Expansion e) =>
         e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
 
+    public bool IsAvailableToPurchase(Expansion e) => e != null && (LevelRewardBridge.Instance == null || LevelRewardBridge.Instance.IsAvailableToBuy(e.id));
+
     public bool Purchase(Expansion e, out string message)
     {
         if (e == null || string.IsNullOrWhiteSpace(e.id))
         {
             message = "Expansion setup is invalid.";
+            return false;
+        }
+
+        if (!IsAvailableToPurchase(e))
+        {
+            message = "This expansion is locked. Reach the required level first.";
             return false;
         }
 
