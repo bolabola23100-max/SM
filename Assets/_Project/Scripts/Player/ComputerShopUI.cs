@@ -109,6 +109,7 @@ public class ComputerShopUI : MonoBehaviour
     private string currentPage = "Main";
     private bool showAllCategories = true;
     private ProductCategory selectedCategory = ProductCategory.Shelf;
+    private ExpansionManager.ExpansionType selectedExpansionType = ExpansionManager.ExpansionType.Supermarket;
 
     private CursorLockMode previousLockState;
     private bool previousCursorVisible;
@@ -455,10 +456,17 @@ public class ComputerShopUI : MonoBehaviour
 
     private void BuildExpansionPage()
     {
-        CreateText(contentArea, "SUPERMARKET & STORAGE EXPANSIONS", 30, FontStyle.Bold,
-            new Vector2(0.025f, 0.90f), new Vector2(0.72f, 0.99f), TextAnchor.MiddleLeft, ink);
+        CreateText(contentArea, "EXPANSIONS", 30, FontStyle.Bold,
+            new Vector2(0.025f, 0.90f), new Vector2(0.62f, 0.99f), TextAnchor.MiddleLeft, ink);
         CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f),
             new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
+
+        CreateButton(contentArea, "SUPERMARKET", new Vector2(0.025f, 0.79f), new Vector2(0.49f, 0.875f),
+            selectedExpansionType == ExpansionManager.ExpansionType.Supermarket ? green : new Color(0.14f, 0.30f, 0.40f),
+            Color.white, () => SelectExpansionCategory(ExpansionManager.ExpansionType.Supermarket), 20);
+        CreateButton(contentArea, "STORAGE", new Vector2(0.51f, 0.79f), new Vector2(0.975f, 0.875f),
+            selectedExpansionType == ExpansionManager.ExpansionType.Storage ? green : new Color(0.14f, 0.30f, 0.40f),
+            Color.white, () => SelectExpansionCategory(ExpansionManager.ExpansionType.Storage), 20);
 
         if (expansionManager == null)
             expansionManager = FindObjectOfType<ExpansionManager>();
@@ -479,13 +487,16 @@ public class ComputerShopUI : MonoBehaviour
             return;
         }
 
-        CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.87f),
+        CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.76f),
             out RectTransform listContent);
 
+        int visibleCount = 0;
         foreach (ExpansionManager.Expansion expansion in items)
         {
-            if (expansion == null) continue;
+            if (expansion == null || expansion.type != selectedExpansionType)
+                continue;
 
+            visibleCount++;
             Image row = CreatePanel(listContent, "Expansion_" + expansion.id,
                 new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white);
             row.raycastTarget = false;
@@ -494,30 +505,44 @@ public class ComputerShopUI : MonoBehaviour
             layout.preferredHeight = 112f;
 
             RectTransform r = row.rectTransform;
-            string typeName = expansion.type == ExpansionManager.ExpansionType.Supermarket
-                ? "SUPERMARKET EXPANSION" : "STORAGE EXPANSION";
             CreateText(r, expansion.displayName, 23, FontStyle.Bold,
                 new Vector2(0.025f, 0.53f), new Vector2(0.58f, 0.94f),
                 TextAnchor.MiddleLeft, ink);
-            CreateText(r, typeName + "  |  PRICE: " + expansion.price.ToString("0.##"),
+            CreateText(r, "PRICE: " + expansion.price.ToString("0.##"),
                 18, FontStyle.Normal, new Vector2(0.025f, 0.10f), new Vector2(0.64f, 0.52f),
                 TextAnchor.MiddleLeft, muted);
 
             bool purchased = expansionManager.IsPurchased(expansion);
+            Button actionButton = CreateButton(r, purchased ? "PURCHASED" : "BUY",
+                new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
+                purchased ? new Color(0.72f, 0.86f, 0.78f) : green,
+                purchased ? new Color(0.08f, 0.35f, 0.18f) : Color.white, null, 18);
+
             if (purchased)
-            {
-                CreateButton(r, "PURCHASED", new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
-                    new Color(0.72f, 0.86f, 0.78f), new Color(0.08f, 0.35f, 0.18f), null, 18);
-            }
+                actionButton.interactable = false;
             else
-            {
-                CreateButton(r, "BUY", new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
-                    green, Color.white, () => PurchaseExpansion(expansion), 20);
-            }
+                actionButton.onClick.AddListener(() => PurchaseExpansion(expansion, actionButton));
+        }
+
+        if (visibleCount == 0)
+        {
+            CreateText(listContent, selectedExpansionType == ExpansionManager.ExpansionType.Supermarket
+                    ? "NO SUPERMARKET EXPANSIONS CONFIGURED."
+                    : "NO STORAGE EXPANSIONS CONFIGURED.",
+                22, FontStyle.Bold, new Vector2(0.05f, 0.40f), new Vector2(0.95f, 0.65f),
+                TextAnchor.MiddleCenter, muted);
         }
     }
 
-    private void PurchaseExpansion(ExpansionManager.Expansion expansion)
+    private void SelectExpansionCategory(ExpansionManager.ExpansionType type)
+    {
+        selectedExpansionType = type;
+        ClearContent();
+        BuildExpansionPage();
+        SetStatus(string.Empty);
+    }
+
+    private void PurchaseExpansion(ExpansionManager.Expansion expansion, Button purchaseButton)
     {
         if (expansionManager == null)
         {
@@ -527,7 +552,21 @@ public class ComputerShopUI : MonoBehaviour
 
         if (expansionManager.Purchase(expansion, out string message))
         {
-            ShowPage("Expansions");
+            // Update only this button; rebuilding the ScrollRect would jump to its top.
+            if (purchaseButton != null)
+            {
+                purchaseButton.interactable = false;
+                Image buttonImage = purchaseButton.GetComponent<Image>();
+                if (buttonImage != null)
+                    buttonImage.color = new Color(0.72f, 0.86f, 0.78f);
+
+                TMP_Text buttonText = purchaseButton.GetComponentInChildren<TMP_Text>();
+                if (buttonText != null)
+                {
+                    buttonText.text = "PURCHASED";
+                    buttonText.color = new Color(0.08f, 0.35f, 0.18f);
+                }
+            }
             SetStatus(message + " " + expansion.displayName);
         }
         else
