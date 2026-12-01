@@ -65,7 +65,7 @@ public class LevelsPageRuntime : MonoBehaviour
         card.GetComponent<Image>().color=level<=manager.CurrentLevel?new Color(.18f,.34f,.25f):new Color(.19f,.21f,.25f);
         var le=card.GetComponent<LayoutElement>();le.preferredHeight=130;le.minHeight=130;
         var main=AddText(card.transform,"LEVEL "+level+"  •  "+manager.GetTitle(level)+"\n"+manager.GetRewardDescription(level),22,new Vector2(0,0),new Vector2(0,0),new Vector2(1,1),new Vector2(.5f,.5f),new Vector2(-190,-12),TextAlignmentOptions.Center);
-        main.margin=new Vector4(18,12,165,12);main.enableWordWrapping=true;main.overflowMode=TextOverflowModes.Ellipsis;
+        main.margin=new Vector4(18,12,165,12);main.textWrappingMode=TextWrappingModes.Normal;main.overflowMode=TextOverflowModes.Ellipsis;
         string state=level==manager.CurrentLevel?"CURRENT":level<manager.CurrentLevel?"UNLOCKED":"LOCKED";
         var stateText=AddText(card.transform,state,18,new Vector2(-18,0),new Vector2(1,.5f),new Vector2(1,.5f),new Vector2(1,.5f),new Vector2(150,60),TextAlignmentOptions.Right);
         stateText.fontStyle=FontStyles.Bold;stateText.enableWordWrapping=false;
@@ -87,7 +87,7 @@ public class LevelsPageRuntime : MonoBehaviour
     {
         var go=new GameObject("Text",typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(parent,false);
         var rt=go.GetComponent<RectTransform>();rt.anchorMin=anchorMin;rt.anchorMax=anchorMax;rt.pivot=pivot;rt.anchoredPosition=pos;rt.sizeDelta=size;
-        var t=go.GetComponent<TextMeshProUGUI>();t.text=value;t.fontSize=fontSize;t.alignment=align;t.color=Color.white;t.enableWordWrapping=true;t.raycastTarget=false;
+        var t=go.GetComponent<TextMeshProUGUI>();t.text=value;t.fontSize=fontSize;t.alignment=align;t.color=Color.white;t.textWrappingMode=TextWrappingModes.Normal;t.raycastTarget=false;
         t.margin=Vector4.zero;t.overflowMode=TextOverflowModes.Overflow;return t;
     }
 }
