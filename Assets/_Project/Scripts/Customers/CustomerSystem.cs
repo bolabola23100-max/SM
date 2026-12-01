@@ -123,7 +123,12 @@ public class CustomerSystem : MonoBehaviour
         ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
         List<ShelfZone> stocked = new List<ShelfZone>();
         foreach (ShelfZone zone in zones)
-            if (zone != null && zone.ProductCount > 0) stocked.Add(zone);
+        {
+            // Only shelves explicitly available to customers can be selected.
+            // Disable Customer Accessible on every warehouse/storage ShelfZone.
+            if (zone != null && zone.CustomerAccessible && zone.ProductCount > 0)
+                stocked.Add(zone);
+        }
 
         return stocked.Count == 0 ? null : stocked[Random.Range(0, stocked.Count)];
     }
