@@ -181,6 +181,24 @@ public class CustomerAgent : MonoBehaviour
         {
             if (state == State.GoingToShelf)
             {
+                // Do not take anything until the customer is physically at the shelf-front point.
+                if (currentShelf == null || !currentShelf.CustomerAccessible)
+                {
+                    WaitForStock();
+                    return;
+                }
+
+                if (!currentShelf.IsCustomerAtStandPoint(transform.position))
+                {
+                    SetDestination(currentShelf.CustomerStandPosition);
+                    return;
+                }
+
+                Vector3 faceDirection = currentShelf.transform.position - transform.position;
+                faceDirection.y = 0f;
+                if (faceDirection.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.LookRotation(faceDirection.normalized);
+
                 if (TryTakeOneProduct())
                 {
                     // Keep shopping until this customer's random basket size is reached.
@@ -292,10 +310,14 @@ public class CustomerAgent : MonoBehaviour
 
     private void GoToShelf(ShelfZone shelf)
     {
+        if (shelf == null || !shelf.CustomerAccessible)
+            return;
+
         currentShelf = shelf;
         state = State.GoingToShelf;
-        Vector3 target = shelf.transform.position + shelf.transform.forward * 0.65f;
-        SetDestination(target);
+        // Customers navigate to the dedicated floor point in front of this shelf,
+        // never to the shelf centre or through its storage-side geometry.
+        SetDestination(shelf.CustomerStandPosition);
     }
 
     private bool TryTakeOneProduct()
@@ -359,8 +381,15 @@ public class CustomerAgent : MonoBehaviour
         ShelfZone[] shelves = FindObjectsOfType<ShelfZone>();
         if (shelves != null && shelves.Length > 0)
         {
-            ShelfZone target = shelves[Random.Range(0, shelves.Length)];
-            if (target != null) SetDestination(target.transform.position + target.transform.forward * 0.65f);
+            List<ShelfZone> customerShelves = new List<ShelfZone>();
+            foreach (ShelfZone shelf in shelves)
+                if (shelf != null && shelf.CustomerAccessible) customerShelves.Add(shelf);
+
+            if (customerShelves.Count > 0)
+            {
+                ShelfZone target = customerShelves[Random.Range(0, customerShelves.Count)];
+                SetDestination(target.CustomerStandPosition);
+            }
             return;
         }
         Vector3 randomOffset = Random.insideUnitSphere * 3f;
@@ -382,7 +411,7 @@ public class CustomerAgent : MonoBehaviour
         state = State.WaitingForQueueSlot;
         queueRetryTimer = 2f;
         ShelfZone shelf = owner != null ? owner.GetRandomStockedShelf() : null;
-        if (shelf != null) SetDestination(shelf.transform.position + shelf.transform.forward * 0.65f);
+        if (shelf != null && shelf.CustomerAccessible) SetDestination(shelf.CustomerStandPosition);
     }
 
     private void GoToQueue()
