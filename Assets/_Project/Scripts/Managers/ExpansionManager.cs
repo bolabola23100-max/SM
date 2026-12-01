@@ -1,9 +1,16 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
+using Unity.AI.Navigation;
 
 public class ExpansionManager : MonoBehaviour
 {
+    [Header("Navigation")]
+    [Tooltip("Optional. If empty, the NavMeshSurface named NavMeshSurface in the scene is used.")]
+    [SerializeField] private NavMeshSurface navMeshSurface;
+    private bool navMeshRebuildQueued;
+
     public enum ExpansionType { Supermarket, Storage }
 
     [Serializable]
@@ -68,8 +75,42 @@ public class ExpansionManager : MonoBehaviour
         purchased.Add(e.id);
         ApplyExpansionState(e, true);
         Physics.SyncTransforms();
+        QueueNavMeshRebuild();
         message = "Expansion purchased!";
         return true;
+    }
+
+
+    private void QueueNavMeshRebuild()
+    {
+        if (navMeshRebuildQueued) return;
+        navMeshRebuildQueued = true;
+        StartCoroutine(RebuildNavMeshAfterExpansion());
+    }
+
+    private System.Collections.IEnumerator RebuildNavMeshAfterExpansion()
+    {
+        // Let Unity finish activating the purchased floor area and removing wall colliders.
+        yield return null;
+        yield return new WaitForFixedUpdate();
+
+        if (navMeshSurface == null)
+            navMeshSurface = FindObjectOfType<NavMeshSurface>();
+
+        if (navMeshSurface == null)
+        {
+            Debug.LogError("[ExpansionManager] NavMeshSurface was not found. Add/assign the existing scene NavMeshSurface.");
+            navMeshRebuildQueued = false;
+            yield break;
+        }
+
+        navMeshSurface.BuildNavMesh();
+
+        if (CustomerSystem.Instance != null)
+            CustomerSystem.Instance.RefreshCustomersAfterNavMeshRebuild();
+
+        navMeshRebuildQueued = false;
+        Debug.Log("[ExpansionManager] NavMesh rebuilt after expansion purchase.");
     }
 
     private void ApplyState()
