@@ -513,12 +513,14 @@ public class ComputerShopUI : MonoBehaviour
                 TextAnchor.MiddleLeft, muted);
 
             bool purchased = expansionManager.IsPurchased(expansion);
-            Button actionButton = CreateButton(r, purchased ? "PURCHASED" : "BUY",
+            bool levelLocked = !expansionManager.IsAvailableToPurchase(expansion);
+            string actionLabel = purchased ? "PURCHASED" : (levelLocked ? "LOCKED" : "BUY");
+            Button actionButton = CreateButton(r, actionLabel,
                 new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
-                purchased ? new Color(0.72f, 0.86f, 0.78f) : green,
-                purchased ? new Color(0.08f, 0.35f, 0.18f) : Color.white, null, 18);
+                (purchased || levelLocked) ? new Color(0.72f, 0.86f, 0.78f) : green,
+                (purchased || levelLocked) ? new Color(0.08f, 0.35f, 0.18f) : Color.white, null, 18);
 
-            if (purchased)
+            if (purchased || levelLocked)
                 actionButton.interactable = false;
             else
                 actionButton.onClick.AddListener(() => PurchaseExpansion(expansion, actionButton));
