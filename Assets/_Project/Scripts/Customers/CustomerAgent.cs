@@ -257,7 +257,7 @@ public class CustomerAgent : MonoBehaviour
         NavMeshHit currentHit;
         if (!NavMesh.SamplePosition(transform.position, out currentHit, 3f, NavMesh.AllAreas))
         {
-            navAgent.enabled = false;
+            // Keep the current agent enabled; it may be temporarily away from the walkable floor.
             return;
         }
 
