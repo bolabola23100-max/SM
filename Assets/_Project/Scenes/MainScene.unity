@@ -3017,7 +3017,367 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExpansionManager
   navMeshSurface: {fileID: 0}
-  expansions: []
+  expansions:
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
+  - id: 
+    displayName: 
+    type: 0
+    price: 0
+    objectsToEnable: []
+    objectsToDisable: []
 --- !u!4 &1944976413
 Transform:
   m_ObjectHideFlags: 0
@@ -4352,6 +4712,7 @@ SceneRoots:
   - {fileID: 2300000002}
   - {fileID: 1696705601}
   - {fileID: 2034020217}
+  - {fileID: 1944976413}
   - {fileID: 23915326}
   - {fileID: 2118464608}
   - {fileID: 87335609}
@@ -4368,4 +4729,3 @@ SceneRoots:
   - {fileID: 446645677873898847}
   - {fileID: 1286048425}
   - {fileID: 1570315877}
-  - {fileID: 1944976413}
