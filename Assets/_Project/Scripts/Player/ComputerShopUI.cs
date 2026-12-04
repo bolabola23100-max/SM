@@ -1254,7 +1254,9 @@ public class ComputerShopUI : MonoBehaviour
                 shippingBox.Initialize(item.prefab, item.itemName);
             }
         }
+        int purchasedCartons = cartons;
         cart.Clear();furnitureCart.Clear();RefreshHeader();ShowPage("Orders");SetStatus("ORDER CONFIRMED. ITEMS DELIVERED TO RECEIVING AREAS.");
+        LevelProgressionManager.Instance?.AwardCartonPurchaseXP(purchasedCartons);
     }
     
     private int CountStoredCartons()
