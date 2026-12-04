@@ -118,7 +118,7 @@ public class LevelProgressionManager : MonoBehaviour
                     foreach (ProductUnlock product in r.products)
                         if (product != null) count += Mathf.Max(1, product.productCount);
                 return r.rewardName + " (Unlock " + count + " product(s) for purchase)";
-            case RewardType.Expansion: return r.rewardName + " (Expansion phase " + r.expansionStage + " unlocked)";
+            case RewardType.Expansion: return r.rewardName + " (Unlock " + (r.expansionObject != null ? r.expansionObject.name : "unassigned expansion") + " for purchase)";
             default: return "No reward configured";
         }
     }
