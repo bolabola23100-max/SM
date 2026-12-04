@@ -49,6 +49,15 @@ public class LevelProgressionManager : MonoBehaviour
 
     [SerializeField, Range(1,100)] int currentLevel = 1;
     [SerializeField, Min(0)] int totalXP;
+
+    [Header("Activity XP Rewards")]
+    [SerializeField, Min(0)] private int customerSaleXP = 5;
+    [SerializeField, Min(0)] private int cartonPurchaseXP = 2;
+    [SerializeField, Min(0)] private int productStockingXP = 2;
+
+    public void AwardCustomerSaleXP() => AwardXP(customerSaleXP, "Customer purchase completed");
+    public void AwardCartonPurchaseXP(int cartonCount) => AwardXP(cartonPurchaseXP * Mathf.Max(0, cartonCount), "Cartons purchased");
+    public void AwardProductStockingXP() => AwardXP(productStockingXP, "Product stocked on shelf");
     [Header("Level configuration - configure all 100 entries below")]
     [SerializeField] Entry[] levels = new Entry[100];
 
