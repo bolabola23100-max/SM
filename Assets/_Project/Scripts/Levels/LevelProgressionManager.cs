@@ -34,8 +34,8 @@ public class LevelProgressionManager : MonoBehaviour
         public List<ProductUnlock> products = new List<ProductUnlock>();
 
         [Header("Expansion reward")]
-        [Tooltip("Expansion stage/phase that becomes available. No price is charged here; it is purchased from the in-game computer.")]
-        [Min(1)] public int expansionStage = 1;
+        [Tooltip("Drag the expansion section GameObject from the Hierarchy (for example 1_1 or Storage_1_1). It will be unlocked for purchase; its price remains in ExpansionManager.")]
+        public GameObject expansionObject;
     }
 
     [Serializable]
