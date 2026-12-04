@@ -259,7 +259,10 @@ public class LevelsPageRuntime : MonoBehaviour
             LevelProgressionManager.Reward reward = manager.GetReward(i);
             bool hasReward = reward != null && reward.type != LevelProgressionManager.RewardType.None;
             bool claimed = manager.IsRewardClaimed(i);
-            bool canClaim = reached && hasReward && !claimed;
+            int nextRewardLevel = manager.GetNextRewardLevelToClaim();
+            bool waitingForEarlierReward = reached && hasReward && !claimed &&
+                                           nextRewardLevel > 0 && i > nextRewardLevel;
+            bool canClaim = reached && hasReward && !claimed && manager.CanClaimReward(i);
 
             card.color = !reached ? lockedCardColor :
                 (current ? currentCardColor : unlockedCardColor);
@@ -293,6 +296,10 @@ public class LevelsPageRuntime : MonoBehaviour
                     else if (!reached)
                     {
                         buttonText.text = "LOCKED";
+                    }
+                    else if (waitingForEarlierReward)
+                    {
+                        buttonText.text = "COLLECT LEVEL " + nextRewardLevel + " FIRST";
                     }
                     else if (reward.type == LevelProgressionManager.RewardType.Product)
                     {
