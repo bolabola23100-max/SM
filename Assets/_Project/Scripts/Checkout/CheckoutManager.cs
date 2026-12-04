@@ -430,6 +430,7 @@ public class CheckoutManager : MonoBehaviour
         // Lock this cart before touching the balance. Repeated button calls cannot
         // register the same transaction again; the next scanned cart unlocks it.
         saleProcessing = true;
+        LevelProgressionManager.Instance?.AwardCustomerSaleXP();
         money.AddRevenue(finalTotal, "Checkout sale (" + soldCount + " items)", "Sale");
         if (finalTotal < originalTotal)
             money.GiveDiscount(originalTotal, finalTotal, "Customer discount");
