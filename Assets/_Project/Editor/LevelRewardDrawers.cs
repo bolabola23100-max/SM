@@ -9,6 +9,7 @@ public class LevelRewardDrawer : PropertyDrawer
     {
         float h = EditorGUIUtility.singleLineHeight;
         if (!property.isExpanded) return h;
+
         h += EditorGUIUtility.standardVerticalSpacing;
         h += FieldHeight(property, "type");
         h += FieldHeight(property, "rewardName");
@@ -20,43 +21,72 @@ public class LevelRewardDrawer : PropertyDrawer
         else if (type == LevelProgressionManager.RewardType.Product)
             h += FieldHeight(property, "products");
         else if (type == LevelProgressionManager.RewardType.Expansion)
-            h += FieldHeight(property, "expansionStage");
-        return h + EditorGUIUtility.standardVerticalSpacing * 5;
+            h += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+
+        return h + EditorGUIUtility.standardVerticalSpacing * 2;
     }
 
     static float FieldHeight(SerializedProperty parent, string name)
     {
-        var p = parent.FindPropertyRelative(name);
+        SerializedProperty p = parent.FindPropertyRelative(name);
         return EditorGUI.GetPropertyHeight(p, true) + EditorGUIUtility.standardVerticalSpacing;
     }
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         EditorGUI.BeginProperty(position, label, property);
-        var line = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        Rect line = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         property.isExpanded = EditorGUI.Foldout(line, property.isExpanded, label, true);
-        if (!property.isExpanded) { EditorGUI.EndProperty(); return; }
+
+        if (!property.isExpanded)
+        {
+            EditorGUI.EndProperty();
+            return;
+        }
 
         EditorGUI.indentLevel++;
         float y = line.yMax + EditorGUIUtility.standardVerticalSpacing;
+
         Draw(property, "type", ref y, position);
         Draw(property, "rewardName", ref y, position);
         Draw(property, "image", ref y, position);
 
         var type = (LevelProgressionManager.RewardType)property.FindPropertyRelative("type").enumValueIndex;
-        if (type == LevelProgressionManager.RewardType.Money) Draw(property, "amount", ref y, position);
-        else if (type == LevelProgressionManager.RewardType.Product) Draw(property, "products", ref y, position);
+        if (type == LevelProgressionManager.RewardType.Money)
+            Draw(property, "amount", ref y, position);
+        else if (type == LevelProgressionManager.RewardType.Product)
+            Draw(property, "products", ref y, position);
         else if (type == LevelProgressionManager.RewardType.Expansion)
             DrawExpansionStage(property, ref y, position);
+
         EditorGUI.indentLevel--;
         EditorGUI.EndProperty();
     }
 
+    static void DrawExpansionStage(SerializedProperty parent, ref float y, Rect bounds)
+    {
+        SerializedProperty stage = parent.FindPropertyRelative("expansionStage");
+        Rect r = new Rect(bounds.x, y, bounds.width, EditorGUIUtility.singleLineHeight);
+
+        const int maxStages = 20;
+        string[] labels = new string[maxStages];
+        int[] values = new int[maxStages];
+        for (int i = 0; i < maxStages; i++)
+        {
+            labels[i] = "Expansion " + (i + 1);
+            values[i] = i + 1;
+        }
+
+        int selected = Mathf.Clamp(stage.intValue, 1, maxStages);
+        stage.intValue = EditorGUI.IntPopup(r, "Expansion Stage", selected, labels, values);
+        y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+    }
+
     static void Draw(SerializedProperty parent, string name, ref float y, Rect bounds)
     {
-        var p = parent.FindPropertyRelative(name);
+        SerializedProperty p = parent.FindPropertyRelative(name);
         float h = EditorGUI.GetPropertyHeight(p, true);
-        var r = new Rect(bounds.x, y, bounds.width, h);
+        Rect r = new Rect(bounds.x, y, bounds.width, h);
         EditorGUI.PropertyField(r, p, true);
         y += h + EditorGUIUtility.standardVerticalSpacing;
     }
@@ -75,8 +105,9 @@ public class LevelProductUnlockDrawer : PropertyDrawer
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
     {
         EditorGUI.BeginProperty(position, label, property);
-        var r = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+        Rect r = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
         property.isExpanded = EditorGUI.Foldout(r, property.isExpanded, label, true);
+
         if (property.isExpanded)
         {
             EditorGUI.indentLevel++;
@@ -87,6 +118,7 @@ public class LevelProductUnlockDrawer : PropertyDrawer
             DrawField(property, "purchasePrice", ref r);
             EditorGUI.indentLevel--;
         }
+
         EditorGUI.EndProperty();
     }
 
