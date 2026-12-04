@@ -21,7 +21,7 @@ public class LevelRewardDrawer : PropertyDrawer
         else if (type == LevelProgressionManager.RewardType.Product)
             h += FieldHeight(property, "products");
         else if (type == LevelProgressionManager.RewardType.Expansion)
-            h += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
+            h += FieldHeight(property, "expansionObject");
 
         return h + EditorGUIUtility.standardVerticalSpacing * 2;
     }
@@ -57,29 +57,10 @@ public class LevelRewardDrawer : PropertyDrawer
         else if (type == LevelProgressionManager.RewardType.Product)
             Draw(property, "products", ref y, position);
         else if (type == LevelProgressionManager.RewardType.Expansion)
-            DrawExpansionStage(property, ref y, position);
+            Draw(property, "expansionObject", ref y, position);
 
         EditorGUI.indentLevel--;
         EditorGUI.EndProperty();
-    }
-
-    static void DrawExpansionStage(SerializedProperty parent, ref float y, Rect bounds)
-    {
-        SerializedProperty stage = parent.FindPropertyRelative("expansionStage");
-        Rect r = new Rect(bounds.x, y, bounds.width, EditorGUIUtility.singleLineHeight);
-
-        const int maxStages = 20;
-        string[] labels = new string[maxStages];
-        int[] values = new int[maxStages];
-        for (int i = 0; i < maxStages; i++)
-        {
-            labels[i] = "Expansion " + (i + 1);
-            values[i] = i + 1;
-        }
-
-        int selected = Mathf.Clamp(stage.intValue, 1, maxStages);
-        stage.intValue = EditorGUI.IntPopup(r, "Expansion Stage", selected, labels, values);
-        y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
     }
 
     static void Draw(SerializedProperty parent, string name, ref float y, Rect bounds)
