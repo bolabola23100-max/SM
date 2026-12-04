@@ -61,6 +61,8 @@ public class LevelProgressionManager : MonoBehaviour
     [Header("Level configuration - configure all 100 entries below")]
     [SerializeField] Entry[] levels = new Entry[100];
 
+    private readonly HashSet<int> claimedRewards = new HashSet<int>();
+
     public int CurrentLevel => currentLevel;
     public int TotalXP => totalXP;
     public int XPForNextLevel => currentLevel >= 100 ? GetThreshold(100) : GetThreshold(currentLevel + 1);
@@ -72,6 +74,7 @@ public class LevelProgressionManager : MonoBehaviour
     public event Action<int,int> LevelUp;
     public event Action<int,int> XPChanged;
     public event Action<int> RewardAvailable;
+    public event Action<int> RewardClaimed;
     public event Action<int,int> MoneyRewardEarned;
     public event Action<int,Reward> ProductRewardUnlocked;
     public event Action<int,Reward> ExpansionRewardUnlocked;
@@ -88,6 +91,7 @@ public class LevelProgressionManager : MonoBehaviour
         EnsureEntries();
         currentLevel = 1;
         totalXP = 0;
+        claimedRewards.Clear();
     }
 
     void OnValidate() => EnsureEntries();
@@ -113,6 +117,26 @@ public class LevelProgressionManager : MonoBehaviour
     public int GetThreshold(int level) { level = Mathf.Clamp(level, 1, 100); return levels[level - 1].cumulativeXP; }
     public string GetTitle(int level) { level = Mathf.Clamp(level, 1, 100); return levels[level - 1].title; }
     public Reward GetReward(int level) { level = Mathf.Clamp(level, 1, 100); return levels[level - 1].reward; }
+
+    public bool IsRewardClaimed(int level) => claimedRewards.Contains(level);
+
+    public bool CanClaimReward(int level)
+    {
+        if (level < 1 || level > currentLevel || level > 100 || claimedRewards.Contains(level))
+            return false;
+        Reward reward = GetReward(level);
+        return reward != null && reward.type != RewardType.None;
+    }
+
+    public bool ClaimReward(int level)
+    {
+        if (!CanClaimReward(level)) return false;
+        claimedRewards.Add(level);
+        DispatchReward(level);
+        RewardClaimed?.Invoke(level);
+        Debug.Log("[LevelProgressionManager] Reward claimed for Level " + level, this);
+        return true;
+    }
 
     public string GetRewardDescription(int level)
     {
@@ -145,7 +169,6 @@ public class LevelProgressionManager : MonoBehaviour
             for (int level = oldLevel + 1; level <= currentLevel; level++)
             {
                 RewardAvailable?.Invoke(level);
-                DispatchReward(level);
             }
             LevelUp?.Invoke(oldLevel, currentLevel);
         }
