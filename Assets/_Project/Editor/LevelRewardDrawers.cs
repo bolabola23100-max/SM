@@ -68,7 +68,7 @@ public class LevelProductUnlockDrawer : PropertyDrawer
     {
         if (!property.isExpanded) return EditorGUIUtility.singleLineHeight;
         float line = EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
-        return line * 4;
+        return line * 5;
     }
 
     public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
