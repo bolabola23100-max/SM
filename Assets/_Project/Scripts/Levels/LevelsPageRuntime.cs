@@ -216,8 +216,30 @@ public class LevelsPageRuntime : MonoBehaviour
     private void ClaimLevelReward(int level)
     {
         if (manager == null) return;
+
         if (manager.ClaimReward(level))
+        {
+            if (statusText != null)
+            {
+                LevelProgressionManager.Reward reward = manager.GetReward(level);
+                statusText.text = reward != null && reward.type == LevelProgressionManager.RewardType.Product
+                    ? "PRODUCT UNLOCK PURCHASED."
+                    : "REWARD COLLECTED.";
+            }
             Refresh(manager.TotalXP, manager.CurrentLevel);
+            return;
+        }
+
+        LevelProgressionManager.Reward failedReward = manager.GetReward(level);
+        if (statusText != null && failedReward != null &&
+            failedReward.type == LevelProgressionManager.RewardType.Product &&
+            manager.CanClaimReward(level))
+        {
+            int price = manager.GetRewardPurchasePrice(level);
+            float balance = MoneyManager.Instance != null ? MoneyManager.Instance.Balance : 0f;
+            statusText.text = "NOT ENOUGH MONEY. REQUIRED: " + price.ToString("0") +
+                              " | AVAILABLE: " + balance.ToString("0.##");
+        }
     }
 
     private void Refresh(int total, int level)
@@ -258,8 +280,29 @@ public class LevelsPageRuntime : MonoBehaviour
 
                 if (claimButtonTexts.TryGetValue(i, out TMP_Text buttonText) && buttonText != null)
                 {
-                    buttonText.text = !hasReward ? "NO REWARD" :
-                        (claimed ? "CLAIMED" : (reached ? "COLLECT" : "LOCKED"));
+                    if (!hasReward)
+                    {
+                        buttonText.text = "NO REWARD";
+                    }
+                    else if (claimed)
+                    {
+                        buttonText.text = reward.type == LevelProgressionManager.RewardType.Product
+                            ? "PURCHASED"
+                            : "CLAIMED";
+                    }
+                    else if (!reached)
+                    {
+                        buttonText.text = "LOCKED";
+                    }
+                    else if (reward.type == LevelProgressionManager.RewardType.Product)
+                    {
+                        int price = manager.GetRewardPurchasePrice(i);
+                        buttonText.text = "BUY  $" + price.ToString("N0");
+                    }
+                    else
+                    {
+                        buttonText.text = "COLLECT";
+                    }
                     buttonText.color = Color.white;
                 }
             }
