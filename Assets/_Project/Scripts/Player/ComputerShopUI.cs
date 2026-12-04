@@ -509,11 +509,20 @@ public class ComputerShopUI : MonoBehaviour
                 new Vector2(0.025f, 0.53f), new Vector2(0.58f, 0.94f),
                 TextAnchor.MiddleLeft, ink);
             CreateText(r, "PRICE: " + expansion.price.ToString("0.##"),
-                18, FontStyle.Normal, new Vector2(0.025f, 0.10f), new Vector2(0.64f, 0.52f),
+                18, FontStyle.Normal, new Vector2(0.025f, 0.34f), new Vector2(0.64f, 0.52f),
                 TextAnchor.MiddleLeft, muted);
 
             bool purchased = expansionManager.IsPurchased(expansion);
             bool levelLocked = !expansionManager.IsAvailableToPurchase(expansion);
+            LevelRewardBridge rewardBridge = LevelRewardBridge.Instance;
+            int requiredLevel = rewardBridge != null
+                ? rewardBridge.GetRequiredLevelForExpansion(expansion.id) : 0;
+            if (levelLocked && requiredLevel > 0)
+            {
+                CreateText(r, "LOCKED - OPENS AT LEVEL " + requiredLevel, 16, FontStyle.Bold,
+                    new Vector2(0.025f, 0.06f), new Vector2(0.66f, 0.31f),
+                    TextAnchor.MiddleLeft, new Color(0.72f, 0.30f, 0.12f));
+            }
             string actionLabel = purchased ? "PURCHASED" : (levelLocked ? "LOCKED" : "BUY");
             Button actionButton = CreateButton(r, actionLabel,
                 new Vector2(0.70f, 0.20f), new Vector2(0.97f, 0.80f),
@@ -1007,6 +1016,20 @@ public class ComputerShopUI : MonoBehaviour
         CreateText(r, "CARTON PRICE  " + data.PackCost.ToString("0.##"),
             20, FontStyle.Bold, new Vector2(0.28f, 0.06f), new Vector2(0.56f, 0.22f),
             TextAnchor.MiddleLeft, new Color(0.38f, 1f, 0.65f));
+
+        LevelRewardBridge rewardBridge = LevelRewardBridge.Instance;
+        int requiredLevel = rewardBridge != null && data.productPrefab != null
+            ? rewardBridge.GetRequiredLevelForProduct(data.productPrefab.name) : 0;
+        bool productLocked = rewardBridge != null && requiredLevel > 0 &&
+            !rewardBridge.IsUnlocked(data.productPrefab.name);
+
+        if (productLocked)
+        {
+            CreateText(r, "LOCKED - OPENS AT LEVEL " + requiredLevel, 19, FontStyle.Bold,
+                new Vector2(0.59f, 0.12f), new Vector2(0.975f, 0.88f),
+                TextAnchor.MiddleCenter, new Color(1f, 0.72f, 0.30f));
+            return;
+        }
 
         CreateButton(r, "−", new Vector2(0.59f, 0.58f), new Vector2(0.65f, 0.90f),
             new Color(0.14f, 0.30f, 0.40f), Color.white, () => ChangeSelectedQuantity(data, -1));
