@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>Inspector-configurable, runtime-only 100-level progression. Progress is intentionally not saved yet.</summary>
@@ -9,26 +10,36 @@ public class LevelProgressionManager : MonoBehaviour
     public enum RewardType { None, Money, Product, Expansion }
     public enum ProductCategory { Shelf, Fridge, Freezer, Vegetables, Other }
 
-    [Serializable] public class Reward
+    [Serializable]
+    public class ProductUnlock
+    {
+        public ProductCategory category = ProductCategory.Shelf;
+        [Tooltip("Prefab of the product that becomes available for purchase.")]
+        public GameObject productPrefab;
+        [Min(1)] public int productCount = 1;
+        [Min(0)] public int purchasePrice;
+    }
+
+    [Serializable]
+    public class Reward
     {
         public RewardType type = RewardType.None;
         [Tooltip("Name shown to the player.")] public string rewardName = "";
-        [TextArea] public string description = "";
-        [Tooltip("Used only for Money rewards.")] [Min(0)] public int amount;
         [Tooltip("Reward artwork shown in the level/reward UI.")] public Sprite image;
 
-        [Header("Product reward")]
-        public ProductCategory productCategory = ProductCategory.Shelf;
-        [Tooltip("Prefab to unlock in the product shop. This unlocks availability; it does not spawn products for free.")]
-        public GameObject productPrefab;
-        [Min(1)] public int productCount = 1;
+        [Header("Money reward")]
+        [Min(0)] public int amount;
+
+        [Header("Product rewards")]
+        public List<ProductUnlock> products = new List<ProductUnlock>();
 
         [Header("Expansion reward")]
         [Tooltip("Expansion stage/phase that becomes available. No price is charged here; it is purchased from the in-game computer.")]
-        [Min(0)] public int expansionStage;
+        [Min(1)] public int expansionStage = 1;
     }
 
-    [Serializable] public class Entry
+    [Serializable]
+    public class Entry
     {
         [Range(1,100)] public int level = 1;
         [Min(0)] public int cumulativeXP;
@@ -83,7 +94,7 @@ public class LevelProgressionManager : MonoBehaviour
             else if (levels[i].cumulativeXP == 0) levels[i].cumulativeXP = DefaultThreshold(i + 1);
             if (string.IsNullOrWhiteSpace(levels[i].title)) levels[i].title = Titles[i / 10];
             if (levels[i].reward == null) levels[i].reward = new Reward();
-            if (levels[i].reward.productCount < 1) levels[i].reward.productCount = 1;
+            if (levels[i].reward.products == null) levels[i].reward.products = new List<ProductUnlock>();
         }
     }
 
@@ -98,16 +109,18 @@ public class LevelProgressionManager : MonoBehaviour
     {
         Reward r = GetReward(level);
         if (r == null || r.type == RewardType.None) return "No reward configured";
-        string result = string.IsNullOrWhiteSpace(r.description) ? r.rewardName : r.description;
         switch (r.type)
         {
-            case RewardType.Money: result += " (+" + Mathf.Max(0, r.amount) + " money)"; break;
+            case RewardType.Money: return r.rewardName + " (+" + Mathf.Max(0, r.amount) + " money)";
             case RewardType.Product:
-                result += " (Unlock " + Mathf.Max(1, r.productCount) + " product(s) for purchase)";
-                break;
-            case RewardType.Expansion: result += " (Expansion phase " + r.expansionStage + " unlocked)"; break;
+                int count = 0;
+                if (r.products != null)
+                    foreach (ProductUnlock product in r.products)
+                        if (product != null) count += Mathf.Max(1, product.productCount);
+                return r.rewardName + " (Unlock " + count + " product(s) for purchase)";
+            case RewardType.Expansion: return r.rewardName + " (Expansion phase " + r.expansionStage + " unlocked)";
+            default: return "No reward configured";
         }
-        return result;
     }
 
     public void AwardXP(int amount, string source = "")
@@ -135,18 +148,14 @@ public class LevelProgressionManager : MonoBehaviour
     {
         Reward reward = GetReward(level);
         if (reward == null || reward.type == RewardType.None) return;
-
         switch (reward.type)
         {
-            case RewardType.Money:
-                MoneyRewardEarned?.Invoke(level, Mathf.Max(0, reward.amount));
-                break;
+            case RewardType.Money: MoneyRewardEarned?.Invoke(level, Mathf.Max(0, reward.amount)); break;
             case RewardType.Product:
-                ProductRewardUnlocked?.Invoke(level, reward);
+                if (reward.products != null && reward.products.Count > 0)
+                    ProductRewardUnlocked?.Invoke(level, reward);
                 break;
-            case RewardType.Expansion:
-                ExpansionRewardUnlocked?.Invoke(level, reward);
-                break;
+            case RewardType.Expansion: ExpansionRewardUnlocked?.Invoke(level, reward); break;
         }
     }
 
