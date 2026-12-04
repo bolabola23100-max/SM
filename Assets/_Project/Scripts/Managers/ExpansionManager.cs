@@ -96,6 +96,19 @@ public class ExpansionManager : MonoBehaviour
         return null;
     }
 
+    // Returns the generated expansion ID that controls the dragged Hierarchy section object.
+    public string GetExpansionIdForObject(GameObject target)
+    {
+        if (target == null) return null;
+        foreach (Expansion expansion in expansions)
+        {
+            if (expansion == null || expansion.objectsToDisable == null) continue;
+            foreach (GameObject controlledObject in expansion.objectsToDisable)
+                if (controlledObject == target) return expansion.id;
+        }
+        return null;
+    }
+
     public bool IsPurchased(Expansion e) => e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
     public bool IsAvailableToPurchase(Expansion e) => e != null && (LevelRewardBridge.Instance == null || LevelRewardBridge.Instance.IsAvailableToBuy(e.id));
 
