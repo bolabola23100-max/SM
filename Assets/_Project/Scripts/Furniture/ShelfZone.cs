@@ -39,7 +39,9 @@ public class ShelfZone : MonoBehaviour
     [Min(0)]
     [SerializeField] private int maxProducts = 0; // 0 = unlimited
 
+    // HashSet provides fast membership checks; this list preserves stocking order.
     private readonly HashSet<Transform> products = new HashSet<Transform>();
+    private readonly List<Transform> productOrder = new List<Transform>();
     private float cleanupTimer;
     [SerializeField, Min(0.25f)] private float cleanupInterval = 1f;
 
@@ -47,7 +49,26 @@ public class ShelfZone : MonoBehaviour
     public ProductData StoredProductData => GetStoredProductData();
     public int MaxProducts => maxProducts;
     public bool IsFull => maxProducts > 0 && products.Count >= maxProducts;
-    public IReadOnlyCollection<Transform> Products => products;
+    public IReadOnlyCollection<Transform> Products => productOrder;
+
+    /// <summary>Returns the most recently stocked product in this shelf zone.</summary>
+    public Transform GetLastRegisteredProduct()
+    {
+        for (int i = productOrder.Count - 1; i >= 0; i--)
+        {
+            Transform product = productOrder[i];
+            if (product == null)
+            {
+                productOrder.RemoveAt(i);
+                continue;
+            }
+
+            if (products.Contains(product))
+                return product;
+        }
+
+        return null;
+    }
 
     public event Action<ShelfZone, Transform> ProductEntered;
     public event Action<ShelfZone, Transform> ProductExited;
@@ -65,7 +86,10 @@ public class ShelfZone : MonoBehaviour
             return;
 
         if (products.Add(product))
+        {
+            productOrder.Add(product);
             ProductEntered?.Invoke(this, product);
+        }
     }
 
     private void OnTriggerExit(Collider other)
@@ -75,7 +99,10 @@ public class ShelfZone : MonoBehaviour
             return;
 
         if (products.Remove(product))
+        {
+            productOrder.Remove(product);
             ProductExited?.Invoke(this, product);
+        }
     }
 
     private Transform FindProductRoot(Transform target)
@@ -100,6 +127,7 @@ public class ShelfZone : MonoBehaviour
         if (cleanupTimer < cleanupInterval) return;
         cleanupTimer = 0f;
         products.RemoveWhere(product => product == null);
+        productOrder.RemoveAll(product => product == null || !products.Contains(product));
     }
 
     public bool ContainsProduct(Transform product)
@@ -114,7 +142,10 @@ public class ShelfZone : MonoBehaviour
             return false;
 
         if (products.Add(product))
+        {
+            productOrder.Add(product);
             ProductEntered?.Invoke(this, product);
+        }
 
         return true;
     }
@@ -122,7 +153,10 @@ public class ShelfZone : MonoBehaviour
     public void UnregisterProduct(Transform product)
     {
         if (product != null && products.Remove(product))
+        {
+            productOrder.Remove(product);
             ProductExited?.Invoke(this, product);
+        }
     }
 
     public bool CanAcceptData(ProductData data)
