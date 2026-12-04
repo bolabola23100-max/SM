@@ -128,13 +128,45 @@ public class LevelProgressionManager : MonoBehaviour
         return reward != null && reward.type != RewardType.None;
     }
 
+    public int GetRewardPurchasePrice(int level)
+    {
+        Reward reward = GetReward(level);
+        if (reward == null || reward.type != RewardType.Product || reward.products == null)
+            return 0;
+
+        int totalPrice = 0;
+        foreach (ProductUnlock product in reward.products)
+        {
+            if (product == null || product.productPrefab == null) continue;
+            totalPrice += Mathf.Max(0, product.purchasePrice) * Mathf.Max(1, product.productCount);
+        }
+        return totalPrice;
+    }
+
     public bool ClaimReward(int level)
     {
         if (!CanClaimReward(level)) return false;
+
+        Reward reward = GetReward(level);
+
+        // Product rewards are paid unlocks. Money and expansion rewards remain free to collect.
+        if (reward.type == RewardType.Product)
+        {
+            int price = GetRewardPurchasePrice(level);
+            if (MoneyManager.Instance == null)
+            {
+                Debug.LogWarning("[LevelProgressionManager] MoneyManager is missing; product reward cannot be purchased.", this);
+                return false;
+            }
+
+            if (!MoneyManager.Instance.TrySpend(price, "Level " + level + " product unlock", "Product Unlock"))
+                return false;
+        }
+
         claimedRewards.Add(level);
         DispatchReward(level);
         RewardClaimed?.Invoke(level);
-        Debug.Log("[LevelProgressionManager] Reward claimed for Level " + level, this);
+        Debug.Log("[LevelProgressionManager] Reward collected/purchased for Level " + level, this);
         return true;
     }
 
