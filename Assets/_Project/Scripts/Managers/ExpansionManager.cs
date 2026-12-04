@@ -110,7 +110,7 @@ public class ExpansionManager : MonoBehaviour
     }
 
     public bool IsPurchased(Expansion e) => e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
-    public bool IsAvailableToPurchase(Expansion e) => e != null && (LevelRewardBridge.Instance == null || LevelRewardBridge.Instance.IsAvailableToBuy(e.id));
+    public bool IsAvailableToPurchase(Expansion e) => e != null && (LevelRewardBridge.Instance == null || LevelRewardBridge.Instance.IsExpansionAvailableToBuy(e.id));
 
     public bool Purchase(Expansion e, out string message)
     {
