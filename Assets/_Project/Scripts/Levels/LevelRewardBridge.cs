@@ -117,6 +117,50 @@ public class LevelRewardBridge : MonoBehaviour
                   " unlocked expansion for purchase: " + expansionId);
     }
 
+    public int GetRequiredLevelForProduct(string productId)
+    {
+        if (progression == null) progression = LevelProgressionManager.Instance;
+        if (progression == null || string.IsNullOrWhiteSpace(productId)) return 0;
+
+        string requestedId = productId.Trim();
+        for (int level = 1; level <= 100; level++)
+        {
+            LevelProgressionManager.Reward reward = progression.GetReward(level);
+            if (reward == null || reward.type != LevelProgressionManager.RewardType.Product ||
+                reward.products == null) continue;
+
+            foreach (LevelProgressionManager.ProductUnlock product in reward.products)
+            {
+                if (product == null || product.productPrefab == null) continue;
+                if (string.Equals(product.productPrefab.name, requestedId, StringComparison.OrdinalIgnoreCase))
+                    return level;
+            }
+        }
+        return 0;
+    }
+
+    public int GetRequiredLevelForExpansion(string expansionId)
+    {
+        if (progression == null) progression = LevelProgressionManager.Instance;
+        if (progression == null || string.IsNullOrWhiteSpace(expansionId)) return 0;
+
+        ExpansionManager expansionManager = FindObjectOfType<ExpansionManager>();
+        if (expansionManager == null) return 0;
+
+        string requestedId = expansionId.Trim();
+        for (int level = 1; level <= 100; level++)
+        {
+            LevelProgressionManager.Reward reward = progression.GetReward(level);
+            if (reward == null || reward.type != LevelProgressionManager.RewardType.Expansion ||
+                reward.expansionObject == null) continue;
+
+            string configuredId = expansionManager.GetExpansionIdForObject(reward.expansionObject);
+            if (string.Equals(configuredId, requestedId, StringComparison.OrdinalIgnoreCase))
+                return level;
+        }
+        return 0;
+    }
+
     public bool IsUnlocked(string productId) =>
         !string.IsNullOrWhiteSpace(productId) && purchaseUnlocks.Contains(productId.Trim());
 
