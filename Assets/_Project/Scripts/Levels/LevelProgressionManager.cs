@@ -6,7 +6,7 @@ public class LevelProgressionManager : MonoBehaviour
 {
     public static LevelProgressionManager Instance { get; private set; }
 
-    public enum RewardType { None, Money, Product, Expansion, Furniture, StorePurchaseUnlock, Custom }
+    public enum RewardType { None, Money, Product, Expansion, StorePurchaseUnlock }
     public enum ProductCategory { Shelf, Fridge, Freezer, Vegetables, Other }
 
     [Serializable] public class Reward
@@ -15,7 +15,7 @@ public class LevelProgressionManager : MonoBehaviour
         [Tooltip("Name shown to the player.")] public string rewardName = "";
         [TextArea] public string description = "";
         [Tooltip("Used only for Money rewards.")] [Min(0)] public int amount;
-        [Tooltip("Purchase price for an unlocked product/furniture. Expansion rewards do not use this price.")] [Min(0)] public int purchasePrice;
+        [Tooltip("Purchase price for an unlocked product. Expansion rewards do not use this price.")] [Min(0)] public int purchasePrice;
         [Tooltip("Unique ID used by the related purchase/unlock system.")] public string itemID = "";
         [Tooltip("Reward artwork shown in the level/reward UI.")] public Sprite image;
 
@@ -58,7 +58,6 @@ public class LevelProgressionManager : MonoBehaviour
     public event Action<int,Reward> PurchaseUnlockAvailable;
     public event Action<int,Reward> ProductRewardUnlocked;
     public event Action<int,Reward> ExpansionRewardUnlocked;
-    public event Action<int,Reward> OtherRewardAvailable;
 
     static readonly string[] Titles = {
         "Starter","Shop Owner","Retailer","Business Owner","Entrepreneur",
@@ -110,7 +109,6 @@ public class LevelProgressionManager : MonoBehaviour
                 result += " (Unlock " + Mathf.Max(1, r.productCount) + " product(s) for purchase)";
                 break;
             case RewardType.Expansion: result += " (Expansion phase " + r.expansionStage + " unlocked)"; break;
-            case RewardType.Furniture:
             case RewardType.StorePurchaseUnlock: result += " (Available to purchase - " + r.purchasePrice + ")"; break;
         }
         return result;
@@ -153,12 +151,8 @@ public class LevelProgressionManager : MonoBehaviour
             case RewardType.Expansion:
                 ExpansionRewardUnlocked?.Invoke(level, reward);
                 break;
-            case RewardType.Furniture:
             case RewardType.StorePurchaseUnlock:
                 PurchaseUnlockAvailable?.Invoke(level, reward);
-                break;
-            default:
-                OtherRewardAvailable?.Invoke(level, reward);
                 break;
         }
     }
