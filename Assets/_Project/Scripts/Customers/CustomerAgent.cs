@@ -349,13 +349,22 @@ public class CustomerAgent : MonoBehaviour
 
     private bool TryTakeOneProduct()
     {
-        if (currentShelf == null || currentShelf.Products == null) return false;
+        if (currentShelf == null) return false;
 
-        foreach (Transform productTransform in currentShelf.Products)
+        // Always take the newest product stocked in this ShelfZone.
+        // This makes the customer remove the last piece placed, not the first.
+        while (true)
         {
-            if (productTransform == null) continue;
+            Transform productTransform = currentShelf.GetLastRegisteredProduct();
+            if (productTransform == null)
+                return false;
+
             ProductItem item = productTransform.GetComponent<ProductItem>();
-            if (item == null || item.Data == null) continue;
+            if (item == null || item.Data == null)
+            {
+                currentShelf.UnregisterProduct(productTransform);
+                continue;
+            }
 
             currentShelf.UnregisterProduct(productTransform);
             carriedProducts.Add(item);
@@ -386,7 +395,6 @@ public class CustomerAgent : MonoBehaviour
             item.transform.localRotation = Quaternion.identity;
             return true;
         }
-        return false;
     }
 
     private static float SafeScaleDivide(float value, float divisor)
