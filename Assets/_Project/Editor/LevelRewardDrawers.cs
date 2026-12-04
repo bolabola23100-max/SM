@@ -46,7 +46,8 @@ public class LevelRewardDrawer : PropertyDrawer
         var type = (LevelProgressionManager.RewardType)property.FindPropertyRelative("type").enumValueIndex;
         if (type == LevelProgressionManager.RewardType.Money) Draw(property, "amount", ref y, position);
         else if (type == LevelProgressionManager.RewardType.Product) Draw(property, "products", ref y, position);
-        else if (type == LevelProgressionManager.RewardType.Expansion) Draw(property, "expansionStage", ref y, position);
+        else if (type == LevelProgressionManager.RewardType.Expansion)
+            DrawExpansionStage(property, ref y, position);
         EditorGUI.indentLevel--;
         EditorGUI.EndProperty();
     }
