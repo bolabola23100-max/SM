@@ -242,6 +242,7 @@ public class ProductInteraction : MonoBehaviour
             return false;
         }
 
+        LevelProgressionManager.Instance?.AwardProductStockingXP();
         Debug.Log($"Stocked {data.productName} on {zone.name}. Remaining in carton: {box.RemainingCount}");
         return true;
     }
