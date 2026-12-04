@@ -120,12 +120,32 @@ public class LevelProgressionManager : MonoBehaviour
 
     public bool IsRewardClaimed(int level) => claimedRewards.Contains(level);
 
+    /// <summary>
+    /// Returns the lowest reached level that still has an unclaimed reward.
+    /// Rewards must be collected in ascending level order; levels without rewards are skipped.
+    /// </summary>
+    public int GetNextRewardLevelToClaim()
+    {
+        for (int level = 1; level <= currentLevel && level <= 100; level++)
+        {
+            Reward reward = GetReward(level);
+            if (reward != null && reward.type != RewardType.None && !claimedRewards.Contains(level))
+                return level;
+        }
+        return 0;
+    }
+
     public bool CanClaimReward(int level)
     {
         if (level < 1 || level > currentLevel || level > 100 || claimedRewards.Contains(level))
             return false;
+
         Reward reward = GetReward(level);
-        return reward != null && reward.type != RewardType.None;
+        if (reward == null || reward.type == RewardType.None)
+            return false;
+
+        // A later level cannot be collected until every earlier configured reward is collected.
+        return level == GetNextRewardLevelToClaim();
     }
 
     public int GetRewardPurchasePrice(int level)
