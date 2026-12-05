@@ -5,7 +5,9 @@ public enum ProductCategory
     Shelf,
     Fridge,
     Freezer,
-    Vegetables
+    Vegetables,
+    Bakery,
+    Cakes
 }
 
 [DisallowMultipleComponent]
