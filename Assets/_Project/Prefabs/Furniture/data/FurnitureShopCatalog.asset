@@ -36,8 +36,8 @@ MonoBehaviour:
   - itemName: Bakery_Shelf
     price: 250
     icon: {fileID: 0}
-    prefab: {fileID: 1990638572836881669, guid: a7412d9e6f5b4c3d8e1f0a2b6c9d7145, type: 3}
+    prefab: {fileID: 6029911048139497725, guid: a7412d9e6f5b4c3d8e1f0a2b6c9d7145, type: 3}
   - itemName: Cakes_Shelf
     price: 250
     icon: {fileID: 0}
-    prefab: {fileID: 1990638572836881669, guid: b8523e0f7a6c5d4e9f102b3c7d8e6256, type: 3}
+    prefab: {fileID: 1494657938776127364, guid: e0ea63ebaae53fc4fb9f4f6e255bd47c, type: 3}
