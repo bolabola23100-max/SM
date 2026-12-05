@@ -131,7 +131,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: d0e8f1a3ef7793b8627d518144bc614e, type: 2}
   visibilityDistance: 15
 --- !u!54 &-2521592127351453269
 Rigidbody:
