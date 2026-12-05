@@ -8,11 +8,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using TMPro;
 
-/// <summary>
-/// World-space supply shop displayed on the computer monitor.
-/// Players add cartons to a cart, review the cart, then place an order.
-/// Successful orders spawn real ProductBox objects at the delivery point.
-/// </summary>
 public class ComputerShopUI : MonoBehaviour
 {
     [Header("Shop Data")]
