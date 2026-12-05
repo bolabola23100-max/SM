@@ -905,10 +905,11 @@ public class ComputerShopUI : MonoBehaviour
             new Vector2(0.025f, 0.91f), new Vector2(0.70f, 0.99f), TextAnchor.MiddleLeft, ink);
 
         // Category tabs use the exact ProductCategory values assigned on ProductData assets.
-        string[] labels = { "ALL", "SHELF", "FRIDGE", "FREEZER", "VEGETABLES" };
+        string[] labels = { "ALL", "SHELF", "FRIDGE", "FREEZER", "VEGETABLES", "BAKERY", "CAKES" };
         ProductCategory[] categories = {
             ProductCategory.Shelf, ProductCategory.Shelf, ProductCategory.Fridge,
-            ProductCategory.Freezer, ProductCategory.Vegetables
+            ProductCategory.Freezer, ProductCategory.Vegetables, ProductCategory.Bakery,
+            ProductCategory.Cakes
         };
         int tabCount = labels.Length;
         float left = 0.02f;
