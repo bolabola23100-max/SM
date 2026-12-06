@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: frozen_onion_rings
   productName: Frozen Onion Rings
   category: 2
-  productPrefab: {fileID: 100100000, guid: 84f473ad831c73b489297757ce95a341, type: 3}
+  productPrefab: {fileID: 4060649518695958417, guid: 84f473ad831c73b489297757ce95a341, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

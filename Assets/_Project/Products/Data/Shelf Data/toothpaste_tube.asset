@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: toothpaste_tube
   productName: Toothpaste Tube
   category: 0
-  productPrefab: {fileID: 100100000, guid: 822b8651b975b2845b340265213a218c, type: 3}
+  productPrefab: {fileID: 6691945441120733644, guid: 822b8651b975b2845b340265213a218c, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

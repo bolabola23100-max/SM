@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: lemon_soda_bottle
   productName: Lemon Soda Bottle
   category: 0
-  productPrefab: {fileID: 100100000, guid: a8f5de015c81f1e49a278b231002855f, type: 3}
+  productPrefab: {fileID: 1061008744422569484, guid: a8f5de015c81f1e49a278b231002855f, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

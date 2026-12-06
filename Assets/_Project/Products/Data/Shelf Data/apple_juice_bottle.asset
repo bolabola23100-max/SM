@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: apple_juice_bottle
   productName: Apple Juice Bottle
   category: 0
-  productPrefab: {fileID: 100100000, guid: c352270d5f9602449a5939cd838f5a0b, type: 3}
+  productPrefab: {fileID: 7675121879638642608, guid: c352270d5f9602449a5939cd838f5a0b, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: frozen_waffles
   productName: Frozen Waffles
   category: 2
-  productPrefab: {fileID: 100100000, guid: 3fc57f6f5bcc65942b01b60f1e536764, type: 3}
+  productPrefab: {fileID: 6262465538581828078, guid: 3fc57f6f5bcc65942b01b60f1e536764, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

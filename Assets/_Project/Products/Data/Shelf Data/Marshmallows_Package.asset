@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: marshmallows_package
   productName: Marshmallows Package
   category: 0
-  productPrefab: {fileID: 100100000, guid: e5b34bc9c264b9d41b7eb21b0303bfee, type: 3}
+  productPrefab: {fileID: 5459169250014974421, guid: e5b34bc9c264b9d41b7eb21b0303bfee, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

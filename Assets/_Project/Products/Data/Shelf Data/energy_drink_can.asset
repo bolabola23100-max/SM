@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: energy_drink_can
   productName: Energy Drink Can
   category: 0
-  productPrefab: {fileID: 100100000, guid: 550f5b2c776c0824090c030013e357a0, type: 3}
+  productPrefab: {fileID: 7105187808984339429, guid: 550f5b2c776c0824090c030013e357a0, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

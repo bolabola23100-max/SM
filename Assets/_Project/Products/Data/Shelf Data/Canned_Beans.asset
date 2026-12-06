@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: canned_beans
   productName: Canned Beans
   category: 0
-  productPrefab: {fileID: 100100000, guid: 5fdda8859a3b1b341956f22067c1a2b4, type: 3}
+  productPrefab: {fileID: 3154528985781664521, guid: 5fdda8859a3b1b341956f22067c1a2b4, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: crackers_box
   productName: Crackers Box
   category: 0
-  productPrefab: {fileID: 100100000, guid: f1e1bf5d0e13d054781aad71a0921486, type: 3}
+  productPrefab: {fileID: 8559259348262993540, guid: f1e1bf5d0e13d054781aad71a0921486, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: popcorn_bag
   productName: Popcorn Bag
   category: 0
-  productPrefab: {fileID: 100100000, guid: 9d942935da858d040898512f00c91c41, type: 3}
+  productPrefab: {fileID: 2873488952225963906, guid: 9d942935da858d040898512f00c91c41, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

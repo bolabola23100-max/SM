@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: frozen_broccoli
   productName: Frozen Broccoli
   category: 2
-  productPrefab: {fileID: 100100000, guid: 1da1310c832b6f24e90644f10a469281, type: 3}
+  productPrefab: {fileID: 2327157909385663082, guid: 1da1310c832b6f24e90644f10a469281, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

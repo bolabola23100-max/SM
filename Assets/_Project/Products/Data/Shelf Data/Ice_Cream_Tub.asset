@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: ice_cream_tub
   productName: Ice Cream Tub
   category: 2
-  productPrefab: {fileID: 100100000, guid: f3f8f6ee4b2b5a44fa991257c918aab3, type: 3}
+  productPrefab: {fileID: 4709533159832334427, guid: f3f8f6ee4b2b5a44fa991257c918aab3, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

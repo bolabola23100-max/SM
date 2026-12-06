@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: dish_soap_bottle
   productName: Dish Soap Bottle
   category: 0
-  productPrefab: {fileID: 100100000, guid: a65f69d4e4f32834aa33cadc9ebdd87a, type: 3}
+  productPrefab: {fileID: 9175704028520514531, guid: a65f69d4e4f32834aa33cadc9ebdd87a, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

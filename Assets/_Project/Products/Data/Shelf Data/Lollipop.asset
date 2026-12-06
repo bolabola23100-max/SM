@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: lollipop
   productName: Lollipop
   category: 0
-  productPrefab: {fileID: 100100000, guid: f368ce5d4f3061b4c95981f212e56290, type: 3}
+  productPrefab: {fileID: 5438493516421374861, guid: f368ce5d4f3061b4c95981f212e56290, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

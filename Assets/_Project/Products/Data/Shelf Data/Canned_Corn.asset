@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: canned_corn
   productName: Canned Corn
   category: 0
-  productPrefab: {fileID: 100100000, guid: 1526cff76d1472b468531ecd7e5fcbcf, type: 3}
+  productPrefab: {fileID: 5317133044327021157, guid: 1526cff76d1472b468531ecd7e5fcbcf, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5

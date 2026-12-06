@@ -15,7 +15,7 @@ MonoBehaviour:
   productId: frozen_mozzarella_sticks
   productName: Frozen Mozzarella Sticks
   category: 2
-  productPrefab: {fileID: 100100000, guid: b501e4aeb2c687b4ba012cff517894bc, type: 3}
+  productPrefab: {fileID: 7012174830356036031, guid: b501e4aeb2c687b4ba012cff517894bc, type: 3}
   productIcon: {fileID: 0}
   buyPrice: 1
   marketPrice: 5
