@@ -94,7 +94,7 @@ public static class ProductIconsGenerator
         // Unity renders prefab previews with its own model importer, materials and shader handling.
         // This avoids the custom preview camera/render-pipeline mismatch.
         Texture2D preview = AssetPreview.GetAssetPreview(data.productPrefab);
-        if (preview == null || AssetPreview.IsLoadingAssetPreview(data.productPrefab.GetInstanceID()))
+        if (preview == null || AssetPreview.IsLoadingAssetPreview(data.productPrefab.GetEntityId()))
         {
             if (EditorApplication.timeSinceStartup - waitStarted < 15.0)
                 return;
