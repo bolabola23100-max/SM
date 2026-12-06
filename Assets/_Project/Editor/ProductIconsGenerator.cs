@@ -138,12 +138,12 @@ public static class ProductIconsGenerator
                 return false;
 
             instance.name = data.productPrefab.name;
-            instance.transform.position = Vector3.zero;
+            // Preserve the prefab's own authored position and offsets. The camera frames its actual renderers below.
             SetLayerRecursively(instance, PreviewLayer);
 
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
             Bounds bounds;
-            if (!TryGetBounds(renderers, out bounds))
+            if (!TryGetProductBounds(instance, renderers, out bounds))
                 return false;
 
             GameObject cameraObject = new GameObject("ProductIconCamera");
@@ -165,8 +165,11 @@ public static class ProductIconsGenerator
 
             Vector3 viewDirection = new Vector3(4f, 2.7f, 5f).normalized;
             float radius = Mathf.Max(bounds.extents.magnitude, 0.05f);
+            // Fit the complete prefab bounds with extra breathing room so tall/wide products are never cropped.
             float distance = radius / Mathf.Sin(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
-            distance *= 1.18f;
+            distance *= 1.35f;
+            camera.nearClipPlane = Mathf.Max(0.001f, distance - radius * 2.5f);
+            camera.farClipPlane = distance + radius * 3f;
 
             camera.transform.position = bounds.center + viewDirection * distance;
             camera.transform.LookAt(bounds.center);
@@ -239,14 +242,18 @@ public static class ProductIconsGenerator
             SetLayerRecursively(child.gameObject, layer);
     }
 
-    private static bool TryGetBounds(Renderer[] renderers, out Bounds bounds)
+    private static bool TryGetProductBounds(GameObject prefabRoot, Renderer[] renderers, out Bounds bounds)
     {
         bounds = new Bounds(Vector3.zero, Vector3.zero);
         bool found = false;
 
         foreach (Renderer renderer in renderers)
         {
-            if (renderer == null || !renderer.enabled)
+            if (renderer == null || !renderer.enabled || !renderer.gameObject.activeInHierarchy)
+                continue;
+
+            // Ignore renderers that are not part of the prefab's visible product model.
+            if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer)
                 continue;
 
             if (!found)
