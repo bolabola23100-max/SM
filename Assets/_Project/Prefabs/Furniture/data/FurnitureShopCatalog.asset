@@ -15,29 +15,29 @@ MonoBehaviour:
   items:
   - itemName: Shelf
     price: 200
-    icon: {fileID: -4119862744554676010, guid: 8bae11d44d3e68d4abc71a8e30a91b6b, type: 3}
+    icon: {fileID: 21300000, guid: 7b9d480e4d8020a44bca73d2a5f3b7cc, type: 3}
     prefab: {fileID: 8231115510475392451, guid: 18d2babdf6bc29546ab62a7a3a3c4a50, type: 3}
   - itemName: produce_Display
     price: 250
-    icon: {fileID: 2082569818557851992, guid: ade1f3bc004050c4596e82ad663e74b4, type: 3}
+    icon: {fileID: 21300000, guid: 95c717ca5e53aad45944a9e860dbe5cd, type: 3}
     prefab: {fileID: 7204185316547667588, guid: b398d58bab500f1428755aa5dc8f054d, type: 3}
   - itemName: freezer
     price: 200
-    icon: {fileID: -7866535069295030105, guid: 7d1b7986b02ab7245a220e0c37570545, type: 3}
+    icon: {fileID: 21300000, guid: 789c55ea156cef2488f24f022dd1ff4c, type: 3}
     prefab: {fileID: 2045241866482413314, guid: babd25412241a2e4a8d4f35f66566bb3, type: 3}
   - itemName: single_fridge
     price: 200
-    icon: {fileID: -5307285406431086675, guid: 237eefd1a053c314a8be520e253f8e41, type: 3}
+    icon: {fileID: 21300000, guid: ac9dacaba52b6bf4dad35a93e55104a3, type: 3}
     prefab: {fileID: 6623842687229914292, guid: fe7eb807dcd98d64a99b2db561bd6c29, type: 3}
   - itemName: Checkout_Counter
     price: 500
-    icon: {fileID: -589172410747304366, guid: cb840dd555b979f449ae314510a456da, type: 3}
+    icon: {fileID: 21300000, guid: 228f14bc174fe3c4488d344f37c4cfe7, type: 3}
     prefab: {fileID: 2950112649038974499, guid: 587903c9f46f3614f87518bbb0e9309c, type: 3}
   - itemName: Bakery_Shelf
     price: 250
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 0f6ad211a9c8a51428964467de09c7b0, type: 3}
     prefab: {fileID: 6731029579218046127, guid: a7412d9e6f5b4c3d8e1f0a2b6c9d7145, type: 3}
   - itemName: Cakes_Shelf
     price: 250
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 4c8b99e33970dd545a1d0a6e51f0e154, type: 3}
     prefab: {fileID: 1494657938776127364, guid: e0ea63ebaae53fc4fb9f4f6e255bd47c, type: 3}
