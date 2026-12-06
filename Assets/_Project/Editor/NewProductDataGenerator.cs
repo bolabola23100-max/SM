@@ -10,31 +10,31 @@ public static class NewProductDataGenerator
     private const string BakeryDataFolder = "Assets/_Project/Products/Data/Bakery Data";
     private const string FridgeDataFolder = "Assets/_Project/Products/Data/Fridge Data";
 
-    [MenuItem("Tools/Supermarket/Generate Bakery And Fridge Product Data")]
+    [MenuItem("Tools/Supermarket/Generate And Link Bakery And Fridge Data")]
     private static void GenerateAll()
     {
         if (!EditorUtility.DisplayDialog(
-                "Generate Product Data",
-                "Create ProductData assets for all prefabs in Bakery and Fridge? Existing assets will be kept.",
-                "Generate", "Cancel"))
+                "Generate And Link Product Data",
+                "Create or update ProductData assets, connect each asset to its prefab, and assign the data to the prefab's ProductItem component?",
+                "Generate & Link", "Cancel"))
             return;
 
         EnsureFolder(BakeryDataFolder);
         EnsureFolder(FridgeDataFolder);
 
-        int bakeryCreated = GenerateFolder(BakeryPrefabFolder, BakeryDataFolder, ProductCategory.Bakery);
-        int fridgeCreated = GenerateFolder(FridgePrefabFolder, FridgeDataFolder, ProductCategory.Fridge);
+        int bakeryLinked = GenerateAndLinkFolder(BakeryPrefabFolder, BakeryDataFolder, ProductCategory.Bakery);
+        int fridgeLinked = GenerateAndLinkFolder(FridgePrefabFolder, FridgeDataFolder, ProductCategory.Fridge);
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
         EditorUtility.DisplayDialog(
             "Product Data Complete",
-            $"Created {bakeryCreated} Bakery assets and {fridgeCreated} Fridge assets.\nExisting assets were skipped.",
+            $"Bakery linked: {bakeryLinked}\nFridge linked: {fridgeLinked}\n\nEach ProductData references its prefab, and each prefab's ProductItem references its ProductData.",
             "OK");
     }
 
-    private static int GenerateFolder(string prefabFolder, string dataFolder, ProductCategory category)
+    private static int GenerateAndLinkFolder(string prefabFolder, string dataFolder, ProductCategory category)
     {
         if (!AssetDatabase.IsValidFolder(prefabFolder))
         {
@@ -42,46 +42,63 @@ public static class NewProductDataGenerator
             return 0;
         }
 
-        int created = 0;
+        int linked = 0;
         string[] guids = AssetDatabase.FindAssets("t:Prefab", new[] { prefabFolder });
 
         foreach (string guid in guids)
         {
             string prefabPath = AssetDatabase.GUIDToAssetPath(guid);
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
-            if (prefab == null)
+            GameObject prefabAsset = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefabAsset == null)
                 continue;
 
             string fileName = Path.GetFileNameWithoutExtension(prefabPath);
-            string assetPath = $"{dataFolder}/{fileName}.asset";
+            string dataPath = $"{dataFolder}/{fileName}.asset";
 
-            if (AssetDatabase.LoadAssetAtPath<ProductData>(assetPath) != null)
-                continue;
+            ProductData data = AssetDatabase.LoadAssetAtPath<ProductData>(dataPath);
+            if (data == null)
+            {
+                data = ScriptableObject.CreateInstance<ProductData>();
+                data.name = fileName;
+                AssetDatabase.CreateAsset(data, dataPath);
+            }
 
-            ProductData data = ScriptableObject.CreateInstance<ProductData>();
-            data.name = fileName;
+            // Keep an existing ProductData asset, but make sure its identity and prefab link are correct.
             data.productId = fileName.ToLowerInvariant();
             data.productName = ToDisplayName(fileName);
             data.category = category;
-            data.productPrefab = prefab;
-            data.productIcon = null;
+            data.productPrefab = prefabAsset;
 
-            // Match the standard Shelf ProductData defaults.
-            data.buyPrice = 1f;
-            data.marketPrice = 5f;
-            data.packSize = 12;
-            data.columns = 3;
-            data.rows = 4;
-            data.layers = 1;
-            data.productHeight = 0.15f;
-            data.rotation = new Vector3(0f, 90f, 0f);
-            data.offset = Vector3.zero;
+            // Match the established Shelf ProductData defaults for newly created assets only.
+            if (data.buyPrice <= 0f) data.buyPrice = 1f;
+            if (data.marketPrice <= 0f) data.marketPrice = 5f;
+            if (data.packSize < 1) data.packSize = 12;
+            if (data.columns < 1) data.columns = 3;
+            if (data.rows < 1) data.rows = 4;
+            if (data.layers < 1) data.layers = 1;
+            if (data.productHeight <= 0f) data.productHeight = 0.15f;
 
-            AssetDatabase.CreateAsset(data, assetPath);
-            created++;
+            EditorUtility.SetDirty(data);
+
+            // Assign this ProductData directly to the ProductItem stored in the prefab asset.
+            GameObject prefabContents = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                ProductItem item = prefabContents.GetComponentInChildren<ProductItem>(true);
+                if (item == null)
+                    item = prefabContents.AddComponent<ProductItem>();
+
+                item.SetData(data);
+                PrefabUtility.SaveAsPrefabAsset(prefabContents, prefabPath);
+                linked++;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(prefabContents);
+            }
         }
 
-        return created;
+        return linked;
     }
 
     private static string ToDisplayName(string value)
@@ -90,9 +107,7 @@ public static class NewProductDataGenerator
         for (int i = 0; i < words.Length; i++)
         {
             string word = words[i];
-            words[i] = word.Length == 0
-                ? word
-                : char.ToUpperInvariant(word[0]) + word.Substring(1);
+            words[i] = word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word.Substring(1);
         }
 
         return string.Join(" ", words);
