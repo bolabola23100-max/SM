@@ -127,18 +127,23 @@ public static class ProductIconsGenerator
 
     private static bool GenerateOne(ProductData data)
     {
-        Scene previewScene = EditorSceneManager.NewPreviewScene();
+        string prefabPath = AssetDatabase.GetAssetPath(data.productPrefab);
+        if (string.IsNullOrEmpty(prefabPath))
+            return false;
+
         RenderTexture renderTexture = null;
         Texture2D texture = null;
+        GameObject instance = null;
 
         try
         {
-            GameObject instance = PrefabUtility.InstantiatePrefab(data.productPrefab, previewScene) as GameObject;
+            // Load the actual prefab asset contents in Unity's isolated prefab scene.
+            // This preserves the imported model hierarchy and the prefab's authored transforms.
+            instance = PrefabUtility.LoadPrefabContents(prefabPath);
             if (instance == null)
                 return false;
 
-            instance.name = data.productPrefab.name;
-            // Preserve the prefab's own authored position and offsets. The camera frames its actual renderers below.
+            Scene previewScene = instance.scene;
             SetLayerRecursively(instance, PreviewLayer);
 
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
@@ -230,8 +235,8 @@ public static class ProductIconsGenerator
                 UnityEngine.Object.DestroyImmediate(renderTexture);
             }
 
-            if (previewScene.IsValid())
-                EditorSceneManager.ClosePreviewScene(previewScene);
+            if (instance != null)
+                PrefabUtility.UnloadPrefabContents(instance);
         }
     }
 
