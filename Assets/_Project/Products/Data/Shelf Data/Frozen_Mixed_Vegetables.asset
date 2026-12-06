@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Mixed Vegetables
   category: 2
   productPrefab: {fileID: 893458404413252812, guid: 95b8224eb34e1c047b7cdc63ee34f125, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: d16ee0895780ed248926ee525b511c7d, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

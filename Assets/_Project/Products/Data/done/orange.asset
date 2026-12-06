@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: orange
   category: 3
   productPrefab: {fileID: 2491283489301063785, guid: d8ba6befb5038af40ae302f71f684c74, type: 3}
-  productIcon: {fileID: 4123393298497950788, guid: 6cc78e9c426899f4492f878618821afc, type: 3}
+  productIcon: {fileID: 21300000, guid: c126cb36abfe0c14dbdc842644a3f03d, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

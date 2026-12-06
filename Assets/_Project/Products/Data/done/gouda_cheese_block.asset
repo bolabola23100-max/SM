@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: gouda_cheese_block
   category: 1
   productPrefab: {fileID: 9056899592272850394, guid: 2778b99e8e93cb44da415a2892d7573b, type: 3}
-  productIcon: {fileID: -5103268876229230871, guid: b3acf34470522d8478f923037c4ae548, type: 3}
+  productIcon: {fileID: 21300000, guid: b1555f24e101859429cc1fb0c5cab516, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 15

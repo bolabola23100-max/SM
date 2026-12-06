@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Hand Soap Dispenser
   category: 0
   productPrefab: {fileID: 4104772352591324381, guid: 9b7dd635afdbac2418cbcad8e3c4953e, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 4ff97457f2b21e44b9dcb13f8aaf0ddc, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

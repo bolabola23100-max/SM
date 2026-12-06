@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Tissue Box
   category: 0
   productPrefab: {fileID: 8173173346568960077, guid: e93eaea021af1fe42b661a768324c876, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 32c12fdd4c43e0d4885f43c4c658a769, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

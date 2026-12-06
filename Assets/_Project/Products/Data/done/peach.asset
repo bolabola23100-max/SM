@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: peach
   category: 3
   productPrefab: {fileID: 3345479220611914642, guid: 2e13f8bf10db4ae4c816cdf05c500e7e, type: 3}
-  productIcon: {fileID: 538419425907810823, guid: 27ce8bb9b3c55e844b3d946d4fc39e19, type: 3}
+  productIcon: {fileID: 21300000, guid: 51fed72bcbf5c5b46a423ae982ae5e3b, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

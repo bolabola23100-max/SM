@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Green Peas
   category: 2
   productPrefab: {fileID: 3355300591935419672, guid: d742d6987b21cfb49a240c84c5e340e2, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: eb1b51e23b24d9b429efa6a3dead7675, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

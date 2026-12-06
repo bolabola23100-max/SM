@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Cola Aluminum Can
   category: 0
   productPrefab: {fileID: 2132699590151721869, guid: ae232a6396a1f9e44a45bac8ad3be4a5, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 0db4efe115b22d949bd1b563ed666176, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

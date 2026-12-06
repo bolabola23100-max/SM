@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Carrot
   category: 3
   productPrefab: {fileID: 5347183285883040327, guid: 6f0b94b03ec57ed4d80305c8650eaff9, type: 3}
-  productIcon: {fileID: -4956811715257012520, guid: b1c5e484a7eaa0842ae0ad6ba0a4da57, type: 3}
+  productIcon: {fileID: 21300000, guid: 1ae70b97548ba0a4087e0fde39ab4026, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

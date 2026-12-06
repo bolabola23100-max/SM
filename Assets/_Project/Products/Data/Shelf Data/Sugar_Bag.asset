@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Sugar Bag
   category: 0
   productPrefab: {fileID: 69164198211668480, guid: 17d279f6024d0e344a5fd6dd0403e936, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 395ab7d0a811d394b8aa811d110766e6, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

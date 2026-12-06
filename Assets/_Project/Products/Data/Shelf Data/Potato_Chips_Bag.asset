@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Potato Chips Bag
   category: 0
   productPrefab: {fileID: 6191654404685743479, guid: e87e9f6fa2fb27343a938230a8328111, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 81dc2d8074a7b974e9dce46333c409f3, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

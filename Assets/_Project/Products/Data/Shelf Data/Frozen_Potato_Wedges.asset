@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Potato Wedges
   category: 2
   productPrefab: {fileID: 1050990889219072246, guid: 33fccae526626f149a731f8fe45ca0b2, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: bb07af5e962a7e44096b954dc32c2de5, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

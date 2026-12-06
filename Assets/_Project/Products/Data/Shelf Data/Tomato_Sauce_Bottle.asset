@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Tomato Sauce Bottle
   category: 0
   productPrefab: {fileID: 6975061779119747036, guid: ff2ec88541939954f821d468474578d4, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 41757df7479590748a90f3e9836d3d6e, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

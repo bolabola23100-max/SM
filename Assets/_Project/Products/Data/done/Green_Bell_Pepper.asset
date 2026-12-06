@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Green_Bell_Pepper
   category: 3
   productPrefab: {fileID: 8548674958024625410, guid: e2c9b3d8bfd667441b32dd7fa975cf1d, type: 3}
-  productIcon: {fileID: -3295293402760050773, guid: 695bb72d49c730d4b83c701a63887b7e, type: 3}
+  productIcon: {fileID: 21300000, guid: ae552752fee2f7c43913238ca6aac82f, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

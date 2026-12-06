@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: mango
   category: 3
   productPrefab: {fileID: 2941764512392759009, guid: a3c370408d709884e95890f1ec5dc9f5, type: 3}
-  productIcon: {fileID: 2801428483360006140, guid: b5f31ea31960a444d92abd3409e33c17, type: 3}
+  productIcon: {fileID: 21300000, guid: 9bf220f22d9332d4faabb47c76303ece, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

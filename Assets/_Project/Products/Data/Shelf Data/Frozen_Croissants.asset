@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Croissants
   category: 2
   productPrefab: {fileID: 9203266903180469394, guid: 578257ee4b77368489011b8e5fa710e9, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: ba0c88561ea3156459115cd002bc879e, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

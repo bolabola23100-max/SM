@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Cooking Oil Bottle
   category: 0
   productPrefab: {fileID: 8267706732608419153, guid: be82d106cfca756498d7ac039cdb3d11, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 089ad79ab79f80845bf3bc8ca71ddc2f, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

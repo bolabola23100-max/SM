@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Hash Browns
   category: 2
   productPrefab: {fileID: 6294221149280031971, guid: cec80e1979e4a2442baca6614f9e0bc3, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 98e62d04aad601a41a5cce7f87ac9ae0, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

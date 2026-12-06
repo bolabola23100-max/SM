@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: red_grapes
   category: 3
   productPrefab: {fileID: 751642187090503928, guid: 799474c4067e7b0458136849323e7a50, type: 3}
-  productIcon: {fileID: -6932066155174165620, guid: f727c4f45d298af43877af426690b675, type: 3}
+  productIcon: {fileID: 21300000, guid: ceb36a734f457cc48960e37b0be6bd28, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

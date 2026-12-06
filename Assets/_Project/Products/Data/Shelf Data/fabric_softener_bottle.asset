@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Fabric Softener Bottle
   category: 0
   productPrefab: {fileID: 689988834429265559, guid: 28072451d8d8a90488b8973f391f18b2, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 82f081f862ce5174ab967304be9d67c2, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

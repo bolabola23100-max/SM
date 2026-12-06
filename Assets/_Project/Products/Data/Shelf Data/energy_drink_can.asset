@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Energy Drink Can
   category: 0
   productPrefab: {fileID: 7105187808984339429, guid: 550f5b2c776c0824090c030013e357a0, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 9fb0cb6a0fee7c042ada33723270c50e, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

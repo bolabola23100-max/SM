@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Spinach
   category: 2
   productPrefab: {fileID: 3426290198901429931, guid: 464c7df1455d58341b4e12a34bab759f, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 87ca74c8f4ab3124aac0303a5ea33072, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

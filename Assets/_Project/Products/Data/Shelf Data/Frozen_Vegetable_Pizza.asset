@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Vegetable Pizza
   category: 2
   productPrefab: {fileID: 1722261152702430745, guid: b1569ab0aa6f6b64ebb88e2ac6261152, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 5801a47cb2fdb004d8eb66b304cd9ae0, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

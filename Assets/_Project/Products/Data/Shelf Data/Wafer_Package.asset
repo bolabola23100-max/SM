@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Wafer Package
   category: 0
   productPrefab: {fileID: 5784668313074910828, guid: d3d3d330fac94fa478cf02752d41fc27, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 3008dde384ac0d742a75cdee14e0640c, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

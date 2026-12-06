@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Pasta Package
   category: 0
   productPrefab: {fileID: 4954584412708475876, guid: dd2cb6208b821d94e8b07ac56a601100, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: efa37ac02534ec943ae7477f3b5f799f, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

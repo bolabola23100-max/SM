@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Gummy Candy Package
   category: 0
   productPrefab: {fileID: 7916816030308819900, guid: ffe4fe0f7e0bb464091904ee28f30e42, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 1b3362c62f0c29d4fb810aab4858cf41, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Cucumber
   category: 3
   productPrefab: {fileID: 2642185723437358196, guid: 43cda4fe4e3a4724c820b2198a2c7980, type: 3}
-  productIcon: {fileID: 2814758193229592644, guid: 4a2966b3519baf648b160a524c390f78, type: 3}
+  productIcon: {fileID: 21300000, guid: 35efd48d2c4811643a9c17335173938a, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

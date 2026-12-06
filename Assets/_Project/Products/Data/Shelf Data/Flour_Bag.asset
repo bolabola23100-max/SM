@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Flour Bag
   category: 0
   productPrefab: {fileID: 6513497494786703782, guid: 6940cdbfc1bdab84a966afce25d503d4, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: ab37673bee045674ca2891ad29e8636b, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

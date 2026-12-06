@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Broccoli
   category: 2
   productPrefab: {fileID: 2327157909385663082, guid: 1da1310c832b6f24e90644f10a469281, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: a8a3e59e816513d42af8323b33135827, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

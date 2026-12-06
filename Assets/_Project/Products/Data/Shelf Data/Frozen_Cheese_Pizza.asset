@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Cheese Pizza
   category: 2
   productPrefab: {fileID: 5401503440876909484, guid: c7be7d2d9d6ecb64fbd09d0ad71e65a8, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: e344f4dcdbcb6cd428045316d23489c2, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

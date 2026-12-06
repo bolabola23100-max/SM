@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Tomato
   category: 3
   productPrefab: {fileID: 6266569951472410765, guid: 69a938eab5ce51c41bd35e0002c3ed27, type: 3}
-  productIcon: {fileID: 4286467807836715971, guid: 0d70681a3a13fc241a4a0c4597bb7931, type: 3}
+  productIcon: {fileID: 21300000, guid: 0d1ae9911d7d45d45a4a398d52d7d66f, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

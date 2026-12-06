@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Paper Towels Package
   category: 0
   productPrefab: {fileID: 5520002232140358002, guid: 1162a7f9c05a7044ca8fbcd16735a10f, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: b9b7ddb78de8b2245a87060f5311c826, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

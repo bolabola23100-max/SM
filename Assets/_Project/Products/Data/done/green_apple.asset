@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: green_apple
   category: 3
   productPrefab: {fileID: 4291294626593610742, guid: 5b849009708889f44be2be06c3d68edb, type: 3}
-  productIcon: {fileID: -5748520843198389596, guid: af21f0a4dd79f544598f002cbc30740b, type: 3}
+  productIcon: {fileID: 21300000, guid: 662544a494b731749961edb732c21235, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

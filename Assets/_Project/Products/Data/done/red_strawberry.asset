@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: red_strawberry
   category: 3
   productPrefab: {fileID: 5386868069515067292, guid: b4c17b29cd650eb488fc8d72cfc430d5, type: 3}
-  productIcon: {fileID: -4484422325459927707, guid: 5c4bef792b8875047a52e4d012f206c5, type: 3}
+  productIcon: {fileID: 21300000, guid: fe20744d8511d8d4192806e9b61b3430, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

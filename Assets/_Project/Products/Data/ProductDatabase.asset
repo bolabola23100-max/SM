@@ -116,4 +116,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3544891e175b52ca88ea6f08b8d3ab32, type: 2}
   - {fileID: 11400000, guid: f92569c6c2236dc3eefa037cc500ff98, type: 2}
   - {fileID: 11400000, guid: 3fe0dc00032e794834caa1c0de4ed201, type: 2}
-  sellPriceOverrides: []
+  sellPriceOverrides:
+  - productId: skimmed_milk_carton_1l
+    price: 43
+  - productId: whole_milk_carton_1l
+    price: 12
+  - productId: frozen_shrimp
+    price: 1
+  - productId: drinking_yogurt_bottle
+    price: 31
+  - productId: chocolate_milk_bottle_250ml
+    price: 2.2222222e+11
+  - productId: greek_yogurt_container
+    price: 423

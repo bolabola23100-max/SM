@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Marshmallows Package
   category: 0
   productPrefab: {fileID: 5459169250014974421, guid: e5b34bc9c264b9d41b7eb21b0303bfee, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 06df87b7ed0bd9f409410ed2a1f8f796, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

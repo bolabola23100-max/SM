@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Laundry Detergent Box
   category: 0
   productPrefab: {fileID: 4677064961001556476, guid: 9606cff567a014b4e990402904c64f6a, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: c26e0e35a0d1b5c43a92bd547524f4ab, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

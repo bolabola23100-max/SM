@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Shampoo Bottle
   category: 0
   productPrefab: {fileID: 2672681139577281207, guid: 5d082b18b19b6b34bbc27a43e58a9686, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 8d557f83bdf77a440a38f207ab8a1ae5, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

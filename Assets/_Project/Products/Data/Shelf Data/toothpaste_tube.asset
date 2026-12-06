@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Toothpaste Tube
   category: 0
   productPrefab: {fileID: 6691945441120733644, guid: 822b8651b975b2845b340265213a218c, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 0db2dad089da43046ac1fdaec1d53e4f, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

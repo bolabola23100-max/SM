@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Milk Carton
   category: 0
   productPrefab: {fileID: 401389208914561353, guid: 7a2dcfc4b6b2a8841b61f464083cda4f, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 973fa08dd434d224aaa6e0aaab617123, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

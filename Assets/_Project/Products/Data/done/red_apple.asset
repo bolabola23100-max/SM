@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: red_apple
   category: 3
   productPrefab: {fileID: 507982113614240124, guid: e6b9d3b3acabb794b823478515b4940f, type: 3}
-  productIcon: {fileID: -128855238660040350, guid: df30a455d96da184fb83d0c70f2c94b0, type: 3}
+  productIcon: {fileID: 21300000, guid: 7d9924691ff018546a59899ba990e313, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

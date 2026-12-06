@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Pancakes
   category: 2
   productPrefab: {fileID: 4073063089441289401, guid: a110e2e98de66784b8df4f03262ce703, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 379dac65206f17a42b1065cfd10dfb13, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

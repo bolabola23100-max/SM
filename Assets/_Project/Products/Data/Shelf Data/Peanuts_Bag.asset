@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Peanuts Bag
   category: 0
   productPrefab: {fileID: 2520212336523143894, guid: 6307b0e1600f3794cb987563a5d528d1, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 844ec16c2237d334aafdb9303df307fe, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

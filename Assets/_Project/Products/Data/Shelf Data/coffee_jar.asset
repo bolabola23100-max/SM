@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Coffee Jar
   category: 0
   productPrefab: {fileID: 359200344345080794, guid: b07633f95bd67cf4a9835c06e56d8090, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 846cc117f4d9dc94cb780ce9c26df809, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

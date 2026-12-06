@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Frozen Cheese Ravioli
   category: 2
   productPrefab: {fileID: 7830015998157888759, guid: e2fdd3b0d90e9864485efa0319a9d6b9, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: a98027c251f836742a522a37f760c88a, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12

@@ -16,7 +16,7 @@ MonoBehaviour:
   productName: Oats Package
   category: 0
   productPrefab: {fileID: 8570019744432967044, guid: dd73b7a044eb9e24b9bab3f77c2db981, type: 3}
-  productIcon: {fileID: 0}
+  productIcon: {fileID: 21300000, guid: 261dbceb7a50ea94cb56a1611b639780, type: 3}
   buyPrice: 1
   marketPrice: 5
   packSize: 12
