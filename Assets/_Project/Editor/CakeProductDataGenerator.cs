@@ -83,29 +83,28 @@ public static class CakeProductDataGenerator
                 data.productPrefab = prefab;
                 EditorUtility.SetDirty(data);
 
-                if (!database.Products.Contains(data))
+                SerializedObject dbObject = new SerializedObject(database);
+                SerializedProperty products = dbObject.FindProperty("products");
+                if (products == null)
+                    throw new Exception("ProductDatabase has no serialized 'products' list.");
+
+                bool alreadyPresent = false;
+                for (int i = 0; i < products.arraySize; i++)
                 {
-                    SerializedObject dbObject = new SerializedObject(database);
-                    SerializedProperty products = dbObject.FindProperty("products");
-                    if (products == null)
-                        throw new Exception("ProductDatabase has no serialized 'products' list.");
-                    bool alreadyPresent = false;
-                    for (int i = 0; i < products.arraySize; i++)
+                    if (products.GetArrayElementAtIndex(i).objectReferenceValue == data)
                     {
-                        if (products.GetArrayElementAtIndex(i).objectReferenceValue == data)
-                        {
-                            alreadyPresent = true;
-                            break;
-                        }
+                        alreadyPresent = true;
+                        break;
                     }
-                    if (!alreadyPresent)
-                    {
-                        int index = products.arraySize;
-                        products.InsertArrayElementAtIndex(index);
-                        products.GetArrayElementAtIndex(index).objectReferenceValue = data;
-                        dbObject.ApplyModifiedPropertiesWithoutUndo();
-                        EditorUtility.SetDirty(database);
-                    }
+                }
+
+                if (!alreadyPresent)
+                {
+                    int index = products.arraySize;
+                    products.InsertArrayElementAtIndex(index);
+                    products.GetArrayElementAtIndex(index).objectReferenceValue = data;
+                    dbObject.ApplyModifiedPropertiesWithoutUndo();
+                    EditorUtility.SetDirty(database);
                 }
 
                 GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
