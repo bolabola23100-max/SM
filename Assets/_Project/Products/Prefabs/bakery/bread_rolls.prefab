@@ -21,6 +21,18 @@ PrefabInstance:
       value: bread_rolls
       objectReference: {fileID: 0}
     - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.32048
       objectReference: {fileID: 0}
@@ -59,6 +71,10 @@ PrefabInstance:
     - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 170404263550463095, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 190531518243353431, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
       propertyPath: m_CastShadows
@@ -133,7 +149,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: -6929868795457757696, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -2340079379139096221, guid: 92bccb6c10b9e8d4cb15ded71d57375d, type: 3}
@@ -163,7 +180,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 27469cdef3f1eb740bbd1066546b2501, type: 2}
   visibilityDistance: 15
 --- !u!65 &7938877106434459758
 BoxCollider:
@@ -184,8 +201,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.22445297, y: 0.0693056, z: 0.14681625}
+  m_Center: {x: -0.0011081696, y: 0.032119326, z: -0.005054474}
 --- !u!54 &8362507981869019805
 Rigidbody:
   m_ObjectHideFlags: 0

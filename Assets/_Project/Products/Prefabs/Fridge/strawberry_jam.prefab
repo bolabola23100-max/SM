@@ -29,6 +29,18 @@ PrefabInstance:
       value: strawberry_jam
       objectReference: {fileID: 0}
     - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.32048
       objectReference: {fileID: 0}
@@ -67,6 +79,10 @@ PrefabInstance:
     - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 456034254938439049, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 810640797510060685, guid: 78bd4abe9e6bf494189917bef59d1f33, type: 3}
       propertyPath: m_CastShadows
@@ -130,8 +146,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.07767105, y: 0.11846137, z: 0.091905594}
+  m_Center: {x: 0.0081272125, y: 0.056697212, z: 0.0019273758}
 --- !u!54 &7398161952776375442
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -171,5 +187,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 35a10a847c4ebd94db62aeba82cf55b3, type: 2}
   visibilityDistance: 15

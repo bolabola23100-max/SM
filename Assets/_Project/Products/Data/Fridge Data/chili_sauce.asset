@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3e4f2d9c8a5b6e0d1f2a3c4b5e6d72, type: 3}
+  m_Name: chili_sauce
+  m_EditorClassIdentifier: Assembly-CSharp::ProductData
+  productId: chili_sauce
+  productName: Chili Sauce
+  category: 1
+  productPrefab: {fileID: 2687513394758575203, guid: d5f1b8d152e3be34389af72079e2ba65, type: 3}
+  productIcon: {fileID: 21300000, guid: 90ac86f7d08277742af624066da84fde, type: 3}
+  buyPrice: 1
+  marketPrice: 5
+  packSize: 24
+  columns: 6
+  rows: 4
+  layers: 1
+  productHeight: 0.15
+  rotation: {x: 0, y: 90, z: 0}
+  offset: {x: 0, y: 0, z: 0}

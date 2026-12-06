@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -5674156605282895486, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.078559995
+      objectReference: {fileID: 0}
     - target: {fileID: -5574389022908530868, guid: 2718857d810873b4881c34b752cd052f, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -35,6 +39,26 @@ PrefabInstance:
     - target: {fileID: -734300108686890171, guid: 2718857d810873b4881c34b752cd052f, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -613146393887688725, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1616
+      objectReference: {fileID: 0}
+    - target: {fileID: 1082924652271129292, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0632
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -75,6 +99,10 @@ PrefabInstance:
     - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503041401193457894, guid: 2718857d810873b4881c34b752cd052f, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2613704240432852562, guid: 2718857d810873b4881c34b752cd052f, type: 3}
       propertyPath: m_CastShadows
@@ -122,8 +150,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.07767105, y: 0.17788877, z: 0.091905594}
+  m_Center: {x: 0.0081272125, y: 0.08641092, z: 0.0019273758}
 --- !u!54 &-3181834332936736927
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -163,5 +191,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: d81464788eac4a6408f6f2a783d1ed04, type: 2}
   visibilityDistance: 15

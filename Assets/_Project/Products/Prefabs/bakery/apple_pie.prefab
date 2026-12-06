@@ -69,6 +69,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8664886182806187378, guid: bade8dac86ee88a4eba154d69f4c9aff, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8664886182806187378, guid: bade8dac86ee88a4eba154d69f4c9aff, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8664886182806187378, guid: bade8dac86ee88a4eba154d69f4c9aff, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8664886182806187378, guid: bade8dac86ee88a4eba154d69f4c9aff, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.32048
       objectReference: {fileID: 0}
@@ -108,6 +120,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8664886182806187378, guid: bade8dac86ee88a4eba154d69f4c9aff, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -139,7 +155,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: aeb757b6f2e824b46b030e6fa81efac9, type: 2}
   visibilityDistance: 15
 --- !u!65 &2350372007612686172
 BoxCollider:
@@ -160,8 +176,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.12280655, y: 0.04204898, z: 0.1259613}
+  m_Center: {x: 0.0012893677, y: 0.018491017, z: -0.0012245178}
 --- !u!54 &8311998220152881597
 Rigidbody:
   m_ObjectHideFlags: 0

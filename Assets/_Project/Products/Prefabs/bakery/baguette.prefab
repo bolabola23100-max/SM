@@ -17,6 +17,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4730245364737101865, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4730245364737101865, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4730245364737101865, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4730245364737101865, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.32048
       objectReference: {fileID: 0}
@@ -56,6 +68,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4730245364737101865, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7316500978425732351, guid: bde99f163d0ac1b469d8d2c6e2b611e2, type: 3}
       propertyPath: m_Name
       value: baguette
@@ -91,7 +107,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: cfaef03afd237ca43ad65dcc18cf062a, type: 2}
   visibilityDistance: 15
 --- !u!65 &8194405538780011377
 BoxCollider:
@@ -112,8 +128,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.4400921, y: 0.04664716, z: 0.091905594}
+  m_Center: {x: -0.0010728836, y: 0.020790108, z: 0.0019273758}
 --- !u!54 &1576736856911276956
 Rigidbody:
   m_ObjectHideFlags: 0

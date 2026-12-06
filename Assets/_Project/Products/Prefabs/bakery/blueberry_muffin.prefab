@@ -25,6 +25,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.32048
       objectReference: {fileID: 0}
@@ -63,6 +75,10 @@ PrefabInstance:
     - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -5238636908335404729, guid: 77bf850d18af33b439f04f5764219591, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -4142955198096015889, guid: 77bf850d18af33b439f04f5764219591, type: 3}
       propertyPath: m_CastShadows
@@ -147,7 +163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: fdb6147fcbeb9cd4c8baf837a5e084a1, type: 2}
   visibilityDistance: 15
 --- !u!65 &5606026221832183665
 BoxCollider:
@@ -168,8 +184,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.06618214, y: 0.07015614, z: 0.091905594}
+  m_Center: {x: 0.0023827553, y: 0.032544598, z: 0.0019273758}
 --- !u!54 &2413423763726328733
 Rigidbody:
   m_ObjectHideFlags: 0

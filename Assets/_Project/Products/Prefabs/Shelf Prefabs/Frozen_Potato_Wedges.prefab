@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -4012053585846532486, guid: 839036fca8b52364889ba6fe210d9507, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -4012053585846532486, guid: 839036fca8b52364889ba6fe210d9507, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -4012053585846532486, guid: 839036fca8b52364889ba6fe210d9507, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: -4012053585846532486, guid: 839036fca8b52364889ba6fe210d9507, type: 3}
       propertyPath: m_LocalPosition.x
@@ -156,4 +156,4 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.6620197, y: 0.87578475, z: 0.22844028}
-  m_Center: {x: 0.0011453629, y: 0.43733817, z: 0.014008999}
+  m_Center: {x: 0.0011453629, y: 0, z: 0.014008999}

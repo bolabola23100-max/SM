@@ -493,7 +493,7 @@ MonoBehaviour:
   rotationStep: 90
   playerCamera: {fileID: 0}
   placementCollider: {fileID: 3607357068634920578}
-  groundOffset: -0.02
+  groundOffset: -0.7
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
   wallClearance: 0.03
