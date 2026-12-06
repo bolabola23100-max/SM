@@ -13,6 +13,8 @@ public static class ProductIconsGenerator
     private const string IconFolder = "Assets/_Project/Products/Icons";
     private const int IconSize = 512;
     private const float CameraFov = 28f;
+    // Keep the preview camera isolated from the currently open game scene.
+    private const int PreviewLayer = 31;
 
     [MenuItem("Tools/Supermarket/Generate All Product Icons")]
     public static void GenerateAll()
@@ -137,6 +139,7 @@ public static class ProductIconsGenerator
 
             instance.name = data.productPrefab.name;
             instance.transform.position = Vector3.zero;
+            SetLayerRecursively(instance, PreviewLayer);
 
             Renderer[] renderers = instance.GetComponentsInChildren<Renderer>(true);
             Bounds bounds;
@@ -155,7 +158,7 @@ public static class ProductIconsGenerator
             camera.farClipPlane = 1000f;
             camera.allowHDR = true;
             camera.allowMSAA = true;
-            camera.cullingMask = ~0;
+            camera.cullingMask = 1 << PreviewLayer;
 
             AddDirectionalLight(previewScene, "ProductIconKeyLight", new Vector3(45f, -35f, 0f), 1.35f);
             AddDirectionalLight(previewScene, "ProductIconFillLight", new Vector3(25f, 145f, 0f), 0.65f);
@@ -227,6 +230,13 @@ public static class ProductIconsGenerator
             if (previewScene.IsValid())
                 EditorSceneManager.ClosePreviewScene(previewScene);
         }
+    }
+
+    private static void SetLayerRecursively(GameObject root, int layer)
+    {
+        root.layer = layer;
+        foreach (Transform child in root.transform)
+            SetLayerRecursively(child.gameObject, layer);
     }
 
     private static bool TryGetBounds(Renderer[] renderers, out Bounds bounds)
