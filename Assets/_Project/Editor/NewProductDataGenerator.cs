@@ -9,6 +9,7 @@ public static class NewProductDataGenerator
     private const string FridgePrefabFolder = "Assets/_Project/Products/Prefabs/Fridge";
     private const string BakeryDataFolder = "Assets/_Project/Products/Data/Bakery Data";
     private const string FridgeDataFolder = "Assets/_Project/Products/Data/Fridge Data";
+    private const string ProductDatabasePath = "Assets/_Project/Products/Data/ProductDatabase.asset";
 
     [MenuItem("Tools/Supermarket/Generate And Link Bakery And Fridge Data")]
     private static void GenerateAll()
@@ -22,9 +23,20 @@ public static class NewProductDataGenerator
         EnsureFolder(BakeryDataFolder);
         EnsureFolder(FridgeDataFolder);
 
-        int bakeryLinked = GenerateAndLinkFolder(BakeryPrefabFolder, BakeryDataFolder, ProductCategory.Bakery);
-        int fridgeLinked = GenerateAndLinkFolder(FridgePrefabFolder, FridgeDataFolder, ProductCategory.Fridge);
+        ProductDatabase database = AssetDatabase.LoadAssetAtPath<ProductDatabase>(ProductDatabasePath);
+        if (database == null)
+        {
+            EditorUtility.DisplayDialog(
+                "Product Database Missing",
+                $"Could not find ProductDatabase at: {ProductDatabasePath}",
+                "OK");
+            return;
+        }
 
+        int bakeryLinked = GenerateAndLinkFolder(BakeryPrefabFolder, BakeryDataFolder, ProductCategory.Bakery, database);
+        int fridgeLinked = GenerateAndLinkFolder(FridgePrefabFolder, FridgeDataFolder, ProductCategory.Fridge, database);
+
+        EditorUtility.SetDirty(database);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
@@ -34,7 +46,7 @@ public static class NewProductDataGenerator
             "OK");
     }
 
-    private static int GenerateAndLinkFolder(string prefabFolder, string dataFolder, ProductCategory category)
+    private static int GenerateAndLinkFolder(string prefabFolder, string dataFolder, ProductCategory category, ProductDatabase database)
     {
         if (!AssetDatabase.IsValidFolder(prefabFolder))
         {
@@ -79,6 +91,7 @@ public static class NewProductDataGenerator
             if (data.productHeight <= 0f) data.productHeight = 0.15f;
 
             EditorUtility.SetDirty(data);
+            AddToDatabase(database, data);
 
             // Assign this ProductData directly to the ProductItem stored in the prefab asset.
             GameObject prefabContents = PrefabUtility.LoadPrefabContents(prefabPath);
@@ -99,6 +112,32 @@ public static class NewProductDataGenerator
         }
 
         return linked;
+    }
+
+    private static void AddToDatabase(ProductDatabase database, ProductData data)
+    {
+        if (database == null || data == null)
+            return;
+
+        SerializedObject serializedDatabase = new SerializedObject(database);
+        SerializedProperty productsProperty = serializedDatabase.FindProperty("products");
+        if (productsProperty == null || !productsProperty.isArray)
+        {
+            Debug.LogError("[NewProductDataGenerator] ProductDatabase.products list was not found.");
+            return;
+        }
+
+        for (int i = 0; i < productsProperty.arraySize; i++)
+        {
+            if (productsProperty.GetArrayElementAtIndex(i).objectReferenceValue == data)
+                return;
+        }
+
+        int newIndex = productsProperty.arraySize;
+        productsProperty.InsertArrayElementAtIndex(newIndex);
+        productsProperty.GetArrayElementAtIndex(newIndex).objectReferenceValue = data;
+        serializedDatabase.ApplyModifiedProperties();
+        EditorUtility.SetDirty(database);
     }
 
     private static string ToDisplayName(string value)
