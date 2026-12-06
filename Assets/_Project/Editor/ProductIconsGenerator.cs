@@ -163,7 +163,8 @@ public static class ProductIconsGenerator
             camera.farClipPlane = 1000f;
             camera.allowHDR = true;
             camera.allowMSAA = true;
-            camera.cullingMask = 1 << PreviewLayer;
+            // The prefab is loaded in its own isolated preview scene, so render all its model layers.
+            // Do not restrict this to PreviewLayer: imported GLB child renderers may retain their source layer.
 
             AddDirectionalLight(previewScene, "ProductIconKeyLight", new Vector3(45f, -35f, 0f), 1.35f);
             AddDirectionalLight(previewScene, "ProductIconFillLight", new Vector3(25f, 145f, 0f), 0.65f);
@@ -192,6 +193,20 @@ public static class ProductIconsGenerator
             texture.ReadPixels(new Rect(0, 0, IconSize, IconSize), 0, 0);
             texture.Apply();
             RenderTexture.active = previous;
+
+            // Do not report success for a blank/transparent render. This catches camera/prefab visibility issues.
+            int visiblePixels = 0;
+            Color32[] pixels = texture.GetPixels32();
+            for (int p = 0; p < pixels.Length; p++)
+                if (pixels[p].a > 8) visiblePixels++;
+
+            if (visiblePixels < 100)
+            {
+                Debug.LogError("[Product Icons] Camera rendered no visible product pixels for " + data.name +
+                    ". Renderer count: " + renderers.Length + ", bounds: " + bounds +
+                    ". Check the imported GLB model hierarchy/materials.");
+                return false;
+            }
 
             string safeName = MakeSafeFileName(string.IsNullOrWhiteSpace(data.productId) ? data.name : data.productId);
             string assetPath = IconFolder + "/" + safeName + ".png";
