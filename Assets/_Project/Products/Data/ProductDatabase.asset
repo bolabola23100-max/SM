@@ -147,6 +147,32 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3169e64930ca6bd49803e8c9c900e3a0, type: 2}
   - {fileID: 11400000, guid: d81464788eac4a6408f6f2a783d1ed04, type: 2}
   - {fileID: 11400000, guid: 35a10a847c4ebd94db62aeba82cf55b3, type: 2}
+  - {fileID: 11400000, guid: 881a3a1697e431c41ad23c0836927a91, type: 2}
+  - {fileID: 11400000, guid: 33176ccba94acd147942f83e5a704f54, type: 2}
+  - {fileID: 11400000, guid: 29f5a63d296b8e54a98f4543a68ac4ee, type: 2}
+  - {fileID: 11400000, guid: b1ebf51000ef9454bbd67cfd25b6f66c, type: 2}
+  - {fileID: 11400000, guid: 2f207f854c715404dbf08b48dcbb8cc8, type: 2}
+  - {fileID: 11400000, guid: 1661c9173122b384f815c879419dede7, type: 2}
+  - {fileID: 11400000, guid: 7fed42e713dfa9a42a841939511bc57c, type: 2}
+  - {fileID: 11400000, guid: c555c7881f21ef1409dea4f7a81fd6e2, type: 2}
+  - {fileID: 11400000, guid: 61b699f7a24b6fc4d85fa2b03beb2532, type: 2}
+  - {fileID: 11400000, guid: cf07dd8a676afc745a4b03f3aa22f829, type: 2}
+  - {fileID: 11400000, guid: 21920b8de0d4e1b448729ea959fcd6be, type: 2}
+  - {fileID: 11400000, guid: c79403fbd26a35d4aacfc6c9f4ef2dee, type: 2}
+  - {fileID: 11400000, guid: 4e64dd60d146d4d4caca924179233df6, type: 2}
+  - {fileID: 11400000, guid: 458eb1cd39acfb5458feb52c500a2aaf, type: 2}
+  - {fileID: 11400000, guid: dddad5da6ecd5c245bab500bad1f14a5, type: 2}
+  - {fileID: 11400000, guid: e5d22bcc9835c1545a4c75542deb7ef0, type: 2}
+  - {fileID: 11400000, guid: 259a068786cc59843814101a7a53df3b, type: 2}
+  - {fileID: 11400000, guid: 62d61b808ab734243bda0312fc7b263a, type: 2}
+  - {fileID: 11400000, guid: dd7e3462ac86a3a41a31bf15cc3e7bf5, type: 2}
+  - {fileID: 11400000, guid: 378569db81baef54fb002f65766c728a, type: 2}
+  - {fileID: 11400000, guid: b7dcccc6d5e27d547b3d4f676ed40cbc, type: 2}
+  - {fileID: 11400000, guid: 230c36c0f591aa241b1f58dee822dcfd, type: 2}
+  - {fileID: 11400000, guid: da780739d90ff624494320a36d734d89, type: 2}
+  - {fileID: 11400000, guid: ab713a32dfd3de94bbf80410845d1265, type: 2}
+  - {fileID: 11400000, guid: 39ef0ed0b47262447b2c4392626f82a3, type: 2}
+  - {fileID: 11400000, guid: af620811532ef5043a94992b6c93d7c1, type: 2}
   sellPriceOverrides:
   - productId: skimmed_milk_carton_1l
     price: 43
