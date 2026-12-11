@@ -36,6 +36,7 @@ public class ShelfPlacement : MonoBehaviour
     [Header("Placement Collision Tags")]
     [SerializeField] private string wallTag = "ShelfWall";
     [SerializeField] private string furnitureTag = "Furniture";
+    [SerializeField] private string cashierTag = "Cashier";
 
     private sealed class ProductPose { public Transform product; public Vector3 localPosition; public Quaternion localRotation; public Rigidbody body; public bool wasKinematic; public bool usedGravity; }
     private readonly List<ProductPose> heldProducts = new List<ProductPose>();
@@ -163,7 +164,8 @@ public class ShelfPlacement : MonoBehaviour
                 // Movement collision only reacts to explicitly tagged walls and furniture.
                 bool isWall = HasTagInParents(hit.transform, wallTag);
                 bool isFurniture = HasTagInParents(hit.transform, furnitureTag);
-                if (!isWall && !isFurniture)
+                bool isCashier = HasTagInParents(hit.transform, cashierTag);
+                if (!isWall && !isFurniture && !isCashier)
                     continue;
 
                 if (hitInfo.distance < nearestDistance)
