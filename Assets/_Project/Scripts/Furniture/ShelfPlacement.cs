@@ -33,6 +33,9 @@ public class ShelfPlacement : MonoBehaviour
     private NavMeshObstacle navMeshObstacle;
     private readonly RaycastHit[] movementHits = new RaycastHit[32];
     [SerializeField, Min(0f)] private float wallClearance = 0.03f;
+    [Header("Placement Collision Tags")]
+    [SerializeField] private string wallTag = "ShelfWall";
+    [SerializeField] private string furnitureTag = "Furniture";
 
     private sealed class ProductPose { public Transform product; public Vector3 localPosition; public Quaternion localRotation; public Rigidbody body; public bool wasKinematic; public bool usedGravity; }
     private readonly List<ProductPose> heldProducts = new List<ProductPose>();
@@ -157,6 +160,12 @@ public class ShelfPlacement : MonoBehaviour
                     hitInfo.normal.y > 0.65f)
                     continue;
 
+                // Movement collision only reacts to explicitly tagged walls and furniture.
+                bool isWall = HasTagInParents(hit.transform, wallTag);
+                bool isFurniture = HasTagInParents(hit.transform, furnitureTag);
+                if (!isWall && !isFurniture)
+                    continue;
+
                 if (hitInfo.distance < nearestDistance)
                 {
                     nearestDistance = hitInfo.distance;
@@ -197,10 +206,16 @@ public class ShelfPlacement : MonoBehaviour
 
     private bool HasFloorTagInParents(Transform target)
     {
+        return HasTagInParents(target, "ShelfFloor");
+    }
+
+    private bool HasTagInParents(Transform target, string tag)
+    {
+        if (string.IsNullOrEmpty(tag)) return false;
         Transform current = target;
         while (current != null)
         {
-            if (current.CompareTag("ShelfFloor"))
+            if (current.CompareTag(tag))
                 return true;
             current = current.parent;
         }
