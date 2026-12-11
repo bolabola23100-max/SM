@@ -13,9 +13,25 @@ PrefabInstance:
       value: Ranch_Dressing
       objectReference: {fileID: 0}
     - target: {fileID: -6504744223727826066, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6504744223727826066, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -6504744223727826066, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 52cf47d303dfe2e48ba5ee4dd844ba0b, type: 2}
+    - target: {fileID: -2663819333659866629, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2663819333659866629, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -859594921456772800, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.25556
@@ -56,8 +72,100 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3078192650728289335, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3078192650728289335, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5778369635834693957, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5778369635834693957, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: -6562817532800046525, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7087769350665177884}
+    - targetCorrespondingSourceObject: {fileID: -6562817532800046525, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -2110280833738545580}
+    - targetCorrespondingSourceObject: {fileID: -6562817532800046525, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4366666740713098746}
   m_SourcePrefab: {fileID: -8037938140082288066, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+--- !u!1 &8186358914149706044 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -6562817532800046525, guid: 1cd3aa16690104d4a9b1f4dbc1bfac14, type: 3}
+  m_PrefabInstance: {fileID: 6158666127670084479}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &7087769350665177884
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8186358914149706044}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-2110280833738545580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8186358914149706044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProductItem
+  data: {fileID: 0}
+  visibilityDistance: 15
+--- !u!54 &4366666740713098746
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8186358914149706044}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
