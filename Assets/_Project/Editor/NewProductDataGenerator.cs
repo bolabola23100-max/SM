@@ -7,6 +7,7 @@ public static class NewProductDataGenerator
 {
     private const string BakeryPrefabFolder = "Assets/_Project/Products/Prefabs/bakery";
     private const string FridgePrefabFolder = "Assets/_Project/Products/Prefabs/Fridge";
+    private const string Fridge1PrefabFolder = "Assets/_Project/Products/Prefabs/fridge1";
     private const string BakeryDataFolder = "Assets/_Project/Products/Data/Bakery Data";
     private const string FridgeDataFolder = "Assets/_Project/Products/Data/Fridge Data";
     private const string ProductDatabasePath = "Assets/_Project/Products/Data/ProductDatabase.asset";
@@ -35,6 +36,7 @@ public static class NewProductDataGenerator
 
         int bakeryLinked = GenerateAndLinkFolder(BakeryPrefabFolder, BakeryDataFolder, ProductCategory.Bakery, database);
         int fridgeLinked = GenerateAndLinkFolder(FridgePrefabFolder, FridgeDataFolder, ProductCategory.Fridge, database);
+        int fridge1Linked = GenerateAndLinkFolder(Fridge1PrefabFolder, FridgeDataFolder, ProductCategory.Fridge, database);
 
         EditorUtility.SetDirty(database);
         AssetDatabase.SaveAssets();
@@ -42,7 +44,7 @@ public static class NewProductDataGenerator
 
         EditorUtility.DisplayDialog(
             "Product Data Complete",
-            $"Bakery linked: {bakeryLinked}\nFridge linked: {fridgeLinked}\n\nEach ProductData references its prefab, and each prefab's ProductItem references its ProductData.",
+            $"Bakery linked: {bakeryLinked}\nFridge linked: {fridgeLinked}\nFridge1 linked: {fridge1Linked}\n\nEach ProductData references its prefab, and each prefab's ProductItem references its ProductData.",
             "OK");
     }
 
