@@ -15,6 +15,7 @@ TagManager:
   - Product
   - ShelfFloor
   - ShelfWall
+  - Cashier
   - ShelfZone
   - Checkout
   - TrashBin
