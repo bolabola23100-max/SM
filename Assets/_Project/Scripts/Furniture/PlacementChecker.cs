@@ -18,7 +18,7 @@ public class PlacementChecker : MonoBehaviour
     [Tooltip("Only this tag blocks furniture placement as other furniture.")]
     public string furnitureTag = "Furniture";
     [Tooltip("Cashier counters/checkout stations also block furniture placement.")]
-    public string cashierTag = "Cashier";
+    public string checkoutTag = "Checkout";
     [Range(0.5f, 0.99f)] public float floorSampleInset = 0.88f;
     [Range(0.5f, 1f)] public float minimumFloorNormalY = 0.65f;
     public float floorRayStartOffset = 0.35f;
@@ -167,8 +167,8 @@ public class PlacementChecker : MonoBehaviour
                 // Ignore all objects except explicitly tagged walls and furniture.
                 bool isWall = !string.IsNullOrEmpty(wallTag) && HasTagInParents(hit.transform, wallTag);
                 bool isFurniture = !string.IsNullOrEmpty(furnitureTag) && HasTagInParents(hit.transform, furnitureTag);
-                bool isCashier = !string.IsNullOrEmpty(cashierTag) && HasTagInParents(hit.transform, cashierTag);
-                if (!isWall && !isFurniture && !isCashier)
+                bool isCheckout = !string.IsNullOrEmpty(checkoutTag) && HasTagInParents(hit.transform, checkoutTag);
+                if (!isWall && !isFurniture && !isCheckout)
                     continue;
 
                 if (IsActuallyOverlapping(ownCollider, hit))
