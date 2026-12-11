@@ -1209,8 +1209,12 @@ PrefabInstance:
       value: 0.8409
       objectReference: {fileID: 0}
     - target: {fileID: -1900702475468222558, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.838
+      objectReference: {fileID: 0}
+    - target: {fileID: -1900702475468222558, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.831
+      value: 0.782
       objectReference: {fileID: 0}
     - target: {fileID: -1670140549516061931, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
       propertyPath: m_CastShadows
@@ -1411,6 +1415,18 @@ PrefabInstance:
     - target: {fileID: -582335002879685891, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -580195873197401279, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.09036125
+      objectReference: {fileID: 0}
+    - target: {fileID: -580195873197401279, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.09036125
+      objectReference: {fileID: 0}
+    - target: {fileID: -580195873197401279, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.09036125
       objectReference: {fileID: 0}
     - target: {fileID: -580195873197401279, guid: 8e07ed1134241ce49a0d5f3d1fec823c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3227,8 +3243,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.5194988, y: 1.0483739, z: 1.6957722}
+  m_Center: {x: -0.07336044, y: 0.78400946, z: -0.005291939}
 --- !u!114 &-3561527415839474551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3241,7 +3257,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: a74e14ee32dd74d40ac3d3b123e603d2, type: 2}
   visibilityDistance: 15
 --- !u!54 &5205405349501928390
 Rigidbody:

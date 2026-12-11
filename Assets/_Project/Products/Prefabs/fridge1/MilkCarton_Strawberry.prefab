@@ -32,6 +32,30 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.89966214
+      objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.3351176
+      objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.26222765
+      objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.097677894
+      objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 40.86
+      objectReference: {fileID: 0}
+    - target: {fileID: -7633466766598978668, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 32.5
+      objectReference: {fileID: 0}
     - target: {fileID: -7169931377175481881, guid: a98833924fa617e48af033f328a34680, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -128,6 +152,18 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -375587515674294307, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.96004987
+      objectReference: {fileID: 0}
+    - target: {fileID: -375587515674294307, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.27982908
+      objectReference: {fileID: 0}
+    - target: {fileID: -375587515674294307, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 32.5
+      objectReference: {fileID: 0}
     - target: {fileID: 4282121771209490, guid: a98833924fa617e48af033f328a34680, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -191,6 +227,18 @@ PrefabInstance:
     - target: {fileID: 2431600591254097684, guid: a98833924fa617e48af033f328a34680, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2756705745031326884, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.14851485
+      objectReference: {fileID: 0}
+    - target: {fileID: 2756705745031326884, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.14851485
+      objectReference: {fileID: 0}
+    - target: {fileID: 2756705745031326884, guid: a98833924fa617e48af033f328a34680, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.14851485
       objectReference: {fileID: 0}
     - target: {fileID: 2756705745031326884, guid: a98833924fa617e48af033f328a34680, type: 3}
       propertyPath: m_LocalPosition.x
@@ -346,8 +394,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.7934141, y: 2.0880275, z: 0.81575394}
+  m_Center: {x: 0.033230305, y: 1.0455854, z: 0.016788483}
 --- !u!114 &8122450204250381299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -360,7 +408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 7e6fda40a61aded40b0be264b128ba8e, type: 2}
   visibilityDistance: 15
 --- !u!54 &572330964612673614
 Rigidbody:

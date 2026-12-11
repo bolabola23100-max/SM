@@ -177,6 +177,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -2337657490616933312, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.2303151
+      objectReference: {fileID: 0}
+    - target: {fileID: -2337657490616933312, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2303151
+      objectReference: {fileID: 0}
+    - target: {fileID: -2337657490616933312, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.2303151
+      objectReference: {fileID: 0}
+    - target: {fileID: -2337657490616933312, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.25556
       objectReference: {fileID: 0}
@@ -251,6 +263,18 @@ PrefabInstance:
     - target: {fileID: 1093500997046758294, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1810499765309181295, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.80535966
+      objectReference: {fileID: 0}
+    - target: {fileID: 1810499765309181295, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.59278655
+      objectReference: {fileID: 0}
+    - target: {fileID: 1810499765309181295, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 72.71
       objectReference: {fileID: 0}
     - target: {fileID: 1852497037620243578, guid: 5a429786a0277bf4e98f74cfeb5cbea1, type: 3}
       propertyPath: m_CastShadows
@@ -394,8 +418,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.08738232, y: 0.27038226, z: 0.10063553}
+  m_Center: {x: 0.004632473, y: 0.11019112, z: -0.0006313324}
 --- !u!114 &6730902358178728487
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -408,7 +432,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: e4b4dc2eaa06e164bbbec5b01f28dfd1, type: 2}
   visibilityDistance: 15
 --- !u!54 &779693524120579291
 Rigidbody:

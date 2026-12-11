@@ -391,6 +391,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Single_Fridge
       objectReference: {fileID: 0}
+    - target: {fileID: -1042654069244566141, guid: a39acf30fbd369a4d8922aec2dddc074, type: 3}
+      propertyPath: m_TagString
+      value: Furniture
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

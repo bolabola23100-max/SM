@@ -410,10 +410,13 @@ MonoBehaviour:
     m_Bits: 4294967295
   floorTag: ShelfFloor
   wallTag: ShelfWall
-  checkInterval: 0.2
   floorSampleInset: 0.85
+  minimumFloorNormalY: 0.65
   floorRayStartOffset: 0.25
   floorRayExtraDistance: 3
+  checkInterval: 0.2
+  stableChecksRequired: 2
+  collisionPadding: 0.015
   overlapInset: 0.96
 --- !u!114 &88181369221919024
 MonoBehaviour:
@@ -432,6 +435,9 @@ MonoBehaviour:
   rotationStep: 90
   playerCamera: {fileID: 0}
   placementCollider: {fileID: 8334971915201808721}
+  groundOffset: -0.02
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  wallClearance: 0.03
   outlineWidth: 0.025
+  maxSlideIterations: 3

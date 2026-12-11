@@ -3114,6 +3114,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Desktop_Computer
       objectReference: {fileID: 0}
+    - target: {fileID: 2639640418026843025, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
+      propertyPath: m_TagString
+      value: Furniture
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 2782241442384377268, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}

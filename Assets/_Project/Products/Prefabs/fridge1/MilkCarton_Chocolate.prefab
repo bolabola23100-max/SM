@@ -56,6 +56,30 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.89966214
+      objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.3351176
+      objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.26222765
+      objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.097677894
+      objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 40.86
+      objectReference: {fileID: 0}
+    - target: {fileID: -4082477322523269198, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 32.5
+      objectReference: {fileID: 0}
     - target: {fileID: -3091956205271809572, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -159,6 +183,18 @@ PrefabInstance:
     - target: {fileID: 935588629676452021, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
       propertyPath: m_ReceiveShadows
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2086461419832972963, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.14851485
+      objectReference: {fileID: 0}
+    - target: {fileID: 2086461419832972963, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.14851485
+      objectReference: {fileID: 0}
+    - target: {fileID: 2086461419832972963, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.14851485
       objectReference: {fileID: 0}
     - target: {fileID: 2086461419832972963, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -272,6 +308,18 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6200704288591508657, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.96004987
+      objectReference: {fileID: 0}
+    - target: {fileID: 6200704288591508657, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.27982908
+      objectReference: {fileID: 0}
+    - target: {fileID: 6200704288591508657, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 32.5
+      objectReference: {fileID: 0}
     - target: {fileID: 6254531223861754032, guid: 5f16fdf565c42fe4487b8490b6b503eb, type: 3}
       propertyPath: m_Name
       value: MilkCarton_Chocolate
@@ -346,8 +394,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.7934141, y: 2.0880275, z: 0.81575394}
+  m_Center: {x: 0.033230305, y: 1.0455854, z: 0.016788483}
 --- !u!114 &2299860040174804033
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -360,7 +408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 4e56fa0e56dff6749960924be6d7cc67, type: 2}
   visibilityDistance: 15
 --- !u!54 &6303287095526138278
 Rigidbody:

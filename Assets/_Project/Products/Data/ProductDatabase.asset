@@ -173,6 +173,28 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ab713a32dfd3de94bbf80410845d1265, type: 2}
   - {fileID: 11400000, guid: 39ef0ed0b47262447b2c4392626f82a3, type: 2}
   - {fileID: 11400000, guid: af620811532ef5043a94992b6c93d7c1, type: 2}
+  - {fileID: 11400000, guid: e4b4dc2eaa06e164bbbec5b01f28dfd1, type: 2}
+  - {fileID: 11400000, guid: cebc2a43f958e05489236b3129e5e188, type: 2}
+  - {fileID: 11400000, guid: 6ccbd18b7efb6f947ac098472047dcac, type: 2}
+  - {fileID: 11400000, guid: 11aa320263e2bba4c9051ae55bdf5cd5, type: 2}
+  - {fileID: 11400000, guid: 5fd090abc54014b49841c17d0a07590b, type: 2}
+  - {fileID: 11400000, guid: 84b2d3464e7cbaf49a8ccdb79636c55c, type: 2}
+  - {fileID: 11400000, guid: 98808da5926c9dc4d9c1e6d6200c5b15, type: 2}
+  - {fileID: 11400000, guid: 21d155c17858cde4eb55dd9d1535aff6, type: 2}
+  - {fileID: 11400000, guid: 9e5d41a99e15b394693ade81fcbdd479, type: 2}
+  - {fileID: 11400000, guid: 7073d9ce91af3034189a70272874500b, type: 2}
+  - {fileID: 11400000, guid: 4e56fa0e56dff6749960924be6d7cc67, type: 2}
+  - {fileID: 11400000, guid: b1e80569eac996f4a8556ca3b706b186, type: 2}
+  - {fileID: 11400000, guid: 808f398902174234cbed79014d7bc8e6, type: 2}
+  - {fileID: 11400000, guid: 92f5ae9276f42644da9163f89c3cae46, type: 2}
+  - {fileID: 11400000, guid: 7e6fda40a61aded40b0be264b128ba8e, type: 2}
+  - {fileID: 11400000, guid: b379624e841802445b2dc1b8cba17ca9, type: 2}
+  - {fileID: 11400000, guid: df631d58ab7bcf046b31d03e9a58b5ce, type: 2}
+  - {fileID: 11400000, guid: e6fc21b0d1cb5774d92958ba1ec95a92, type: 2}
+  - {fileID: 11400000, guid: acdcf2483fef60249ab1926b93f0d66c, type: 2}
+  - {fileID: 11400000, guid: a74e14ee32dd74d40ac3d3b123e603d2, type: 2}
+  - {fileID: 11400000, guid: b7a78f691d6316f4a9cbfcedf7b2bc5d, type: 2}
+  - {fileID: 11400000, guid: a614fc375c2904f49a2224d948b8f04c, type: 2}
   sellPriceOverrides:
   - productId: skimmed_milk_carton_1l
     price: 43

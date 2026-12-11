@@ -229,6 +229,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: freezer
       objectReference: {fileID: 0}
+    - target: {fileID: 6156902042414624892, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
+      propertyPath: m_TagString
+      value: Furniture
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

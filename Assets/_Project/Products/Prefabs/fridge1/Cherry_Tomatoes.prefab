@@ -745,6 +745,18 @@ PrefabInstance:
       value: -0.032355
       objectReference: {fileID: 0}
     - target: {fileID: -1255424154108500809, guid: a0e3a8143fbd6af42875b62cdac7113d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.7437999
+      objectReference: {fileID: 0}
+    - target: {fileID: -1255424154108500809, guid: a0e3a8143fbd6af42875b62cdac7113d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.7437999
+      objectReference: {fileID: 0}
+    - target: {fileID: -1255424154108500809, guid: a0e3a8143fbd6af42875b62cdac7113d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.7437999
+      objectReference: {fileID: 0}
+    - target: {fileID: -1255424154108500809, guid: a0e3a8143fbd6af42875b62cdac7113d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -13.25556
       objectReference: {fileID: 0}
@@ -1886,8 +1898,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 0.17639256, y: 0.13818893, z: 0.17703056}
+  m_Center: {x: -0.0021595955, y: 0.04409446, z: 0.00036907196}
 --- !u!114 &6937716516133098990
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1900,7 +1912,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a2f3e1c8b7d4a5f9c0e1b2d3a4f5c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProductItem
-  data: {fileID: 0}
+  data: {fileID: 11400000, guid: 98808da5926c9dc4d9c1e6d6200c5b15, type: 2}
   visibilityDistance: 15
 --- !u!54 &-2398283280206409026
 Rigidbody:

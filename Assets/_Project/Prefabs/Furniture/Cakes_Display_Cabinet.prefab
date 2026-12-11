@@ -387,6 +387,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Cakes_Display_Cabinet
       objectReference: {fileID: 0}
+    - target: {fileID: 8919934127225428127, guid: 531f5db85c0281c40a9a16836982cfcd, type: 3}
+      propertyPath: m_TagString
+      value: Furniture
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

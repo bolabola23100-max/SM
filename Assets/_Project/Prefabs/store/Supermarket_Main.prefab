@@ -29277,6 +29277,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8d1cbaff4abd17e4f875e2c11095e0f3, type: 2}
+    - target: {fileID: -2038791029159963776, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
+      propertyPath: m_TagString
+      value: ShelfWall
+      objectReference: {fileID: 0}
     - target: {fileID: -1423232497636850320, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
       propertyPath: m_LocalScale.x
       value: 9.578535
@@ -29297,6 +29301,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 927230399746367263, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
+      propertyPath: m_TagString
+      value: ShelfWall
+      objectReference: {fileID: 0}
     - target: {fileID: 1107962080753710482, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -29305,6 +29313,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 8d1cbaff4abd17e4f875e2c11095e0f3, type: 2}
+    - target: {fileID: 2213770712195702193, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
+      propertyPath: m_TagString
+      value: ShelfWall
+      objectReference: {fileID: 0}
     - target: {fileID: 2214240391616404838, guid: 22d6743db2dddae47a29ad6193862643, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.3

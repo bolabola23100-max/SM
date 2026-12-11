@@ -37,6 +37,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1115239173643881196, guid: b5d0db7c618dc9d4c82098c71b1f08fd, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.3636367
+      objectReference: {fileID: 0}
+    - target: {fileID: 1115239173643881196, guid: b5d0db7c618dc9d4c82098c71b1f08fd, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.3636367
+      objectReference: {fileID: 0}
+    - target: {fileID: 1115239173643881196, guid: b5d0db7c618dc9d4c82098c71b1f08fd, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.3636367
+      objectReference: {fileID: 0}
+    - target: {fileID: 1115239173643881196, guid: b5d0db7c618dc9d4c82098c71b1f08fd, type: 3}
       propertyPath: m_LocalPosition.x
       value: -12.926151
       objectReference: {fileID: 0}

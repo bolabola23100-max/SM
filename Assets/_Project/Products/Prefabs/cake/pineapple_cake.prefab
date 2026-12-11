@@ -101,6 +101,18 @@ PrefabInstance:
       value: pineapple_cake
       objectReference: {fileID: 0}
     - target: {fileID: 2160358926787526737, guid: ccbba734ebd7c8e44a4e59a45e8e0429, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6944457
+      objectReference: {fileID: 0}
+    - target: {fileID: 2160358926787526737, guid: ccbba734ebd7c8e44a4e59a45e8e0429, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.6944457
+      objectReference: {fileID: 0}
+    - target: {fileID: 2160358926787526737, guid: ccbba734ebd7c8e44a4e59a45e8e0429, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.6944457
+      objectReference: {fileID: 0}
+    - target: {fileID: 2160358926787526737, guid: ccbba734ebd7c8e44a4e59a45e8e0429, type: 3}
       propertyPath: m_LocalPosition.x
       value: -12.926151
       objectReference: {fileID: 0}

@@ -18,15 +18,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7597262617334069661, guid: 4d074e61fc804424f9d5d9f79e1eadf7, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.3
+      value: 0.3947369
       objectReference: {fileID: 0}
     - target: {fileID: 7597262617334069661, guid: 4d074e61fc804424f9d5d9f79e1eadf7, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.3
+      value: 0.3947369
       objectReference: {fileID: 0}
     - target: {fileID: 7597262617334069661, guid: 4d074e61fc804424f9d5d9f79e1eadf7, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.3
+      value: 0.3947369
       objectReference: {fileID: 0}
     - target: {fileID: 7597262617334069661, guid: 4d074e61fc804424f9d5d9f79e1eadf7, type: 3}
       propertyPath: m_LocalPosition.x
