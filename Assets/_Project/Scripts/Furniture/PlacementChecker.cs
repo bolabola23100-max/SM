@@ -7,13 +7,16 @@ public class PlacementChecker : MonoBehaviour
     public ShelfPlacement shelf;
 
     [Header("Detection")]
-    [Tooltip("Layers that block furniture placement. Walkable floor surfaces are ignored automatically.")]
+    [Tooltip("Only colliders tagged ShelfWall or Furniture block placement. Other tags are ignored.")]
     public LayerMask blockingLayers = ~0;
 
     [Header("Surface Detection")]
-    [Tooltip("Optional tag for floor objects. Untagged walkable floors (including the silver expansion floor) are also accepted.")]
+    [Tooltip("Furniture must be supported by colliders with this exact tag.")]
     public string floorTag = "ShelfFloor";
+    [Tooltip("Only this tag blocks furniture placement as a wall.")]
     public string wallTag = "ShelfWall";
+    [Tooltip("Only this tag blocks furniture placement as other furniture.")]
+    public string furnitureTag = "Furniture";
     [Range(0.5f, 0.99f)] public float floorSampleInset = 0.88f;
     [Range(0.5f, 1f)] public float minimumFloorNormalY = 0.65f;
     public float floorRayStartOffset = 0.35f;
@@ -159,16 +162,10 @@ public class PlacementChecker : MonoBehaviour
                 if (hit == null || IsPartOfFurniture(hit.transform) || floorColliders.Contains(hit))
                     continue;
 
-                if (!string.IsNullOrEmpty(wallTag) && HasTagInParents(hit.transform, wallTag))
-                {
-                    if (IsActuallyOverlapping(ownCollider, hit))
-                        return false;
-                    continue;
-                }
-
-                // Ignore floor slabs below the furniture, then use Unity's exact collider
-                // penetration test instead of an expanded axis-aligned bounds test.
-                if (IsBelowFurnitureBase(hit, ownBounds))
+                // Ignore all objects except explicitly tagged walls and furniture.
+                bool isWall = !string.IsNullOrEmpty(wallTag) && HasTagInParents(hit.transform, wallTag);
+                bool isFurniture = !string.IsNullOrEmpty(furnitureTag) && HasTagInParents(hit.transform, furnitureTag);
+                if (!isWall && !isFurniture)
                     continue;
 
                 if (IsActuallyOverlapping(ownCollider, hit))
@@ -210,11 +207,9 @@ public class PlacementChecker : MonoBehaviour
 
                 bool taggedFloor = !string.IsNullOrEmpty(floorTag) &&
                                    HasTagInParents(hit.collider.transform, floorTag);
-                bool walkableSurface = hit.normal.y >= minimumFloorNormalY;
 
-                // Accept the tagged floor OR any upward-facing walkable surface.
-                // This allows the untagged silver floor in the expansion to be used.
-                if (!taggedFloor && !walkableSurface)
+                // Only explicitly tagged floor surfaces support furniture.
+                if (!taggedFloor || hit.normal.y < minimumFloorNormalY)
                     continue;
 
                 if (hit.distance < nearestDistance)
