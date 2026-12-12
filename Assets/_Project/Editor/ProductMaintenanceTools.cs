@@ -136,7 +136,7 @@ public class ProductMaintenanceTools : EditorWindow
                 for (int i = products.arraySize - 1; i >= 0; i--)
                 {
                     ProductData entry = products.GetArrayElementAtIndex(i).objectReferenceValue as ProductData;
-                    if (entry != null && orphanObjects.Contains(entry))
+                    if (entry == null || orphanObjects.Contains(entry))
                     {
                         products.DeleteArrayElementAtIndex(i);
                         if (i < products.arraySize &&
