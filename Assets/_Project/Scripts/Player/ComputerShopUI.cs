@@ -482,7 +482,34 @@ public class ComputerShopUI : MonoBehaviour
             return;
         }
 
-        CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f), new Vector2(0.975f, 0.76f),
+        if (selectedExpansionType == ExpansionManager.ExpansionType.Storage)
+        {
+            if (!expansionManager.StorageUnlocked)
+            {
+                CreatePanel(contentArea, "StorageUnlockPanel", new Vector2(0.5f, 0.47f),
+                    new Vector2(0.08f, 0.22f), new Vector2(0.92f, 0.68f),
+                    new Color(0.91f, 0.94f, 0.96f, 1f));
+
+                CreateText(contentArea, "UNLOCK THE STORAGE", 27, FontStyle.Bold,
+                    new Vector2(0.12f, 0.53f), new Vector2(0.88f, 0.64f),
+                    TextAnchor.MiddleCenter, ink);
+                CreateText(contentArea, "Pay $800 once to access the storage room and its 23 expansions.",
+                    19, FontStyle.Normal, new Vector2(0.14f, 0.40f), new Vector2(0.86f, 0.53f),
+                    TextAnchor.MiddleCenter, muted);
+                Button unlockButton = CreateButton(contentArea, "UNLOCK STORAGE - $800",
+                    new Vector2(0.28f, 0.27f), new Vector2(0.72f, 0.39f),
+                    green, Color.white, null, 20);
+                unlockButton.onClick.AddListener(PurchaseStorageUnlock);
+                return;
+            }
+
+            CreateButton(contentArea, expansionManager.IsStorageDoorOpen ? "CLOSE STORAGE DOOR" : "OPEN STORAGE DOOR",
+                new Vector2(0.20f, 0.695f), new Vector2(0.80f, 0.765f),
+                green, Color.white, ToggleStorageDoor, 18);
+        }
+
+        CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f),
+            new Vector2(0.975f, selectedExpansionType == ExpansionManager.ExpansionType.Storage ? 0.68f : 0.76f),
             out RectTransform listContent);
 
         int visibleCount = 0;
@@ -546,6 +573,30 @@ public class ComputerShopUI : MonoBehaviour
         ClearContent();
         BuildExpansionPage();
         SetStatus(string.Empty);
+    }
+
+    private void PurchaseStorageUnlock()
+    {
+        if (expansionManager == null) return;
+        if (expansionManager.PurchaseStorageUnlock(out string message))
+        {
+            SetStatus(message);
+            ClearContent();
+            BuildExpansionPage();
+        }
+        else SetStatus(message);
+    }
+
+    private void ToggleStorageDoor()
+    {
+        if (expansionManager == null) return;
+        if (expansionManager.ToggleStorageDoor(out string message))
+        {
+            SetStatus(message);
+            ClearContent();
+            BuildExpansionPage();
+        }
+        else SetStatus(message);
     }
 
     private void PurchaseExpansion(ExpansionManager.Expansion expansion, Button purchaseButton)
