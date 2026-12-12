@@ -45,11 +45,11 @@ public class ExpansionManager : MonoBehaviour
     {
         expansions.Clear();
         int supermarketLinked = LinkSections(GameObject.Find("Supermarket_Main")?.transform, 60, ExpansionType.Supermarket, "", "Expansion ", 250f);
-        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 21, ExpansionType.Storage, "Storage_", "Storage Expansion ", 400f);
+        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 23, ExpansionType.Storage, "Storage_", "Storage Expansion ", 400f, true);
         Debug.Log($"[ExpansionManager] Linked {supermarketLinked}/60 supermarket sections and {storageLinked}/21 storage sections.");
     }
 
-    private int LinkSections(Transform root, int count, ExpansionType type, string idPrefix, string displayPrefix, float basePrice)
+    private int LinkSections(Transform root, int count, ExpansionType type, string idPrefix, string displayPrefix, float basePrice, bool usePlainNumberNames = false)
     {
         if (root == null)
         {
@@ -60,7 +60,7 @@ public class ExpansionManager : MonoBehaviour
         int linked = 0;
         for (int i = 1; i <= count; i++)
         {
-            string sectionName = "1_" + i;
+            string sectionName = usePlainNumberNames ? i.ToString() : "1_" + i;
             Transform section = FindChildByExactName(root, sectionName);
             if (section == null)
             {
