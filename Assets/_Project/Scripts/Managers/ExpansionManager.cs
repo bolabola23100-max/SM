@@ -11,6 +11,24 @@ public class ExpansionManager : MonoBehaviour
     [SerializeField] private NavMeshSurface navMeshSurface;
     private bool navMeshRebuildQueued;
 
+    [Header("Storage Unlock & Door")]
+    [SerializeField, Min(0)] private float storageUnlockPrice = 800f;
+    [SerializeField] private Transform leftDoorHingePivot;
+    [SerializeField] private Transform rightDoorHingePivot;
+    [SerializeField, Min(0.1f)] private float doorAnimationDuration = 0.8f;
+
+    private const float LeftDoorOpenAngle = 170f;
+    private const float RightDoorOpenAngle = -170f;
+    private bool storageUnlocked;
+    private bool storageDoorOpen;
+    private Quaternion leftDoorClosedRotation;
+    private Quaternion rightDoorClosedRotation;
+    private Coroutine doorAnimation;
+
+    public bool StorageUnlocked => storageUnlocked;
+    public bool IsStorageDoorOpen => storageDoorOpen;
+    public float StorageUnlockPrice => storageUnlockPrice;
+
     public enum ExpansionType { Supermarket, Storage }
 
     [Serializable]
@@ -37,6 +55,9 @@ public class ExpansionManager : MonoBehaviour
     private void Awake()
     {
         purchased.Clear();
+        storageUnlocked = false; // Session-only, like expansion purchases.
+        storageDoorOpen = false;
+        AutoFindStorageDoorPivots();
         AutoCreateExpansionsFromSections();
         ApplyState();
     }
@@ -110,6 +131,86 @@ public class ExpansionManager : MonoBehaviour
     }
 
     public bool IsPurchased(Expansion e) => e != null && !string.IsNullOrWhiteSpace(e.id) && purchased.Contains(e.id);
+    
+    private void AutoFindStorageDoorPivots()
+    {
+        Transform storageRoot = GameObject.Find("Storage")?.transform;
+        if (storageRoot == null) return;
+
+        if (leftDoorHingePivot == null)
+            leftDoorHingePivot = FindChildByExactName(storageRoot, "Left_Door_Hinge_Pivot");
+        if (rightDoorHingePivot == null)
+            rightDoorHingePivot = FindChildByExactName(storageRoot, "Right_Door_Hinge_Pivot");
+
+        if (leftDoorHingePivot != null) leftDoorClosedRotation = leftDoorHingePivot.localRotation;
+        if (rightDoorHingePivot != null) rightDoorClosedRotation = rightDoorHingePivot.localRotation;
+
+        if (leftDoorHingePivot == null || rightDoorHingePivot == null)
+            Debug.LogWarning("[ExpansionManager] Storage door hinge pivots were not found. Check the exact names under Storage.");
+    }
+
+    public bool PurchaseStorageUnlock(out string message)
+    {
+        if (storageUnlocked) { message = "Storage is already unlocked."; return false; }
+        if (MoneyManager.Instance == null) { message = "Money Manager not found."; return false; }
+        if (!MoneyManager.Instance.TrySpend(storageUnlockPrice, "Unlock Storage", "Expansion"))
+        {
+            message = "Not enough money to unlock storage.";
+            return false;
+        }
+
+        storageUnlocked = true;
+        message = "Storage unlocked!";
+        return true;
+    }
+
+    public bool ToggleStorageDoor(out string message)
+    {
+        if (!storageUnlocked) { message = "Unlock storage first."; return false; }
+        if (leftDoorHingePivot == null || rightDoorHingePivot == null)
+        {
+            AutoFindStorageDoorPivots();
+            if (leftDoorHingePivot == null || rightDoorHingePivot == null)
+            {
+                message = "Storage door pivots are missing.";
+                return false;
+            }
+        }
+
+        storageDoorOpen = !storageDoorOpen;
+        if (doorAnimation != null) StopCoroutine(doorAnimation);
+        doorAnimation = StartCoroutine(AnimateStorageDoor(storageDoorOpen));
+        message = storageDoorOpen ? "Storage door opened." : "Storage door closed.";
+        return true;
+    }
+
+    private System.Collections.IEnumerator AnimateStorageDoor(bool open)
+    {
+        Quaternion leftStart = leftDoorHingePivot.localRotation;
+        Quaternion rightStart = rightDoorHingePivot.localRotation;
+        Quaternion leftTarget = open
+            ? leftDoorClosedRotation * Quaternion.Euler(0f, LeftDoorOpenAngle, 0f)
+            : leftDoorClosedRotation;
+        Quaternion rightTarget = open
+            ? rightDoorClosedRotation * Quaternion.Euler(0f, RightDoorOpenAngle, 0f)
+            : rightDoorClosedRotation;
+
+        float elapsed = 0f;
+        while (elapsed < doorAnimationDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / doorAnimationDuration);
+            t = t * t * (3f - 2f * t);
+            leftDoorHingePivot.localRotation = Quaternion.Slerp(leftStart, leftTarget, t);
+            rightDoorHingePivot.localRotation = Quaternion.Slerp(rightStart, rightTarget, t);
+            yield return null;
+        }
+
+        leftDoorHingePivot.localRotation = leftTarget;
+        rightDoorHingePivot.localRotation = rightTarget;
+        doorAnimation = null;
+    }
+
     public bool IsAvailableToPurchase(Expansion e) => e != null && (LevelRewardBridge.Instance == null || LevelRewardBridge.Instance.IsExpansionAvailableToBuy(e.id));
 
     public bool Purchase(Expansion e, out string message)
