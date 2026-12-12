@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: ProductDatabase
   m_EditorClassIdentifier: Assembly-CSharp::ProductDatabase
   products:
-  - {fileID: 11400000, guid: dbb34eb3d21c65f4c9eb3f1cc8979abd, type: 2}
-  - {fileID: 11400000, guid: b8c5f65d13074984098ff0a7fe5b8d95, type: 2}
   - {fileID: 11400000, guid: 32145a05bfaf7a64d84f28100f8dd3a7, type: 2}
   - {fileID: 11400000, guid: 22be14506bd5d56408f82bd7b9aa6600, type: 2}
   - {fileID: 11400000, guid: 625171e142c34a240b8c774a701e7e0a, type: 2}
@@ -32,7 +30,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d44ab0979d474b84c843ddfd4ed45ea6, type: 2}
   - {fileID: 11400000, guid: 613ec0cfe8e1f724aba2f93e8cbf110f, type: 2}
   - {fileID: 11400000, guid: 8b55ea1351e865243873929bd5d2a3fe, type: 2}
-  - {fileID: 11400000, guid: bb4f6ac1f6669e447b4e43e98a784c33, type: 2}
   - {fileID: 11400000, guid: 58205067c21338b488a71a9221800374, type: 2}
   - {fileID: 11400000, guid: cbb641022fd4895438f921f9362880eb, type: 2}
   - {fileID: 11400000, guid: 4fcca740e5070b84da52bf00915a116a, type: 2}
@@ -59,8 +56,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 79593580e0e09ef4c977a171f298771f, type: 2}
   - {fileID: 11400000, guid: 15d910b2175a4af3094456112b10d71c, type: 2}
   - {fileID: 11400000, guid: 0ab9e7b56b751323a54fe96a5fa591e6, type: 2}
-  - {fileID: 11400000, guid: 5dcda19004787bc5ea58d8e979fd9d9e, type: 2}
-  - {fileID: 11400000, guid: b8fc68614c76dc9f072823a60e7bc314, type: 2}
   - {fileID: 11400000, guid: fce8673d717a224cecd5464cf5847478, type: 2}
   - {fileID: 11400000, guid: e1f68483776a03ff36aabee341d45516, type: 2}
   - {fileID: 11400000, guid: d177e02ab4af6ccca0616713ce26a393, type: 2}
@@ -81,10 +76,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0030921a3e634a19ce89c70018b25bc4, type: 2}
   - {fileID: 11400000, guid: 555cc3046f022361e72929fb14052fc1, type: 2}
   - {fileID: 11400000, guid: 289f7a68020b9b4ff04262fb5a7bb79d, type: 2}
-  - {fileID: 11400000, guid: c66deb7862c1eabba21e91f8f0d4f24a, type: 2}
   - {fileID: 11400000, guid: 9578262ece54113d9dba8b7bdc39a677, type: 2}
   - {fileID: 11400000, guid: 0101ac0976ea2203aa9cd83e79ee68ef, type: 2}
-  - {fileID: 11400000, guid: c2e1b5583dfc6b59f77b3f8712c2522a, type: 2}
   - {fileID: 11400000, guid: b26a0a5104a6f536bc76c472dbe77aa8, type: 2}
   - {fileID: 11400000, guid: f740e0ee63e0cfcc45912edb5385af8f, type: 2}
   - {fileID: 11400000, guid: ad000d9019505d7c90691254497cb30d, type: 2}
@@ -137,16 +130,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5779872826f26884c907310d0b2f2d6d, type: 2}
   - {fileID: 11400000, guid: 565f0c11d02736945b1aa4776e45cf73, type: 2}
   - {fileID: 11400000, guid: 7466cffb1c803b040b447bf88258eae5, type: 2}
-  - {fileID: 11400000, guid: 7e0977f70cc27ae45a1497fc94ec997a, type: 2}
-  - {fileID: 11400000, guid: 34984477fdaf8cd46af4503fa1d203a4, type: 2}
-  - {fileID: 11400000, guid: afe9c27122dcad843ac00960e5026159, type: 2}
-  - {fileID: 11400000, guid: ffdd837cda705d948af88d8a2312bcf5, type: 2}
   - {fileID: 11400000, guid: 65241406dee038a48839572c46195c10, type: 2}
-  - {fileID: 11400000, guid: 99b70e8a8eb64fe4492e27a8357f8203, type: 2}
-  - {fileID: 11400000, guid: a0100ef19e90b2848ace845fa58df00f, type: 2}
-  - {fileID: 11400000, guid: 3169e64930ca6bd49803e8c9c900e3a0, type: 2}
-  - {fileID: 11400000, guid: d81464788eac4a6408f6f2a783d1ed04, type: 2}
-  - {fileID: 11400000, guid: 35a10a847c4ebd94db62aeba82cf55b3, type: 2}
   - {fileID: 11400000, guid: 881a3a1697e431c41ad23c0836927a91, type: 2}
   - {fileID: 11400000, guid: 33176ccba94acd147942f83e5a704f54, type: 2}
   - {fileID: 11400000, guid: 29f5a63d296b8e54a98f4543a68ac4ee, type: 2}
@@ -195,16 +179,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a74e14ee32dd74d40ac3d3b123e603d2, type: 2}
   - {fileID: 11400000, guid: b7a78f691d6316f4a9cbfcedf7b2bc5d, type: 2}
   - {fileID: 11400000, guid: a614fc375c2904f49a2224d948b8f04c, type: 2}
-  sellPriceOverrides:
-  - productId: skimmed_milk_carton_1l
-    price: 43
-  - productId: whole_milk_carton_1l
-    price: 12
-  - productId: frozen_shrimp
-    price: 1
-  - productId: drinking_yogurt_bottle
-    price: 31
-  - productId: chocolate_milk_bottle_250ml
-    price: 2.2222222e+11
-  - productId: greek_yogurt_container
-    price: 423
+  sellPriceOverrides: []

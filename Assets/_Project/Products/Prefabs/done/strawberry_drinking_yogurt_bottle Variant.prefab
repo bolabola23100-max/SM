@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6773827403252789680}
   - component: {fileID: -2348332218477944682}
   - component: {fileID: 2388240341524241230}
+  - component: {fileID: 776600197845366766}
   m_Layer: 0
   m_Name: strawberry_drinking_yogurt_bottle Variant
   m_TagString: Untagged
@@ -122,6 +123,27 @@ CapsuleCollider:
   m_Height: 0.17123061
   m_Direction: 1
   m_Center: {x: 0, y: 0.070626765, z: 0}
+--- !u!65 &776600197845366766
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 157749792758664302}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.0562, y: 0.145, z: 0.056}
+  m_Center: {x: 0.00000005401671, y: 0.0725, z: 0.000000022351742}
 --- !u!1 &328889999777905476
 GameObject:
   m_ObjectHideFlags: 0

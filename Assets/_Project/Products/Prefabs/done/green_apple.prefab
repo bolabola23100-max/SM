@@ -176,8 +176,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.082873106, y: 0.08173129, z: 0.089897156}
-  m_Center: {x: -0.0021640062, y: 0.039398536, z: -0.0022234917}
+  m_Size: {x: 0.08187465, y: 0.0837904, z: 0.08078201}
+  m_Center: {x: -0.000060416758, y: 0.042750116, z: -0.00024148822}
 --- !u!54 &7235572014683962228
 Rigidbody:
   m_ObjectHideFlags: 0

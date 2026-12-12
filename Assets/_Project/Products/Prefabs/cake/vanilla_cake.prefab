@@ -433,8 +433,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.21263027, y: 0.14448214, z: 0.20766258}
-  m_Center: {x: -0.0049033165, y: 0.06921458, z: 0.0024027824}
+  m_Size: {x: 0.21630014, y: 0.09674998, z: 0.21630014}
+  m_Center: {x: 0.00000055879354, y: 0.04837487, z: 0.00000046938658}
 --- !u!114 &2897882634418240351
 MonoBehaviour:
   m_ObjectHideFlags: 0
