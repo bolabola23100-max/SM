@@ -100,6 +100,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: fabric_softener_bottle
       objectReference: {fileID: 0}
+    - target: {fileID: 2293846863898350692, guid: f52bdc12f38aabd4b9113b02f294708a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.0452
+      objectReference: {fileID: 0}
     - target: {fileID: 5495455539443807879, guid: f52bdc12f38aabd4b9113b02f294708a, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -188,4 +192,4 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.10895443, y: 0.21423225, z: 0.095602036}
-  m_Center: {x: 0.006365299, y: 0, z: 0.0011386871}
+  m_Center: {x: 0.006365299, y: 0.1, z: 0.0011386871}

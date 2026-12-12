@@ -16,6 +16,10 @@ PrefabInstance:
       propertyPath: m_ReceiveShadows
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -266772967712811601, guid: ebf35d0938193244cbf6d2b279fc6816, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.0886
+      objectReference: {fileID: 0}
     - target: {fileID: 1438634996311169073, guid: ebf35d0938193244cbf6d2b279fc6816, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -188,4 +192,4 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.0920248, y: 0.21423225, z: 0.095602036}
-  m_Center: {x: -0.002099514, y: 0, z: 0.0011386871}
+  m_Center: {x: -0.002099514, y: 0.09, z: 0.0011386871}
