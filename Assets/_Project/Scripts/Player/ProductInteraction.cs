@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class ProductInteraction : MonoBehaviour
 {
@@ -20,12 +21,81 @@ public class ProductInteraction : MonoBehaviour
     private bool[] originalColliderStates;
     private bool isHolding;
 
+    [Header("Held Product Image UI")]
+    [Tooltip("Optional. If empty, a small left-side screen UI is created automatically.")]
+    [SerializeField] private Image heldProductImage;
+    [SerializeField] private bool createHeldProductImageUI = true;
+
+    private GameObject heldProductImagePanel;
+
     // Reusable component lists avoid repeated array allocations during product placement.
     private static readonly System.Collections.Generic.List<Rigidbody> bodyBuffer = new System.Collections.Generic.List<Rigidbody>(16);
     private static readonly System.Collections.Generic.List<Renderer> rendererBuffer = new System.Collections.Generic.List<Renderer>(32);
     private static readonly System.Collections.Generic.List<Collider> colliderBuffer = new System.Collections.Generic.List<Collider>(16);
 
     public bool IsHoldingProduct => isHolding && heldProduct != null;
+
+    private void Awake()
+    {
+        if (heldProductImage == null && createHeldProductImageUI)
+            CreateHeldProductImageUI();
+
+        SetHeldProductImage(null);
+    }
+
+    private void CreateHeldProductImageUI()
+    {
+        GameObject canvasObject = new GameObject("HeldProductImageCanvas");
+        Canvas canvas = canvasObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 50;
+
+        CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        canvasObject.AddComponent<GraphicRaycaster>();
+
+        heldProductImagePanel = new GameObject("HeldProductImagePanel", typeof(RectTransform), typeof(Image));
+        RectTransform panelRect = heldProductImagePanel.GetComponent<RectTransform>();
+        panelRect.SetParent(canvasObject.transform, false);
+        panelRect.anchorMin = new Vector2(0f, 0.5f);
+        panelRect.anchorMax = new Vector2(0f, 0.5f);
+        panelRect.pivot = new Vector2(0f, 0.5f);
+        panelRect.anchoredPosition = new Vector2(28f, 0f);
+        panelRect.sizeDelta = new Vector2(190f, 190f);
+
+        Image panelBackground = heldProductImagePanel.GetComponent<Image>();
+        panelBackground.color = new Color(0.04f, 0.04f, 0.04f, 0.72f);
+        panelBackground.raycastTarget = false;
+
+        GameObject imageObject = new GameObject("ProductImage", typeof(RectTransform), typeof(Image));
+        RectTransform imageRect = imageObject.GetComponent<RectTransform>();
+        imageRect.SetParent(panelRect, false);
+        imageRect.anchorMin = new Vector2(0.08f, 0.08f);
+        imageRect.anchorMax = new Vector2(0.92f, 0.92f);
+        imageRect.offsetMin = Vector2.zero;
+        imageRect.offsetMax = Vector2.zero;
+
+        heldProductImage = imageObject.GetComponent<Image>();
+        heldProductImage.preserveAspect = true;
+        heldProductImage.raycastTarget = false;
+        heldProductImagePanel.SetActive(false);
+    }
+
+    private void SetHeldProductImage(ProductData data)
+    {
+        Sprite icon = data != null ? data.productIcon : null;
+
+        if (heldProductImage != null)
+        {
+            heldProductImage.sprite = icon;
+            heldProductImage.enabled = icon != null;
+        }
+
+        if (heldProductImagePanel != null)
+            heldProductImagePanel.SetActive(icon != null);
+    }
 
     private void Update()
     {
@@ -388,6 +458,9 @@ public class ProductInteraction : MonoBehaviour
         heldProduct = product;
         isHolding = true;
 
+        ProductBox productBox = product.GetComponent<ProductBox>();
+        SetHeldProductImage(productBox != null ? productBox.Data : null);
+
         productColliders = product.GetComponentsInChildren<Collider>(true);
         originalColliderStates = new bool[productColliders.Length];
 
@@ -525,6 +598,7 @@ public class ProductInteraction : MonoBehaviour
 
     private void ClearHeldState()
     {
+        SetHeldProductImage(null);
         heldProduct = null;
         productColliders = null;
         originalColliderStates = null;
