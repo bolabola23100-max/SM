@@ -160,7 +160,23 @@ public class ExpansionManager : MonoBehaviour
         }
 
         storageUnlocked = true;
-        message = "Storage unlocked!";
+
+        // Opening the storage is part of the purchase: there is no separate
+        // button press required after paying for it.
+        AutoFindStorageDoorPivots();
+        if (leftDoorHingePivot != null && rightDoorHingePivot != null)
+        {
+            storageDoorOpen = true;
+            if (doorAnimation != null) StopCoroutine(doorAnimation);
+            doorAnimation = StartCoroutine(AnimateStorageDoor(true));
+            message = "Storage unlocked. Opening storage doors...";
+        }
+        else
+        {
+            message = "Storage unlocked, but the door pivots could not be found.";
+            Debug.LogError("[ExpansionManager] Storage was purchased, but one or both door hinge pivots are missing.");
+        }
+
         return true;
     }
 
