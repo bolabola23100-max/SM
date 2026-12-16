@@ -25,6 +25,12 @@ public class ExpansionManager : MonoBehaviour
     private Quaternion rightDoorClosedRotation;
     private Coroutine doorAnimation;
 
+    [Header("Storage Purchase Camera Sequence")]
+    [SerializeField] private Camera storageSequenceCamera;
+    [SerializeField, Min(0.1f)] private float cameraMoveDuration = 1.1f;
+    [SerializeField] private Vector3 cameraDoorOffset = new Vector3(0f, 1.5f, 3f);
+    private bool storagePurchaseSequencePlaying;
+
     public bool StorageUnlocked => storageUnlocked;
     public bool IsStorageDoorOpen => storageDoorOpen;
     public float StorageUnlockPrice => storageUnlockPrice;
@@ -161,14 +167,14 @@ public class ExpansionManager : MonoBehaviour
 
         storageUnlocked = true;
 
-        // Opening the storage is part of the purchase: there is no separate
-        // button press required after paying for it.
+        // First purchase automatically plays the door/camera reveal. No door controls are exposed.
         AutoFindStorageDoorPivots();
         if (leftDoorHingePivot != null && rightDoorHingePivot != null)
         {
             storageDoorOpen = true;
             if (doorAnimation != null) StopCoroutine(doorAnimation);
-            doorAnimation = StartCoroutine(AnimateStorageDoor(true));
+            if (!storagePurchaseSequencePlaying)
+                StartCoroutine(PlayStoragePurchaseSequence());
             message = "Storage unlocked. Opening storage doors...";
         }
         else
@@ -178,6 +184,69 @@ public class ExpansionManager : MonoBehaviour
         }
 
         return true;
+    }
+
+    private System.Collections.IEnumerator PlayStoragePurchaseSequence()
+    {
+        storagePurchaseSequencePlaying = true;
+        if (storageSequenceCamera == null) storageSequenceCamera = Camera.main;
+
+        Transform cameraTransform = storageSequenceCamera != null ? storageSequenceCamera.transform : null;
+        PlayerMovement movement = cameraTransform != null
+            ? cameraTransform.GetComponentInParent<PlayerMovement>()
+            : FindObjectOfType<PlayerMovement>();
+
+        Vector3 originalPosition = cameraTransform != null ? cameraTransform.position : Vector3.zero;
+        Quaternion originalRotation = cameraTransform != null ? cameraTransform.rotation : Quaternion.identity;
+        bool movementWasEnabled = movement != null && movement.enabled;
+        if (movement != null) movement.enabled = false;
+
+        if (cameraTransform != null && leftDoorHingePivot != null && rightDoorHingePivot != null)
+        {
+            Transform storageRoot = GameObject.Find("Storage")?.transform;
+            Vector3 doorCenter = (leftDoorHingePivot.position + rightDoorHingePivot.position) * 0.5f;
+            Vector3 forward = storageRoot != null ? storageRoot.forward : transform.forward;
+            Vector3 targetPosition = doorCenter + forward * cameraDoorOffset.z + Vector3.up * cameraDoorOffset.y
+                + (storageRoot != null ? storageRoot.right : transform.right) * cameraDoorOffset.x;
+            Quaternion targetRotation = Quaternion.LookRotation(doorCenter - targetPosition, Vector3.up);
+
+            yield return MoveStorageSequenceCamera(cameraTransform, targetPosition, targetRotation, cameraMoveDuration);
+
+            doorAnimation = StartCoroutine(AnimateStorageDoor(true));
+            yield return new WaitForSeconds(doorAnimationDuration);
+            doorAnimation = null;
+
+            yield return MoveStorageSequenceCamera(cameraTransform, originalPosition, originalRotation, cameraMoveDuration);
+        }
+        else
+        {
+            doorAnimation = StartCoroutine(AnimateStorageDoor(true));
+            yield return new WaitForSeconds(doorAnimationDuration);
+            doorAnimation = null;
+        }
+
+        if (movement != null) movement.enabled = movementWasEnabled;
+        storagePurchaseSequencePlaying = false;
+    }
+
+    private static System.Collections.IEnumerator MoveStorageSequenceCamera(
+        Transform cameraTransform, Vector3 targetPosition, Quaternion targetRotation, float duration)
+    {
+        if (cameraTransform == null) yield break;
+        Vector3 startPosition = cameraTransform.position;
+        Quaternion startRotation = cameraTransform.rotation;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            t = t * t * (3f - 2f * t);
+            cameraTransform.SetPositionAndRotation(
+                Vector3.Lerp(startPosition, targetPosition, t),
+                Quaternion.Slerp(startRotation, targetRotation, t));
+            yield return null;
+        }
+        cameraTransform.SetPositionAndRotation(targetPosition, targetRotation);
     }
 
     public bool ToggleStorageDoor(out string message)
