@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ProductData
   productId: mayonnaise
   productName: Mayonnaise
-  category: 1
+  category: 0
   productPrefab: {fileID: 3119908981143976025, guid: 25ea6fe26469d0b4994bd09f000a8c11, type: 3}
   productIcon: {fileID: 21300000, guid: 530f3ef0707f82642b96ff088ea732c4, type: 3}
   buyPrice: 1

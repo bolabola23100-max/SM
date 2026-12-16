@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: 03_Apple_Juice
   m_EditorClassIdentifier: Assembly-CSharp::ProductData
   productId: 03_apple_juice
-  productName: 03 Apple Juice
+  productName: Apple Juice
   category: 1
   productPrefab: {fileID: 1634051448837952952, guid: 8338448ecc8c90842aa28017f9dfafd6, type: 3}
   productIcon: {fileID: 21300000, guid: 1a531b9d5af020f46995d745f11506c0, type: 3}
   buyPrice: 1
   marketPrice: 5
-  packSize: 12
-  columns: 3
-  rows: 4
+  packSize: 15
+  columns: 5
+  rows: 3
   layers: 1
   productHeight: 0.15
-  rotation: {x: 0, y: 90, z: 0}
+  rotation: {x: 0, y: -45, z: 0}
   offset: {x: 0, y: 0, z: 0}
