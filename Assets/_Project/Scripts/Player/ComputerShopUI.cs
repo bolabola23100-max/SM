@@ -503,9 +503,6 @@ public class ComputerShopUI : MonoBehaviour
                 return;
             }
 
-            CreateButton(contentArea, expansionManager.IsStorageDoorOpen ? "CLOSE STORAGE DOOR" : "OPEN STORAGE DOOR",
-                new Vector2(0.20f, 0.695f), new Vector2(0.80f, 0.765f),
-                green, Color.white, ToggleStorageDoor, 18);
         }
 
         CreateScrollArea(contentArea, new Vector2(0.025f, 0.035f),
@@ -579,18 +576,6 @@ public class ComputerShopUI : MonoBehaviour
     {
         if (expansionManager == null) return;
         if (expansionManager.PurchaseStorageUnlock(out string message))
-        {
-            SetStatus(message);
-            ClearContent();
-            BuildExpansionPage();
-        }
-        else SetStatus(message);
-    }
-
-    private void ToggleStorageDoor()
-    {
-        if (expansionManager == null) return;
-        if (expansionManager.ToggleStorageDoor(out string message))
         {
             SetStatus(message);
             ClearContent();
