@@ -2,6 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum ShelfZoneCategory
+{
+    ProductShelf,
+    StorageShelf
+}
+
 /// <summary>
 /// Tracks which boxed products are inside one shelf's ProductZone trigger.
 /// Attach this component to the same GameObject as the trigger BoxCollider.
@@ -13,7 +19,10 @@ public class ShelfZone : MonoBehaviour
     [SerializeField] private string productTag = "Product";
 
     [Header("Zone Category")]
+    [Tooltip("Choose Storage Shelf for warehouse racks. Storage shelves do not accept individual stocked products.")]
+    [SerializeField] private ShelfZoneCategory shelfZoneCategory = ShelfZoneCategory.ProductShelf;
     [SerializeField] private ProductCategory acceptedCategory = ProductCategory.Shelf;
+    public ShelfZoneCategory ZoneCategory => shelfZoneCategory;
     public ProductCategory AcceptedCategory => acceptedCategory;
 
     [Header("Customer Shopping Access")]
@@ -23,7 +32,7 @@ public class ShelfZone : MonoBehaviour
     [SerializeField] private Transform customerStandPoint;
     [SerializeField, Min(0.2f)] private float automaticStandDistance = 0.85f;
 
-    public bool CustomerAccessible => customerAccessible;
+    public bool CustomerAccessible => shelfZoneCategory == ShelfZoneCategory.ProductShelf && customerAccessible;
     public Vector3 CustomerStandPosition => customerStandPoint != null
         ? customerStandPoint.position
         : transform.position + transform.forward * automaticStandDistance;
@@ -161,7 +170,7 @@ public class ShelfZone : MonoBehaviour
 
     public bool CanAcceptData(ProductData data)
     {
-        if (data == null || data.category != acceptedCategory)
+        if (shelfZoneCategory == ShelfZoneCategory.StorageShelf || data == null || data.category != acceptedCategory)
             return false;
 
         ProductData storedData = GetStoredProductData();
