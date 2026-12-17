@@ -486,6 +486,36 @@ public class ShelfPlacement : MonoBehaviour
                 heldProducts.Add(pose);
             }
         }
+
+        // Storage cartons are not registered in ShelfZone.Products. Capture them
+        // separately so the warehouse rack carries every stored carton while moving.
+        foreach (StorageCartonZone storageZone in GetComponentsInChildren<StorageCartonZone>(true))
+        {
+            if (storageZone == null) continue;
+            ProductBox[] cartons = storageZone.GetComponentsInChildren<ProductBox>(true);
+            foreach (ProductBox carton in cartons)
+            {
+                if (carton == null || !unique.Add(carton.transform)) continue;
+
+                ProductPose pose = new ProductPose
+                {
+                    product = carton.transform,
+                    localPosition = transform.InverseTransformPoint(carton.transform.position),
+                    localRotation = Quaternion.Inverse(transform.rotation) * carton.transform.rotation,
+                    body = carton.GetComponent<Rigidbody>()
+                };
+
+                if (pose.body != null)
+                {
+                    pose.wasKinematic = pose.body.isKinematic;
+                    pose.usedGravity = pose.body.useGravity;
+                    pose.body.isKinematic = true;
+                    pose.body.useGravity = false;
+                }
+
+                heldProducts.Add(pose);
+            }
+        }
     }
 
     private void UpdateHeldProducts()
