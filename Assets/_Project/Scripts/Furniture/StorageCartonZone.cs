@@ -400,18 +400,78 @@ public class StorageCartonZone : MonoBehaviour
                 z - halfD < minZ - 0.0001f || z + halfD > maxZ + 0.0001f)
                 continue;
 
-            bool overlaps = false;
+            bool invalidSpacing = false;
+            const float spacingTolerance = 0.005f;
+
             for (int j = 0; j < occupied.Count; j++)
             {
                 Rect other = occupied[j];
-                bool separated = x + halfW + spacing <= other.minX ||
-                                 x - halfW - spacing >= other.maxX ||
-                                 z + halfD + spacing <= other.minZ ||
-                                 z - halfD - spacing >= other.maxZ;
-                if (!separated) { overlaps = true; break; }
+
+                float candidateMinX = x - halfW;
+                float candidateMaxX = x + halfW;
+                float candidateMinZ = z - halfD;
+                float candidateMaxZ = z + halfD;
+
+                bool overlapX = candidateMinX < other.maxX && candidateMaxX > other.minX;
+                bool overlapZ = candidateMinZ < other.maxZ && candidateMaxZ > other.minZ;
+
+                // Reject physical overlap and keep a single configured gap
+                // whenever cartons share the same row or column.
+                if (overlapX && overlapZ)
+                {
+                    invalidSpacing = true;
+                    break;
+                }
+
+                if (overlapZ)
+                {
+                    float gapX = candidateMinX >= other.maxX
+                        ? candidateMinX - other.maxX
+                        : other.minX - candidateMaxX;
+
+                    if (gapX < spacing - spacingTolerance ||
+                        gapX > spacing + spacingTolerance)
+                    {
+                        invalidSpacing = true;
+                        break;
+                    }
+                }
+
+                if (overlapX)
+                {
+                    float gapZ = candidateMinZ >= other.maxZ
+                        ? candidateMinZ - other.maxZ
+                        : other.minZ - candidateMaxZ;
+
+                    if (gapZ < spacing - spacingTolerance ||
+                        gapZ > spacing + spacingTolerance)
+                    {
+                        invalidSpacing = true;
+                        break;
+                    }
+                }
+
+                // If neither projection overlaps, the cartons are diagonal.
+                // Require at least the configured clearance on both axes.
+                if (!overlapX && !overlapZ)
+                {
+                    float gapX = candidateMinX >= other.maxX
+                        ? candidateMinX - other.maxX
+                        : other.minX - candidateMaxX;
+                    float gapZ = candidateMinZ >= other.maxZ
+                        ? candidateMinZ - other.maxZ
+                        : other.minZ - candidateMaxZ;
+
+                    if (gapX < spacing - spacingTolerance ||
+                        gapZ < spacing - spacingTolerance)
+                    {
+                        invalidSpacing = true;
+                        break;
+                    }
+                }
             }
 
-            if (!overlaps)
+            if (!invalidSpacing)
             {
                 resultX = x;
                 resultZ = z;
