@@ -11,7 +11,9 @@ public class StorageCartonZone : MonoBehaviour
 {
     [Header("Shelf Area")]
     [SerializeField] private BoxCollider storageArea;
-    [Tooltip("Fine adjustment from the top face of Storage Area. Use a small value such as 0.005.")]
+    [Tooltip("Optional exact top-surface point/transform of the storage shelf. Assign this to place cartons on the real shelf surface instead of the trigger top.")]
+    [SerializeField] private Transform shelfSurface;
+    [Tooltip("Fine adjustment from the shelf surface. Use a small value such as 0.005.") ]
     [SerializeField] private float surfaceOffset = 0.005f;
     [SerializeField, Min(0f)] private float spacing = 0.025f;
     [SerializeField, Min(0f)] private float verticalSpacing = 0.015f;
@@ -132,7 +134,9 @@ public class StorageCartonZone : MonoBehaviour
         float areaMinZ = areaCenter.z - areaSize.z * 0.5f;
         float areaMaxZ = areaCenter.z + areaSize.z * 0.5f;
 
-        float shelfTop = areaCenter.y + areaSize.y * 0.5f + surfaceOffset + heightOffset;
+        float shelfTop = shelfSurface != null
+            ? transform.InverseTransformPoint(shelfSurface.position).y + surfaceOffset + heightOffset
+            : areaCenter.y + areaSize.y * 0.5f + surfaceOffset + heightOffset;
         List<Layer> layers = BuildLayers(shelfTop);
 
         // Try each existing layer first. Every carton uses its own measured footprint.
