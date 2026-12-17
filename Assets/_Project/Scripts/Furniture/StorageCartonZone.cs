@@ -140,8 +140,9 @@ public class StorageCartonZone : MonoBehaviour
         // permitted stacking height. Cartons must stay fully inside this volume.
         float shelfTop = areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
         float storageCeiling = areaCenter.y + areaSize.y * 0.5f;
-        if (cartonSize.x > maxX - minX || cartonSize.z > maxZ - minZ ||
-            shelfTop + cartonSize.y > storageCeiling)
+        // Horizontal oversize is handled by FindFreeSpot: a single oversized
+        // carton may be centered on an otherwise empty shelf. Height must always fit.
+        if (shelfTop + cartonSize.y > storageCeiling)
             return false;
 
         List<Layer> layers = BuildLayers(shelfTop);
@@ -335,9 +336,11 @@ public class StorageCartonZone : MonoBehaviour
         float halfW = width * 0.5f;
         float halfD = depth * 0.5f;
 
-        // Oversized cartons are still accepted and centered on the shelf.
-        // They may extend beyond the shelf edges, but are never rejected only for size.
-        if (width > maxX - minX || depth > maxZ - minZ)
+        // If a carton is wider/deeper than the shelf, allow it only as the
+        // first carton on this level and center it. Do not reject it just
+        // because the shelf is slightly smaller than its collider.
+        bool oversized = width > maxX - minX || depth > maxZ - minZ;
+        if (oversized)
         {
             if (occupied.Count > 0)
             {
@@ -351,71 +354,86 @@ public class StorageCartonZone : MonoBehaviour
             return true;
         }
 
-        List<float> candidatesX = new List<float>();
-        List<float> candidatesZ = new List<float>();
-        if (!onlyMatchingProduct)
-        {
-            candidatesX.Add(minX + halfW);
-            candidatesZ.Add(minZ + halfD);
-        }
+        // Build candidate coordinates across the entire collider instead of
+        // relying only on carton-edge guesses. The old cross-product of X/Z
+        // anchor coordinates could miss valid gaps and report a free shelf as full.
+        List<float> xs = new List<float>();
+        List<float> zs = new List<float>();
+        float stepX = Mathf.Max(0.025f, Mathf.Min(width * 0.5f, (maxX - minX) * 0.125f));
+        float stepZ = Mathf.Max(0.025f, Mathf.Min(depth * 0.5f, (maxZ - minZ) * 0.125f));
 
+        float firstX = minX + halfW;
+        float lastX = maxX - halfW;
+        float firstZ = minZ + halfD;
+        float lastZ = maxZ - halfD;
+
+        for (float x = firstX; x <= lastX + 0.0001f; x += stepX) xs.Add(x);
+        if (xs.Count == 0 || Mathf.Abs(xs[xs.Count - 1] - lastX) > 0.0001f) xs.Add(lastX);
+        for (float z = firstZ; z <= lastZ + 0.0001f; z += stepZ) zs.Add(z);
+        if (zs.Count == 0 || Mathf.Abs(zs[zs.Count - 1] - lastZ) > 0.0001f) zs.Add(lastZ);
+
+        // Prefer positions adjacent to the same product group, then scan all
+        // remaining positions. This keeps product types grouped without wasting gaps.
+        List<Vector2> candidates = new List<Vector2>();
         List<Rect> anchors = placementAnchors != null ? placementAnchors : occupied;
         for (int i = 0; i < anchors.Count; i++)
         {
-            Rect anchor = anchors[i];
-            if (onlyMatchingProduct && anchor.data != anchorData)
-                continue;
-            if (!onlyMatchingProduct && anchorData != null && anchor.data != anchorData)
-                continue;
+            Rect a = anchors[i];
+            if (onlyMatchingProduct && a.data != anchorData) continue;
+            if (!onlyMatchingProduct && anchorData != null && a.data != anchorData) continue;
 
-            candidatesX.Add(anchor.maxX + spacing + halfW);
-            candidatesZ.Add(anchor.maxZ + spacing + halfD);
-            candidatesX.Add(anchor.minX - spacing - halfW);
-            candidatesZ.Add(anchor.minZ - spacing - halfD);
+            AddCandidate(candidates, a.maxX + spacing + halfW, Mathf.Clamp((a.minZ + a.maxZ) * 0.5f, firstZ, lastZ), firstX, lastX, firstZ, lastZ);
+            AddCandidate(candidates, a.minX - spacing - halfW, Mathf.Clamp((a.minZ + a.maxZ) * 0.5f, firstZ, lastZ), firstX, lastX, firstZ, lastZ);
+            AddCandidate(candidates, Mathf.Clamp((a.minX + a.maxX) * 0.5f, firstX, lastX), a.maxZ + spacing + halfD, firstX, lastX, firstZ, lastZ);
+            AddCandidate(candidates, Mathf.Clamp((a.minX + a.maxX) * 0.5f, firstX, lastX), a.minZ - spacing - halfD, firstX, lastX, firstZ, lastZ);
         }
 
-        candidatesX.Sort();
-        candidatesZ.Sort();
+        for (int zi = 0; zi < zs.Count; zi++)
+            for (int xi = 0; xi < xs.Count; xi++)
+                candidates.Add(new Vector2(xs[xi], zs[zi]));
 
-        for (int zi = 0; zi < candidatesZ.Count; zi++)
+        for (int c = 0; c < candidates.Count; c++)
         {
-            float z = candidatesZ[zi];
-            if (z - halfD < minZ - 0.0001f || z + halfD > maxZ + 0.0001f) continue;
+            float x = candidates[c].x;
+            float z = candidates[c].y;
+            if (x - halfW < minX - 0.0001f || x + halfW > maxX + 0.0001f ||
+                z - halfD < minZ - 0.0001f || z + halfD > maxZ + 0.0001f)
+                continue;
 
-            for (int xi = 0; xi < candidatesX.Count; xi++)
+            bool overlaps = false;
+            for (int j = 0; j < occupied.Count; j++)
             {
-                float x = candidatesX[xi];
-                if (x - halfW < minX - 0.0001f || x + halfW > maxX + 0.0001f) continue;
+                Rect other = occupied[j];
+                bool separated = x + halfW + spacing <= other.minX ||
+                                 x - halfW - spacing >= other.maxX ||
+                                 z + halfD + spacing <= other.minZ ||
+                                 z - halfD - spacing >= other.maxZ;
+                if (!separated) { overlaps = true; break; }
+            }
 
-                Rect candidate = new Rect
-                {
-                    minX = x - halfW, maxX = x + halfW,
-                    minZ = z - halfD, maxZ = z + halfD
-                };
-
-                bool overlaps = false;
-                for (int j = 0; j < occupied.Count; j++)
-                {
-                    Rect other = occupied[j];
-                    bool separated = candidate.maxX + spacing <= other.minX ||
-                                     candidate.minX - spacing >= other.maxX ||
-                                     candidate.maxZ + spacing <= other.minZ ||
-                                     candidate.minZ - spacing >= other.maxZ;
-                    if (!separated) { overlaps = true; break; }
-                }
-
-                if (!overlaps)
-                {
-                    resultX = x;
-                    resultZ = z;
-                    return true;
-                }
+            if (!overlaps)
+            {
+                resultX = x;
+                resultZ = z;
+                return true;
             }
         }
 
         resultX = 0f;
         resultZ = 0f;
         return false;
+    }
+
+    private static void AddCandidate(List<Vector2> candidates, float x, float z,
+        float minX, float maxX, float minZ, float maxZ)
+    {
+        if (x < minX - 0.0001f || x > maxX + 0.0001f ||
+            z < minZ - 0.0001f || z > maxZ + 0.0001f)
+            return;
+
+        Vector2 candidate = new Vector2(x, z);
+        if (!candidates.Contains(candidate))
+            candidates.Add(candidate);
     }
 
     private static Vector3 Abs(Vector3 value)
