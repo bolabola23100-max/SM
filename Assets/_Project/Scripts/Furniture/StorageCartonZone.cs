@@ -14,7 +14,6 @@ public class StorageCartonZone : MonoBehaviour
     [Tooltip("Fine adjustment from the shelf surface. Use a small value such as 0.005.") ]
     [SerializeField] private float surfaceOffset = 0.005f;
     [SerializeField, Min(0f)] private float spacing = 0.025f;
-    [SerializeField, Min(0f)] private float verticalSpacing = 0.015f;
     [Tooltip("Moves every carton up or down after it is placed. Negative values move it down.")]
     [SerializeField] private float heightOffset = 0f;
     [SerializeField] private bool alignCartonsToShelf = true;
@@ -199,7 +198,7 @@ public class StorageCartonZone : MonoBehaviour
 
         if (groupExists)
         {
-            float nextBottom = groupTop + verticalSpacing;
+            float nextBottom = groupTop + spacing;
             if (nextBottom + cartonSize.y > storageCeiling)
                 return false;
 
@@ -238,7 +237,7 @@ public class StorageCartonZone : MonoBehaviour
                 if (existing.Data == carton.Data)
                     groupAnchors.Add(footprint);
 
-                if (nextBottom < top + verticalSpacing && nextBottom + cartonSize.y > bottom - verticalSpacing)
+                if (nextBottom < top + spacing && nextBottom + cartonSize.y > bottom - spacing)
                     blocking.Add(footprint);
             }
 
