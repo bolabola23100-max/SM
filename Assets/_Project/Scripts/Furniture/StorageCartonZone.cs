@@ -134,9 +134,12 @@ public class StorageCartonZone : MonoBehaviour
         float areaMinZ = areaCenter.z - areaSize.z * 0.5f;
         float areaMaxZ = areaCenter.z + areaSize.z * 0.5f;
 
+        // The storage trigger starts at the shelf board and extends upward.
+// Its LOWER face is the actual shelf surface. Using the upper face
+// lifts every carton by the full height of the trigger.
         float shelfTop = shelfSurface != null
             ? transform.InverseTransformPoint(shelfSurface.position).y + surfaceOffset + heightOffset
-            : areaCenter.y + areaSize.y * 0.5f + surfaceOffset + heightOffset;
+            : areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
         List<Layer> layers = BuildLayers(shelfTop);
 
         // Try each existing layer first. Every carton uses its own measured footprint.
