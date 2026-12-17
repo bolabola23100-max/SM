@@ -24,6 +24,7 @@ public class StorageCartonZone : MonoBehaviour
     private struct Rect
     {
         public float minX, maxX, minZ, maxZ;
+        public float bottomY, topY;
         public ProductData data;
     }
 
@@ -107,11 +108,13 @@ public class StorageCartonZone : MonoBehaviour
     private bool TryFindPosition(ProductBox carton, out Vector3 colliderCenter)
     {
         colliderCenter = Vector3.zero;
-        if (carton == null || storageArea == null) return false;
+        if (carton == null || storageArea == null || carton.Data == null)
+            return false;
 
         Cleanup();
         BoxCollider cartonCollider = carton.GetComponent<BoxCollider>();
-        if (cartonCollider == null) return false;
+        if (cartonCollider == null)
+            return false;
 
         Vector3 zoneScale = transform.lossyScale;
         Vector3 cartonWorldScale = carton.transform.lossyScale;
@@ -128,76 +131,141 @@ public class StorageCartonZone : MonoBehaviour
 
         Vector3 areaSize = storageArea.size;
         Vector3 areaCenter = storageArea.center;
-        float areaMinX = areaCenter.x - areaSize.x * 0.5f;
-        float areaMaxX = areaCenter.x + areaSize.x * 0.5f;
-        float areaMinZ = areaCenter.z - areaSize.z * 0.5f;
-        float areaMaxZ = areaCenter.z + areaSize.z * 0.5f;
+        float minX = areaCenter.x - areaSize.x * 0.5f;
+        float maxX = areaCenter.x + areaSize.x * 0.5f;
+        float minZ = areaCenter.z - areaSize.z * 0.5f;
+        float maxZ = areaCenter.z + areaSize.z * 0.5f;
 
-        // The storage trigger starts at the shelf board and extends upward.
-// Its LOWER face is the actual shelf surface. Using the upper face
-// lifts every carton by the full height of the trigger.
-        // Every level owns its own StorageCartonZone and BoxCollider.
-        // Use THIS level's collider lower face as the shelf board surface.
-        // Never use a shared ShelfSurface transform: it would give all five
-        // levels the same height and make cartons float above/below their board.
+        // The lower face is the shelf board; the upper face is the maximum
+        // permitted stacking height. Cartons must stay fully inside this volume.
         float shelfTop = areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
+        float storageCeiling = areaCenter.y + areaSize.y * 0.5f;
+        if (cartonSize.x > maxX - minX || cartonSize.z > maxZ - minZ ||
+            shelfTop + cartonSize.y > storageCeiling)
+            return false;
+
         List<Layer> layers = BuildLayers(shelfTop);
 
-        // First pass: keep this product type beside cartons with the same ProductData.
-        // Search every existing layer for its group before considering a mixed area.
-        bool matchingProductAlreadyStored = false;
+        // 1) First try to extend this product's existing group on an occupied layer.
         for (int i = 0; i < layers.Count; i++)
         {
+            bool hasSameProduct = false;
             for (int j = 0; j < layers[i].occupied.Count; j++)
             {
                 if (layers[i].occupied[j].data == carton.Data)
                 {
-                    matchingProductAlreadyStored = true;
+                    hasSameProduct = true;
                     break;
                 }
             }
 
-            if (!matchingProductAlreadyStored)
+            if (!hasSameProduct)
                 continue;
 
-            float groupedX, groupedZ;
+            float x, z;
             if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
-                areaMinX, areaMaxX, areaMinZ, areaMaxZ, carton.Data, true,
-                out groupedX, out groupedZ))
+                minX, maxX, minZ, maxZ, carton.Data, true, out x, out z))
             {
-                colliderCenter = new Vector3(groupedX, layers[i].bottomY + cartonSize.y * 0.5f, groupedZ);
-                return true;
-            }
-        }
-
-        // Second pass: if this product has no group on this shelf level yet,
-        // start a separate group in the first available space.
-        if (!matchingProductAlreadyStored)
-        {
-            for (int i = 0; i < layers.Count; i++)
-            {
-                float x, z;
-                if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
-                    areaMinX, areaMaxX, areaMinZ, areaMaxZ, null, false, out x, out z))
+                float bottom = Mathf.Max(shelfTop, layers[i].bottomY);
+                if (bottom + cartonSize.y <= storageCeiling)
                 {
-                    colliderCenter = new Vector3(x, layers[i].bottomY + cartonSize.y * 0.5f, z);
+                    colliderCenter = new Vector3(x, bottom + cartonSize.y * 0.5f, z);
                     return true;
                 }
             }
         }
 
-        // No free footprint remains: create a new layer above the highest existing one.
-        float nextBottom = shelfTop;
-        for (int i = 0; i < layers.Count; i++)
-            nextBottom = Mathf.Max(nextBottom, layers[i].topY + verticalSpacing);
+        // 2) No horizontal room beside the same product: stack another layer
+        // directly above that product group, not at a fixed carton count.
+        float groupTop = shelfTop;
+        bool groupExists = false;
+        for (int i = 0; i < storedCartons.Count; i++)
+        {
+            ProductBox existing = storedCartons[i];
+            if (existing == null || existing.Data != carton.Data)
+                continue;
 
-        float newX, newZ;
-        if (!FindFreeSpot(new List<Rect>(), cartonSize.x, cartonSize.z,
-            areaMinX, areaMaxX, areaMinZ, areaMaxZ, null, false, out newX, out newZ))
+            BoxCollider existingCollider = existing.GetComponent<BoxCollider>();
+            if (existingCollider == null)
+                continue;
+
+            Vector3 existingSize = Vector3.Scale(existingCollider.size, Abs(existing.transform.localScale));
+            Vector3 existingCenter = existing.transform.localPosition +
+                Vector3.Scale(existingCollider.center, existing.transform.localScale);
+            groupTop = Mathf.Max(groupTop, existingCenter.y + existingSize.y * 0.5f);
+            groupExists = true;
+        }
+
+        if (groupExists)
+        {
+            float nextBottom = groupTop + verticalSpacing;
+            if (nextBottom + cartonSize.y > storageCeiling)
+                return false;
+
+            // Only cartons whose vertical volume intersects this new layer block
+            // its footprint. This lets the algorithm use real free space above
+            // other groups without ever intersecting them.
+            List<Rect> blocking = new List<Rect>();
+            for (int i = 0; i < storedCartons.Count; i++)
+            {
+                ProductBox existing = storedCartons[i];
+                if (existing == null)
+                    continue;
+
+                BoxCollider existingCollider = existing.GetComponent<BoxCollider>();
+                if (existingCollider == null)
+                    continue;
+
+                Vector3 size = Vector3.Scale(existingCollider.size, Abs(existing.transform.localScale));
+                Vector3 center = existing.transform.localPosition +
+                    Vector3.Scale(existingCollider.center, existing.transform.localScale);
+                float bottom = center.y - size.y * 0.5f;
+                float top = center.y + size.y * 0.5f;
+
+                if (nextBottom < top + verticalSpacing && nextBottom + cartonSize.y > bottom - verticalSpacing)
+                {
+                    blocking.Add(new Rect
+                    {
+                        minX = center.x - size.x * 0.5f,
+                        maxX = center.x + size.x * 0.5f,
+                        minZ = center.z - size.z * 0.5f,
+                        maxZ = center.z + size.z * 0.5f,
+                        bottomY = bottom,
+                        topY = top,
+                        data = existing.Data
+                    });
+                }
+            }
+
+            float x, z;
+            if (FindFreeSpot(blocking, cartonSize.x, cartonSize.z,
+                minX, maxX, minZ, maxZ, carton.Data, true, out x, out z))
+            {
+                colliderCenter = new Vector3(x, nextBottom + cartonSize.y * 0.5f, z);
+                return true;
+            }
+
             return false;
+        }
 
-        colliderCenter = new Vector3(newX, nextBottom + cartonSize.y * 0.5f, newZ);
-        return true;
+        // 3) First carton of a new product group: find a completely free footprint
+        // on the base shelf. No product types are mixed into the same group.
+        for (int i = 0; i < layers.Count; i++)
+        {
+            float x, z;
+            if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
+                minX, maxX, minZ, maxZ, null, false, out x, out z))
+            {
+                float bottom = Mathf.Max(shelfTop, layers[i].bottomY);
+                if (bottom + cartonSize.y <= storageCeiling)
+                {
+                    colliderCenter = new Vector3(x, bottom + cartonSize.y * 0.5f, z);
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private List<Layer> BuildLayers(float shelfTop)
@@ -243,6 +311,8 @@ public class StorageCartonZone : MonoBehaviour
                 maxX = center.x + size.x * 0.5f,
                 minZ = center.z - size.z * 0.5f,
                 maxZ = center.z + size.z * 0.5f,
+                bottomY = bottom,
+                topY = top,
                 data = existing.Data
             });
         }
