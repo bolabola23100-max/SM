@@ -428,8 +428,7 @@ public class StorageCartonZone : MonoBehaviour
                         ? candidateMinX - other.maxX
                         : other.minX - candidateMaxX;
 
-                    if (gapX < spacing - spacingTolerance ||
-                        gapX > spacing + spacingTolerance)
+                    if (gapX < spacing - spacingTolerance)
                     {
                         invalidSpacing = true;
                         break;
@@ -442,8 +441,7 @@ public class StorageCartonZone : MonoBehaviour
                         ? candidateMinZ - other.maxZ
                         : other.minZ - candidateMaxZ;
 
-                    if (gapZ < spacing - spacingTolerance ||
-                        gapZ > spacing + spacingTolerance)
+                    if (gapZ < spacing - spacingTolerance)
                     {
                         invalidSpacing = true;
                         break;
