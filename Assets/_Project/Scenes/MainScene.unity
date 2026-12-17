@@ -2342,6 +2342,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1307128168}
   m_CullTransparentMesh: 1
+--- !u!1001 &1509246111
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 351727193607762151, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_Name
+      value: supermarket_warehouse_rack
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -28.26
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.50249076
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -25.37
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6568502116973264767, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
 --- !u!1001 &1570315877
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3676,6 +3733,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExpansionManager
   navMeshSurface: {fileID: 1787197156}
+  storageUnlockPrice: 800
+  leftDoorHingePivot: {fileID: 0}
+  rightDoorHingePivot: {fileID: 0}
+  doorAnimationDuration: 0.8
+  storageSequenceCamera: {fileID: 0}
+  cameraMoveDuration: 1.1
+  cameraDoorOffset: {x: -15, y: 1.5, z: 2}
   expansions: []
 --- !u!4 &1944976413
 Transform:
@@ -4052,6 +4116,8 @@ MonoBehaviour:
   interactionDistance: 3.5
   placementSurfaceOffset: 0.01
   heldBoxCameraOffset: {x: 0, y: -0.69, z: 1.35}
+  heldProductImage: {fileID: 0}
+  createHeldProductImageUI: 1
   throwForwardForce: 2.5
   throwUpwardForce: 1
   throwDistance: 1.2
@@ -4707,7 +4773,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2300000001}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a8c1d73f2e6b4a1d9f0c5b7e8a2d6143, type: 3}
   m_Name: 
@@ -6111,3 +6177,4 @@ SceneRoots:
   - {fileID: 1570315877}
   - {fileID: 815137014}
   - {fileID: 1145477769}
+  - {fileID: 1509246111}
