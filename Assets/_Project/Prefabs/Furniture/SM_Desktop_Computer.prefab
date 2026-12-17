@@ -3135,6 +3135,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2639640418026843025, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6256860000924948968}
+    - targetCorrespondingSourceObject: {fileID: 2639640418026843025, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3368407855209881467}
+    - targetCorrespondingSourceObject: {fileID: 2639640418026843025, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3534036556552419038}
+    - targetCorrespondingSourceObject: {fileID: 2639640418026843025, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7085594658342109970}
     - targetCorrespondingSourceObject: {fileID: 38329908744613105, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2926490494378651129}
@@ -3196,6 +3205,87 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4359403, y: 0.77412945, z: 0.78144485}
   m_Center: {x: 0.01562054, y: 0.38035378, z: 0.027705403}
+--- !u!114 &3368407855209881467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7750732247015092625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 144b8c2cad530644f89bc102bc277194, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfPlacement
+  moveDistance: 2.5
+  moveSmoothness: 15
+  rotationStep: 90
+  playerCamera: {fileID: 0}
+  placementCollider: {fileID: 6256860000924948968}
+  groundOffset: -0.02
+  validColor: {r: 0, g: 1, b: 0, a: 1}
+  invalidColor: {r: 1, g: 0, b: 0, a: 1}
+  wallClearance: 0.03
+  wallTag: ShelfWall
+  furnitureTag: Furniture
+  checkoutTag: Checkout
+  outlineWidth: 0.025
+  maxSlideIterations: 3
+--- !u!114 &3534036556552419038
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7750732247015092625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8040b7dd6c83a8548b2604762a84c23d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacementChecker
+  shelf: {fileID: 3368407855209881467}
+  blockingLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  floorTag: ShelfFloor
+  wallTag: ShelfWall
+  furnitureTag: Furniture
+  checkoutTag: Checkout
+  floorSampleInset: 0.88
+  minimumFloorNormalY: 0.65
+  floorRayStartOffset: 0.35
+  floorRayExtraDistance: 4
+  checkInterval: 0.08
+  stableChecksRequired: 2
+  collisionPadding: 0.015
+  overlapInset: 0.98
+--- !u!54 &7085594658342109970
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7750732247015092625}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!4 &8109523479310661824 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4592285905581990592, guid: e184bf389380e3b43add0c011c2b5e5f, type: 3}
