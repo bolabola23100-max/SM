@@ -1,36 +1,5 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &2180663046399311528
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7583872237091725973}
-  m_Layer: 0
-  m_Name: ShelfSurface
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7583872237091725973
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2180663046399311528}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.193, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6568502116973264767}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4565353270736565559
 GameObject:
   m_ObjectHideFlags: 0
@@ -119,7 +88,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 8052356207528670595}
-  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -213,7 +181,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 2656401529998024226}
-  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -307,7 +274,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 4223316153427160490}
-  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -401,7 +367,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 5631373611270101567}
-  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -495,7 +460,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 1017120929589912595}
-  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -587,9 +551,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 4
       addedObject: {fileID: 6337683364159545323}
-    - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 7583872237091725973}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: -1
