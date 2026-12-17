@@ -38,7 +38,7 @@ public class ShelfPlacement : MonoBehaviour
     [SerializeField] private string furnitureTag = "Furniture";
     [SerializeField] private string checkoutTag = "Checkout";
 
-    private sealed class ProductPose { public Transform product; public Vector3 localPosition; public Quaternion localRotation; public Rigidbody body; public bool wasKinematic; public bool usedGravity; }
+    private sealed class ProductPose { public Transform product; public Vector3 localPosition; public Quaternion localRotation; public Rigidbody body; public bool wasKinematic; public bool usedGravity; public bool isStoredCarton; }
     private readonly List<ProductPose> heldProducts = new List<ProductPose>();
 
     [SerializeField, Min(0.001f)] private float outlineWidth = 0.025f;
@@ -502,13 +502,17 @@ public class ShelfPlacement : MonoBehaviour
                     product = carton.transform,
                     localPosition = transform.InverseTransformPoint(carton.transform.position),
                     localRotation = Quaternion.Inverse(transform.rotation) * carton.transform.rotation,
-                    body = carton.GetComponent<Rigidbody>()
+                    body = carton.GetComponent<Rigidbody>(),
+                    isStoredCarton = true
                 };
 
+                // Stored cartons never need dynamic physics. Keep their Rigidbody
+                // kinematic with gravity disabled permanently, including after the
+                // rack is placed, so they follow the rack without physics simulation.
                 if (pose.body != null)
                 {
-                    pose.wasKinematic = pose.body.isKinematic;
-                    pose.usedGravity = pose.body.useGravity;
+                    pose.body.linearVelocity = Vector3.zero;
+                    pose.body.angularVelocity = Vector3.zero;
                     pose.body.isKinematic = true;
                     pose.body.useGravity = false;
                 }
@@ -530,8 +534,18 @@ public class ShelfPlacement : MonoBehaviour
         foreach (ProductPose pose in heldProducts)
             if (pose != null && pose.product != null && pose.body != null)
             {
-                pose.body.isKinematic = pose.wasKinematic;
-                pose.body.useGravity = pose.usedGravity;
+                if (pose.isStoredCarton)
+                {
+                    pose.body.linearVelocity = Vector3.zero;
+                    pose.body.angularVelocity = Vector3.zero;
+                    pose.body.isKinematic = true;
+                    pose.body.useGravity = false;
+                }
+                else
+                {
+                    pose.body.isKinematic = pose.wasKinematic;
+                    pose.body.useGravity = pose.usedGravity;
+                }
             }
     }
 
