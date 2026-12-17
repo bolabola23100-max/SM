@@ -11,8 +11,6 @@ public class StorageCartonZone : MonoBehaviour
 {
     [Header("Shelf Area")]
     [SerializeField] private BoxCollider storageArea;
-    [Tooltip("Optional exact top-surface point/transform of the storage shelf. Assign this to place cartons on the real shelf surface instead of the trigger top.")]
-    [SerializeField] private Transform shelfSurface;
     [Tooltip("Fine adjustment from the shelf surface. Use a small value such as 0.005.") ]
     [SerializeField] private float surfaceOffset = 0.005f;
     [SerializeField, Min(0f)] private float spacing = 0.025f;
@@ -137,9 +135,11 @@ public class StorageCartonZone : MonoBehaviour
         // The storage trigger starts at the shelf board and extends upward.
 // Its LOWER face is the actual shelf surface. Using the upper face
 // lifts every carton by the full height of the trigger.
-        float shelfTop = shelfSurface != null
-            ? transform.InverseTransformPoint(shelfSurface.position).y + surfaceOffset + heightOffset
-            : areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
+        // Every level owns its own StorageCartonZone and BoxCollider.
+        // Use THIS level's collider lower face as the shelf board surface.
+        // Never use a shared ShelfSurface transform: it would give all five
+        // levels the same height and make cartons float above/below their board.
+        float shelfTop = areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
         List<Layer> layers = BuildLayers(shelfTop);
 
         // Try each existing layer first. Every carton uses its own measured footprint.
