@@ -101,7 +101,7 @@ MonoBehaviour:
   productTag: Product
   shelfZoneCategory: 1
   acceptedCategory: 0
-  customerAccessible: 1
+  customerAccessible: 0
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
@@ -119,7 +119,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 8052356207528670595}
-  shelfSurface: {fileID: 7583872237091725973}
+  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -195,7 +195,7 @@ MonoBehaviour:
   productTag: Product
   shelfZoneCategory: 1
   acceptedCategory: 0
-  customerAccessible: 1
+  customerAccessible: 0
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
@@ -213,7 +213,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 2656401529998024226}
-  shelfSurface: {fileID: 7583872237091725973}
+  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -289,7 +289,7 @@ MonoBehaviour:
   productTag: Product
   shelfZoneCategory: 1
   acceptedCategory: 0
-  customerAccessible: 1
+  customerAccessible: 0
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
@@ -307,7 +307,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 4223316153427160490}
-  shelfSurface: {fileID: 7583872237091725973}
+  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -383,7 +383,7 @@ MonoBehaviour:
   productTag: Product
   shelfZoneCategory: 1
   acceptedCategory: 0
-  customerAccessible: 1
+  customerAccessible: 0
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
@@ -401,7 +401,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 5631373611270101567}
-  shelfSurface: {fileID: 7583872237091725973}
+  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
@@ -477,7 +477,7 @@ MonoBehaviour:
   productTag: Product
   shelfZoneCategory: 1
   acceptedCategory: 0
-  customerAccessible: 1
+  customerAccessible: 0
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
@@ -495,7 +495,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
   storageArea: {fileID: 1017120929589912595}
-  shelfSurface: {fileID: 7583872237091725973}
+  shelfSurface: {fileID: 0}
   surfaceOffset: 0.005
   spacing: 0.04
   verticalSpacing: 0.02
