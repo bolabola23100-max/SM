@@ -53,6 +53,17 @@ public class PlacementChecker : MonoBehaviour
     private void Awake()
     {
         ResolveReferences();
+
+        // Storage shelves use a completely separate placement area.
+        // A storage shelf can only be supported by StorageFloor and is blocked
+        // only by StorageWall / other StorageShelf objects.
+        if (shelf != null && shelf.CompareTag("StorageShelf"))
+        {
+            floorTag = "StorageFloor";
+            wallTag = "StorageWall";
+            furnitureTag = "StorageShelf";
+            checkoutTag = string.Empty;
+        }
     }
 
     private void ResolveReferences()
