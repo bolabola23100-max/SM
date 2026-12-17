@@ -173,14 +173,24 @@ public class ProductInteraction : MonoBehaviour
             if (storageZone != null)
             {
                 if (!storageZone.CanStore(box))
+                {
+                    Debug.LogWarning($"Storage placement blocked: carton '{box.name}' does not fit or the shelf area is occupied. Check the StorageCartonZone Box Collider size and position.");
                     return;
+                }
 
                 if (box.IsOpen)
                     box.Close();
 
                 RestoreProductColliders();
                 if (storageZone.TryStore(box))
+                {
+                    Debug.Log($"Carton '{box.name}' stored successfully in '{storageZone.name}'.");
                     ClearHeldState();
+                }
+                else
+                {
+                    Debug.LogWarning($"Storage placement failed in '{storageZone.name}'. The carton could not be positioned.");
+                }
                 return;
             }
 
@@ -205,16 +215,38 @@ public class ProductInteraction : MonoBehaviour
         if (playerCamera == null)
             return null;
 
-        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
-                out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore))
-            return null;
+        // Include triggers so the ray can hit the StorageCartonZone's own
+        // BoxCollider instead of depending on a separate solid shelf collider.
+        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
+        RaycastHit[] hits = Physics.RaycastAll(ray, interactionDistance,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
 
-        ShelfPlacement shelf = hit.collider.GetComponentInParent<ShelfPlacement>();
-        if (shelf == null)
-            return null;
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
-        return shelf.GetComponentInChildren<StorageCartonZone>(true);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Collider hitCollider = hits[i].collider;
+            if (hitCollider == null)
+                continue;
+
+            // Direct hit on the storage zone trigger.
+            StorageCartonZone directZone = hitCollider.GetComponent<StorageCartonZone>();
+            if (directZone == null)
+                directZone = hitCollider.GetComponentInParent<StorageCartonZone>();
+            if (directZone != null)
+                return directZone;
+
+            // Also support aiming at the shelf's solid collider/frame.
+            ShelfPlacement shelf = hitCollider.GetComponentInParent<ShelfPlacement>();
+            if (shelf != null)
+            {
+                StorageCartonZone childZone = shelf.GetComponentInChildren<StorageCartonZone>(true);
+                if (childZone != null)
+                    return childZone;
+            }
+        }
+
+        return null;
     }
 
     private bool IsAimingAtTrashBin()
