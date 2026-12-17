@@ -12,6 +12,7 @@ public class StorageCartonZone : MonoBehaviour
 {
     [SerializeField] private BoxCollider storageArea;
     [SerializeField, Min(0f)] private float spacing = 0.04f;
+    [SerializeField, Min(1)] private int maxCartons = 20;
     [SerializeField] private bool alignCartonsToShelf = true;
 
     private readonly List<ProductBox> storedCartons = new List<ProductBox>();
@@ -57,13 +58,22 @@ public class StorageCartonZone : MonoBehaviour
             return false;
 
         BoxCollider cartonCollider = carton.GetComponent<BoxCollider>();
-        Vector3 scaledCenter = Vector3.Scale(cartonCollider.center, carton.transform.lossyScale);
 
-        carton.transform.SetParent(transform, false);
+        // Preserve world scale while parenting to the shelf.
+        Vector3 worldScale = carton.transform.lossyScale;
+        carton.transform.SetParent(transform, true);
+        Vector3 parentScale = transform.lossyScale;
+        carton.transform.localScale = new Vector3(
+            SafeDivide(worldScale.x, parentScale.x),
+            SafeDivide(worldScale.y, parentScale.y),
+            SafeDivide(worldScale.z, parentScale.z));
+
         if (alignCartonsToShelf)
             carton.transform.localRotation = Quaternion.identity;
 
-        // Place the carton collider's center at the calculated footprint center.
+        // localPosition is the target collider center; compensate for collider.center
+        // so the carton bottom rests on the shelf surface.
+        Vector3 scaledCenter = Vector3.Scale(cartonCollider.center, carton.transform.localScale);
         carton.transform.localPosition = localPosition - scaledCenter;
         Rigidbody body = carton.GetComponent<Rigidbody>();
         if (body != null)
@@ -87,6 +97,9 @@ public class StorageCartonZone : MonoBehaviour
             return false;
 
         Cleanup();
+
+        if (!storedCartons.Contains(carton) && storedCartons.Count >= maxCartons)
+            return false;
 
         BoxCollider cartonCollider = carton.GetComponent<BoxCollider>();
         if (cartonCollider == null)
@@ -213,6 +226,11 @@ public class StorageCartonZone : MonoBehaviour
         }
 
         return !first;
+    }
+
+    private static float SafeDivide(float value, float divisor)
+    {
+        return Mathf.Abs(divisor) < 0.0001f ? value : value / divisor;
     }
 
     private void Cleanup()
