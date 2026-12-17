@@ -164,7 +164,7 @@ public class StorageCartonZone : MonoBehaviour
 
             float x, z;
             if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
-                minX, maxX, minZ, maxZ, carton.Data, true, out x, out z))
+                minX, maxX, minZ, maxZ, carton.Data, true, null, out x, out z))
             {
                 float bottom = Mathf.Max(shelfTop, layers[i].bottomY);
                 if (bottom + cartonSize.y <= storageCeiling)
@@ -206,6 +206,7 @@ public class StorageCartonZone : MonoBehaviour
             // its footprint. This lets the algorithm use real free space above
             // other groups without ever intersecting them.
             List<Rect> blocking = new List<Rect>();
+            List<Rect> groupAnchors = new List<Rect>();
             for (int i = 0; i < storedCartons.Count; i++)
             {
                 ProductBox existing = storedCartons[i];
@@ -222,24 +223,27 @@ public class StorageCartonZone : MonoBehaviour
                 float bottom = center.y - size.y * 0.5f;
                 float top = center.y + size.y * 0.5f;
 
-                if (nextBottom < top + verticalSpacing && nextBottom + cartonSize.y > bottom - verticalSpacing)
+                Rect footprint = new Rect
                 {
-                    blocking.Add(new Rect
-                    {
-                        minX = center.x - size.x * 0.5f,
-                        maxX = center.x + size.x * 0.5f,
-                        minZ = center.z - size.z * 0.5f,
-                        maxZ = center.z + size.z * 0.5f,
-                        bottomY = bottom,
-                        topY = top,
-                        data = existing.Data
-                    });
-                }
+                    minX = center.x - size.x * 0.5f,
+                    maxX = center.x + size.x * 0.5f,
+                    minZ = center.z - size.z * 0.5f,
+                    maxZ = center.z + size.z * 0.5f,
+                    bottomY = bottom,
+                    topY = top,
+                    data = existing.Data
+                };
+
+                if (existing.Data == carton.Data)
+                    groupAnchors.Add(footprint);
+
+                if (nextBottom < top + verticalSpacing && nextBottom + cartonSize.y > bottom - verticalSpacing)
+                    blocking.Add(footprint);
             }
 
             float x, z;
             if (FindFreeSpot(blocking, cartonSize.x, cartonSize.z,
-                minX, maxX, minZ, maxZ, carton.Data, true, out x, out z))
+                minX, maxX, minZ, maxZ, carton.Data, true, groupAnchors, out x, out z))
             {
                 colliderCenter = new Vector3(x, nextBottom + cartonSize.y * 0.5f, z);
                 return true;
@@ -254,7 +258,7 @@ public class StorageCartonZone : MonoBehaviour
         {
             float x, z;
             if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
-                minX, maxX, minZ, maxZ, null, false, out x, out z))
+                minX, maxX, minZ, maxZ, null, false, null, out x, out z))
             {
                 float bottom = Mathf.Max(shelfTop, layers[i].bottomY);
                 if (bottom + cartonSize.y <= storageCeiling)
@@ -325,7 +329,8 @@ public class StorageCartonZone : MonoBehaviour
 
     private bool FindFreeSpot(List<Rect> occupied, float width, float depth,
         float minX, float maxX, float minZ, float maxZ,
-        ProductData anchorData, bool onlyMatchingProduct, out float resultX, out float resultZ)
+        ProductData anchorData, bool onlyMatchingProduct, List<Rect> placementAnchors,
+        out float resultX, out float resultZ)
     {
         float halfW = width * 0.5f;
         float halfD = depth * 0.5f;
@@ -354,9 +359,10 @@ public class StorageCartonZone : MonoBehaviour
             candidatesZ.Add(minZ + halfD);
         }
 
-        for (int i = 0; i < occupied.Count; i++)
+        List<Rect> anchors = placementAnchors != null ? placementAnchors : occupied;
+        for (int i = 0; i < anchors.Count; i++)
         {
-            Rect anchor = occupied[i];
+            Rect anchor = anchors[i];
             if (onlyMatchingProduct && anchor.data != anchorData)
                 continue;
             if (!onlyMatchingProduct && anchorData != null && anchor.data != anchorData)
