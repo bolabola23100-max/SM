@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2180663046399311528
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7583872237091725973}
+  m_Layer: 0
+  m_Name: ShelfSurface
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7583872237091725973
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2180663046399311528}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.193, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6568502116973264767}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4565353270736565559
 GameObject:
   m_ObjectHideFlags: 0
@@ -11,6 +42,7 @@ GameObject:
   - component: {fileID: 5107482751760882994}
   - component: {fileID: 8052356207528670595}
   - component: {fileID: 8638057170254202169}
+  - component: {fileID: 6682105640513558925}
   m_Layer: 0
   m_Name: ProductZone_1
   m_TagString: ShelfZone
@@ -67,12 +99,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 1
   acceptedCategory: 0
   customerAccessible: 1
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!114 &6682105640513558925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4565353270736565559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df5903d7c791dfe49a95a25612c9f9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
+  storageArea: {fileID: 8052356207528670595}
+  shelfSurface: {fileID: 7583872237091725973}
+  surfaceOffset: 0.005
+  spacing: 0.04
+  verticalSpacing: 0.02
+  heightOffset: 0
+  alignCartonsToShelf: 1
 --- !u!1 &5333287821131148005
 GameObject:
   m_ObjectHideFlags: 0
@@ -84,6 +136,7 @@ GameObject:
   - component: {fileID: 6337683364159545323}
   - component: {fileID: 2656401529998024226}
   - component: {fileID: 4622485566548971337}
+  - component: {fileID: 2260773362157075072}
   m_Layer: 0
   m_Name: ProductZone_4
   m_TagString: ShelfZone
@@ -140,12 +193,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 1
   acceptedCategory: 0
   customerAccessible: 1
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!114 &2260773362157075072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5333287821131148005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df5903d7c791dfe49a95a25612c9f9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
+  storageArea: {fileID: 2656401529998024226}
+  shelfSurface: {fileID: 7583872237091725973}
+  surfaceOffset: 0.005
+  spacing: 0.04
+  verticalSpacing: 0.02
+  heightOffset: 0
+  alignCartonsToShelf: 1
 --- !u!1 &5891367186129386974
 GameObject:
   m_ObjectHideFlags: 0
@@ -157,6 +230,7 @@ GameObject:
   - component: {fileID: 3193562044945461260}
   - component: {fileID: 4223316153427160490}
   - component: {fileID: 8735882464763194730}
+  - component: {fileID: 4900457021076037005}
   m_Layer: 0
   m_Name: ProductZone
   m_TagString: ShelfZone
@@ -213,12 +287,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 1
   acceptedCategory: 0
   customerAccessible: 1
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!114 &4900457021076037005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5891367186129386974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df5903d7c791dfe49a95a25612c9f9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
+  storageArea: {fileID: 4223316153427160490}
+  shelfSurface: {fileID: 7583872237091725973}
+  surfaceOffset: 0.005
+  spacing: 0.04
+  verticalSpacing: 0.02
+  heightOffset: 0
+  alignCartonsToShelf: 1
 --- !u!1 &7876624000559886684
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,6 +324,7 @@ GameObject:
   - component: {fileID: 1833275309678512538}
   - component: {fileID: 5631373611270101567}
   - component: {fileID: 32231441790744286}
+  - component: {fileID: 8459723323006017694}
   m_Layer: 0
   m_Name: ProductZone_2
   m_TagString: ShelfZone
@@ -286,12 +381,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 1
   acceptedCategory: 0
   customerAccessible: 1
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!114 &8459723323006017694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7876624000559886684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df5903d7c791dfe49a95a25612c9f9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
+  storageArea: {fileID: 5631373611270101567}
+  shelfSurface: {fileID: 7583872237091725973}
+  surfaceOffset: 0.005
+  spacing: 0.04
+  verticalSpacing: 0.02
+  heightOffset: 0
+  alignCartonsToShelf: 1
 --- !u!1 &8797513176421372867
 GameObject:
   m_ObjectHideFlags: 0
@@ -303,6 +418,7 @@ GameObject:
   - component: {fileID: 4876083755482364902}
   - component: {fileID: 1017120929589912595}
   - component: {fileID: 3189277592949936759}
+  - component: {fileID: 7906905306686814704}
   m_Layer: 0
   m_Name: ProductZone_3
   m_TagString: ShelfZone
@@ -359,12 +475,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 1
   acceptedCategory: 0
   customerAccessible: 1
   customerStandPoint: {fileID: 0}
   automaticStandDistance: 0.85
   maxProducts: 0
   cleanupInterval: 1
+--- !u!114 &7906905306686814704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8797513176421372867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df5903d7c791dfe49a95a25612c9f9c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StorageCartonZone
+  storageArea: {fileID: 1017120929589912595}
+  shelfSurface: {fileID: 7583872237091725973}
+  surfaceOffset: 0.005
+  spacing: 0.04
+  verticalSpacing: 0.02
+  heightOffset: 0
+  alignCartonsToShelf: 1
 --- !u!1001 &8717392739209311444
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -373,6 +509,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.2873
+      objectReference: {fileID: 0}
+    - target: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.192
+      objectReference: {fileID: 0}
+    - target: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5720675
+      objectReference: {fileID: 0}
     - target: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       propertyPath: m_LocalPosition.x
       value: -23.415268
@@ -417,6 +565,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: supermarket_warehouse_rack
       objectReference: {fileID: 0}
+    - target: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      propertyPath: m_TagString
+      value: StorageShelf
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -435,6 +587,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 4
       addedObject: {fileID: 6337683364159545323}
+    - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7583872237091725973}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: -1
@@ -496,8 +651,8 @@ MonoBehaviour:
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
   wallClearance: 0.03
-  wallTag: ShelfWall
-  furnitureTag: Furniture
+  wallTag: StorageWall
+  furnitureTag: StorageShelf
   checkoutTag: Checkout
   outlineWidth: 0.025
   maxSlideIterations: 3

@@ -19,6 +19,9 @@ TagManager:
   - Checkout
   - TrashBin
   - d
+  - StorageFloor
+  - StorageWall
+  - StorageShelf
   layers:
   - Default
   - TransparentFX
