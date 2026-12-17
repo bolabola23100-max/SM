@@ -276,8 +276,13 @@ public class StorageCartonZone : MonoBehaviour
             return true;
         }
 
-        List<float> candidatesX = new List<float> { minX + halfW };
-        List<float> candidatesZ = new List<float> { minZ + halfD };
+        List<float> candidatesX = new List<float>();
+        List<float> candidatesZ = new List<float>();
+        if (!onlyMatchingProduct)
+        {
+            candidatesX.Add(minX + halfW);
+            candidatesZ.Add(minZ + halfD);
+        }
 
         for (int i = 0; i < occupied.Count; i++)
         {
