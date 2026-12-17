@@ -167,7 +167,25 @@ public class ProductInteraction : MonoBehaviour
             ProductBox box = heldProduct.GetComponent<ProductBox>();
             if (box == null) return;
 
-            // First tap opens the carton. Each later tap stocks one product on the aimed shelf.
+            // Storage shelves hold complete cartons, not individual products.
+            // If the carton is open, close it before storing it.
+            StorageCartonZone storageZone = FindAimedStorageCartonZone();
+            if (storageZone != null)
+            {
+                if (!storageZone.CanStore(box))
+                    return;
+
+                if (box.IsOpen)
+                    box.Close();
+
+                RestoreProductColliders();
+                if (storageZone.TryStore(box))
+                    ClearHeldState();
+                return;
+            }
+
+            // On ordinary supermarket shelves, the first tap opens the carton
+            // and each later tap stocks one product.
             if (!box.IsOpen)
             {
                 box.Open();
@@ -181,6 +199,23 @@ public class ProductInteraction : MonoBehaviour
         TryPickupBox();
     }
 
+
+    private StorageCartonZone FindAimedStorageCartonZone()
+    {
+        if (playerCamera == null)
+            return null;
+
+        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
+                out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore))
+            return null;
+
+        ShelfPlacement shelf = hit.collider.GetComponentInParent<ShelfPlacement>();
+        if (shelf == null)
+            return null;
+
+        return shelf.GetComponentInChildren<StorageCartonZone>(true);
+    }
 
     private bool IsAimingAtTrashBin()
     {
