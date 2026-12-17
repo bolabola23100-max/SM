@@ -236,13 +236,38 @@ public class ProductInteraction : MonoBehaviour
             if (directZone != null)
                 return directZone;
 
-            // Also support aiming at the shelf's solid collider/frame.
+            // The shelf frame can be hit before its trigger zones. Do NOT return
+            // GetComponentInChildren's first zone (that is usually the top shelf).
+            // Choose the level whose own storage collider is closest to the actual
+            // ray hit point, so aiming at a lower level selects that lower level.
             ShelfPlacement shelf = hitCollider.GetComponentInParent<ShelfPlacement>();
             if (shelf != null)
             {
-                StorageCartonZone childZone = shelf.GetComponentInChildren<StorageCartonZone>(true);
-                if (childZone != null)
-                    return childZone;
+                StorageCartonZone[] childZones = shelf.GetComponentsInChildren<StorageCartonZone>(true);
+                StorageCartonZone closestZone = null;
+                float closestDistance = float.MaxValue;
+
+                for (int z = 0; z < childZones.Length; z++)
+                {
+                    StorageCartonZone candidate = childZones[z];
+                    if (candidate == null)
+                        continue;
+
+                    BoxCollider zoneCollider = candidate.GetComponent<BoxCollider>();
+                    if (zoneCollider == null || !zoneCollider.enabled)
+                        continue;
+
+                    Vector3 closestPoint = zoneCollider.ClosestPoint(hits[i].point);
+                    float distance = (closestPoint - hits[i].point).sqrMagnitude;
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestZone = candidate;
+                    }
+                }
+
+                if (closestZone != null)
+                    return closestZone;
             }
         }
 
