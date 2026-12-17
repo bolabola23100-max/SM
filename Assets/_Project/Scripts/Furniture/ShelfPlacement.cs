@@ -48,6 +48,15 @@ public class ShelfPlacement : MonoBehaviour
 
     private void Awake()
     {
+        // Storage shelves must collide only with the storage room boundaries
+        // and other storage shelves, never with supermarket furniture.
+        if (CompareTag("StorageShelf"))
+        {
+            wallTag = "StorageWall";
+            furnitureTag = "StorageShelf";
+            checkoutTag = string.Empty;
+        }
+
         rb = GetComponent<Rigidbody>();
 
         // Carve navigation only while furniture is stationary.
@@ -208,7 +217,8 @@ public class ShelfPlacement : MonoBehaviour
 
     private bool HasFloorTagInParents(Transform target)
     {
-        return HasTagInParents(target, "ShelfFloor");
+        string requiredFloorTag = CompareTag("StorageShelf") ? "StorageFloor" : "ShelfFloor";
+        return HasTagInParents(target, requiredFloorTag);
     }
 
     private bool HasTagInParents(Transform target, string tag)
