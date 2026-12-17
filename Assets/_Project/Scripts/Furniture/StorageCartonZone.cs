@@ -223,6 +223,13 @@ public class StorageCartonZone : MonoBehaviour
         // They may extend beyond the shelf edges, but are never rejected only for size.
         if (width > maxX - minX || depth > maxZ - minZ)
         {
+            if (occupied.Count > 0)
+            {
+                resultX = 0f;
+                resultZ = 0f;
+                return false;
+            }
+
             resultX = (minX + maxX) * 0.5f;
             resultZ = (minZ + maxZ) * 0.5f;
             return true;
