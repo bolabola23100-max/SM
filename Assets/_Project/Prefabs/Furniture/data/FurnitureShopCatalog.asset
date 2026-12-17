@@ -41,3 +41,7 @@ MonoBehaviour:
     price: 250
     icon: {fileID: 21300000, guid: 4c8b99e33970dd545a1d0a6e51f0e154, type: 3}
     prefab: {fileID: 1494657938776127364, guid: e0ea63ebaae53fc4fb9f4f6e255bd47c, type: 3}
+  - itemName: supermarket_warehouse_rack
+    price: 250
+    icon: {fileID: 21300000, guid: 8e46466c41d810f4c99f0c7eb23fdc7a, type: 3}
+    prefab: {fileID: 351727193607762151, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}
