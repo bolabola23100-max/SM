@@ -172,11 +172,14 @@ public class StorageCartonZone : MonoBehaviour
             BoxCollider box = existing.GetComponent<BoxCollider>();
             if (box == null) continue;
 
-            Bounds worldBounds = box.bounds;
-            Vector3 min = transform.InverseTransformPoint(worldBounds.min);
-            Vector3 max = transform.InverseTransformPoint(worldBounds.max);
-            float bottom = min.y;
-            float top = max.y;
+            // Stored cartons are parented to this zone and aligned to its axes.
+            // Read their local collider geometry directly to avoid world-AABB errors
+            // when the entire storage shelf is rotated.
+            Vector3 localScale = existing.transform.localScale;
+            Vector3 size = Vector3.Scale(box.size, Abs(localScale));
+            Vector3 center = existing.transform.localPosition + Vector3.Scale(box.center, localScale);
+            float bottom = center.y - size.y * 0.5f;
+            float top = center.y + size.y * 0.5f;
 
             Layer layer = null;
             for (int j = 0; j < layers.Count; j++)
@@ -197,10 +200,10 @@ public class StorageCartonZone : MonoBehaviour
             layer.topY = Mathf.Max(layer.topY, top);
             layer.occupied.Add(new Rect
             {
-                minX = min.x,
-                maxX = max.x,
-                minZ = min.z,
-                maxZ = max.z
+                minX = center.x - size.x * 0.5f,
+                maxX = center.x + size.x * 0.5f,
+                minZ = center.z - size.z * 0.5f,
+                maxZ = center.z + size.z * 0.5f
             });
         }
 
