@@ -24,6 +24,7 @@ public class StorageCartonZone : MonoBehaviour
     private struct Rect
     {
         public float minX, maxX, minZ, maxZ;
+        public ProductData data;
     }
 
     private sealed class Layer
@@ -142,15 +143,46 @@ public class StorageCartonZone : MonoBehaviour
         float shelfTop = areaCenter.y - areaSize.y * 0.5f + surfaceOffset + heightOffset;
         List<Layer> layers = BuildLayers(shelfTop);
 
-        // Try each existing layer first. Every carton uses its own measured footprint.
+        // First pass: keep this product type beside cartons with the same ProductData.
+        // Search every existing layer for its group before considering a mixed area.
+        bool matchingProductAlreadyStored = false;
         for (int i = 0; i < layers.Count; i++)
         {
-            float x, z;
-            if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
-                areaMinX, areaMaxX, areaMinZ, areaMaxZ, out x, out z))
+            for (int j = 0; j < layers[i].occupied.Count; j++)
             {
-                colliderCenter = new Vector3(x, layers[i].bottomY + cartonSize.y * 0.5f, z);
+                if (layers[i].occupied[j].data == carton.Data)
+                {
+                    matchingProductAlreadyStored = true;
+                    break;
+                }
+            }
+
+            if (!matchingProductAlreadyStored)
+                continue;
+
+            float groupedX, groupedZ;
+            if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
+                areaMinX, areaMaxX, areaMinZ, areaMaxZ, carton.Data, true,
+                out groupedX, out groupedZ))
+            {
+                colliderCenter = new Vector3(groupedX, layers[i].bottomY + cartonSize.y * 0.5f, groupedZ);
                 return true;
+            }
+        }
+
+        // Second pass: if this product has no group on this shelf level yet,
+        // start a separate group in the first available space.
+        if (!matchingProductAlreadyStored)
+        {
+            for (int i = 0; i < layers.Count; i++)
+            {
+                float x, z;
+                if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
+                    areaMinX, areaMaxX, areaMinZ, areaMaxZ, null, false, out x, out z))
+                {
+                    colliderCenter = new Vector3(x, layers[i].bottomY + cartonSize.y * 0.5f, z);
+                    return true;
+                }
             }
         }
 
@@ -161,7 +193,7 @@ public class StorageCartonZone : MonoBehaviour
 
         float newX, newZ;
         if (!FindFreeSpot(new List<Rect>(), cartonSize.x, cartonSize.z,
-            areaMinX, areaMaxX, areaMinZ, areaMaxZ, out newX, out newZ))
+            areaMinX, areaMaxX, areaMinZ, areaMaxZ, null, false, out newX, out newZ))
             return false;
 
         colliderCenter = new Vector3(newX, nextBottom + cartonSize.y * 0.5f, newZ);
@@ -210,7 +242,8 @@ public class StorageCartonZone : MonoBehaviour
                 minX = center.x - size.x * 0.5f,
                 maxX = center.x + size.x * 0.5f,
                 minZ = center.z - size.z * 0.5f,
-                maxZ = center.z + size.z * 0.5f
+                maxZ = center.z + size.z * 0.5f,
+                data = existing.Data
             });
         }
 
@@ -221,7 +254,8 @@ public class StorageCartonZone : MonoBehaviour
     }
 
     private bool FindFreeSpot(List<Rect> occupied, float width, float depth,
-        float minX, float maxX, float minZ, float maxZ, out float resultX, out float resultZ)
+        float minX, float maxX, float minZ, float maxZ,
+        ProductData anchorData, bool onlyMatchingProduct, out float resultX, out float resultZ)
     {
         float halfW = width * 0.5f;
         float halfD = depth * 0.5f;
@@ -247,10 +281,16 @@ public class StorageCartonZone : MonoBehaviour
 
         for (int i = 0; i < occupied.Count; i++)
         {
-            candidatesX.Add(occupied[i].maxX + spacing + halfW);
-            candidatesZ.Add(occupied[i].maxZ + spacing + halfD);
-            candidatesX.Add(occupied[i].minX - spacing - halfW);
-            candidatesZ.Add(occupied[i].minZ - spacing - halfD);
+            Rect anchor = occupied[i];
+            if (onlyMatchingProduct && anchor.data != anchorData)
+                continue;
+            if (!onlyMatchingProduct && anchorData != null && anchor.data != anchorData)
+                continue;
+
+            candidatesX.Add(anchor.maxX + spacing + halfW);
+            candidatesZ.Add(anchor.maxZ + spacing + halfD);
+            candidatesX.Add(anchor.minX - spacing - halfW);
+            candidatesZ.Add(anchor.minZ - spacing - halfD);
         }
 
         candidatesX.Sort();
