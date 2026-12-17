@@ -2,10 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Places complete ProductBox cartons on a storage shelf.
-/// Auto mode derives the grid from each carton size. Manual mode uses the
-/// Inspector column/row/layer counts. Cartons larger than the shelf are accepted
-/// and centered on the shelf instead of being rejected.
+/// Automatically packs complete ProductBox cartons on a storage shelf.
+/// Cartons are measured individually, so mixed and larger carton sizes are supported.
 /// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(BoxCollider))]
@@ -13,21 +11,32 @@ public class StorageCartonZone : MonoBehaviour
 {
     [Header("Shelf Area")]
     [SerializeField] private BoxCollider storageArea;
-    [SerializeField, Min(0f)] private float spacing = 0.04f;
-
-    [Header("Arrangement")]
-    [SerializeField] private bool autoArrange = true;
-    [SerializeField, Min(1)] private int cartonsAlongLength = 3;
-    [SerializeField, Min(1)] private int cartonsAlongWidth = 2;
-    [SerializeField, Min(1)] private int cartonsStackedVertically = 2;
-    [Tooltip("Moves the cartons up or down relative to the shelf surface. Negative values move them down.")]
+    [Tooltip("Fine adjustment from the top face of Storage Area. Use a small value such as 0.005.")]
+    [SerializeField] private float surfaceOffset = 0.005f;
+    [SerializeField, Min(0f)] private float spacing = 0.025f;
+    [SerializeField, Min(0f)] private float verticalSpacing = 0.015f;
+    [Tooltip("Moves every carton up or down after it is placed. Negative values move it down.")]
     [SerializeField] private float heightOffset = 0f;
-    [SerializeField, Min(0f)] private float verticalSpacing = 0.02f;
     [SerializeField] private bool alignCartonsToShelf = true;
 
     private readonly List<ProductBox> storedCartons = new List<ProductBox>();
 
-    public int CartonCount { get { Cleanup(); return storedCartons.Count; } }
+    private struct Rect
+    {
+        public float minX, maxX, minZ, maxZ;
+    }
+
+    private sealed class Layer
+    {
+        public float bottomY;
+        public float topY;
+        public readonly List<Rect> occupied = new List<Rect>();
+    }
+
+    public int CartonCount
+    {
+        get { Cleanup(); return storedCartons.Count; }
+    }
 
     private void Reset()
     {
@@ -40,41 +49,44 @@ public class StorageCartonZone : MonoBehaviour
         if (storageArea == null) storageArea = GetComponent<BoxCollider>();
         if (storageArea != null) storageArea.isTrigger = true;
 
+        storedCartons.Clear();
         ProductBox[] existing = GetComponentsInChildren<ProductBox>(true);
         foreach (ProductBox carton in existing)
+        {
             if (carton != null && carton.transform != transform && !storedCartons.Contains(carton))
                 storedCartons.Add(carton);
+        }
     }
 
     public bool CanStore(ProductBox carton)
     {
-        Vector3 position;
-        return TryFindPosition(carton, out position);
+        Vector3 ignored;
+        return TryFindPosition(carton, out ignored);
     }
 
     public bool TryStore(ProductBox carton)
     {
         Vector3 targetColliderCenter;
-        int layer;
-        if (!TryFindPosition(carton, out targetColliderCenter, out layer))
+        if (!TryFindPosition(carton, out targetColliderCenter))
             return false;
 
         BoxCollider box = carton.GetComponent<BoxCollider>();
         if (box == null) return false;
 
-        Vector3 worldScale = carton.transform.lossyScale;
+        Vector3 originalWorldScale = carton.transform.lossyScale;
         carton.transform.SetParent(transform, true);
+
         Vector3 parentScale = transform.lossyScale;
         carton.transform.localScale = new Vector3(
-            SafeDivide(worldScale.x, parentScale.x),
-            SafeDivide(worldScale.y, parentScale.y),
-            SafeDivide(worldScale.z, parentScale.z));
+            SafeDivide(originalWorldScale.x, parentScale.x),
+            SafeDivide(originalWorldScale.y, parentScale.y),
+            SafeDivide(originalWorldScale.z, parentScale.z));
 
         if (alignCartonsToShelf)
             carton.transform.localRotation = Quaternion.identity;
 
-        Vector3 colliderCenterOffset = Vector3.Scale(box.center, carton.transform.localScale);
-        carton.transform.localPosition = targetColliderCenter - colliderCenterOffset;
+        Vector3 scaledColliderCenter = Vector3.Scale(box.center, carton.transform.localScale);
+        carton.transform.localPosition = targetColliderCenter - scaledColliderCenter;
 
         Rigidbody body = carton.GetComponent<Rigidbody>();
         if (body != null)
@@ -93,73 +105,184 @@ public class StorageCartonZone : MonoBehaviour
 
     private bool TryFindPosition(ProductBox carton, out Vector3 colliderCenter)
     {
-        int ignoredLayer;
-        return TryFindPosition(carton, out colliderCenter, out ignoredLayer);
-    }
-
-    private bool TryFindPosition(ProductBox carton, out Vector3 colliderCenter, out int layer)
-    {
         colliderCenter = Vector3.zero;
-        layer = 0;
         if (carton == null || storageArea == null) return false;
 
         Cleanup();
-        BoxCollider box = carton.GetComponent<BoxCollider>();
-        if (box == null) return false;
+        BoxCollider cartonCollider = carton.GetComponent<BoxCollider>();
+        if (cartonCollider == null) return false;
 
-        Vector3 cartonSize = Vector3.Scale(box.size, new Vector3(
-            Mathf.Abs(carton.transform.lossyScale.x),
-            Mathf.Abs(carton.transform.lossyScale.y),
-            Mathf.Abs(carton.transform.lossyScale.z)));
+        Vector3 zoneScale = transform.lossyScale;
+        Vector3 cartonWorldScale = carton.transform.lossyScale;
+        Vector3 targetLocalScale = new Vector3(
+            SafeDivide(cartonWorldScale.x, zoneScale.x),
+            SafeDivide(cartonWorldScale.y, zoneScale.y),
+            SafeDivide(cartonWorldScale.z, zoneScale.z));
+
+        Vector3 cartonSize = Vector3.Scale(cartonCollider.size, Abs(targetLocalScale));
+        cartonSize = new Vector3(
+            Mathf.Max(0.001f, cartonSize.x),
+            Mathf.Max(0.001f, cartonSize.y),
+            Mathf.Max(0.001f, cartonSize.z));
 
         Vector3 areaSize = storageArea.size;
         Vector3 areaCenter = storageArea.center;
-        int existingCount = storedCartons.Contains(carton) ? storedCartons.IndexOf(carton) : storedCartons.Count;
+        float areaMinX = areaCenter.x - areaSize.x * 0.5f;
+        float areaMaxX = areaCenter.x + areaSize.x * 0.5f;
+        float areaMinZ = areaCenter.z - areaSize.z * 0.5f;
+        float areaMaxZ = areaCenter.z + areaSize.z * 0.5f;
 
-        int columns;
-        int rows;
-        int layers;
-        if (autoArrange)
+        float shelfTop = areaCenter.y + areaSize.y * 0.5f + surfaceOffset + heightOffset;
+        List<Layer> layers = BuildLayers(shelfTop);
+
+        // Try each existing layer first. Every carton uses its own measured footprint.
+        for (int i = 0; i < layers.Count; i++)
         {
-            // Auto mode fits as many cartons as possible using this carton's dimensions.
-            columns = Mathf.Max(1, Mathf.FloorToInt((areaSize.x + spacing) / Mathf.Max(0.01f, cartonSize.x + spacing)));
-            rows = Mathf.Max(1, Mathf.FloorToInt((areaSize.z + spacing) / Mathf.Max(0.01f, cartonSize.z + spacing)));
-            layers = cartonsStackedVertically;
-        }
-        else
-        {
-            columns = cartonsAlongLength;
-            rows = cartonsAlongWidth;
-            layers = cartonsStackedVertically;
-        }
-
-        int perLayer = Mathf.Max(1, columns * rows);
-        int capacity = perLayer * Mathf.Max(1, layers);
-        if (existingCount >= capacity) return false;
-
-        int slotColumn = existingCount % columns;
-        int slotRow = (existingCount / columns) % rows;
-        layer = existingCount / perLayer;
-
-        float cellWidth = areaSize.x / columns;
-        float cellDepth = areaSize.z / rows;
-        float x = areaCenter.x - areaSize.x * 0.5f + cellWidth * (slotColumn + 0.5f);
-        float z = areaCenter.z - areaSize.z * 0.5f + cellDepth * (slotRow + 0.5f);
-
-        // A carton that is wider/deeper than the available shelf is still accepted:
-        // it is centered on the shelf instead of failing the placement check.
-        if (cartonSize.x > areaSize.x || cartonSize.z > areaSize.z)
-        {
-            x = areaCenter.x;
-            z = areaCenter.z;
+            float x, z;
+            if (FindFreeSpot(layers[i].occupied, cartonSize.x, cartonSize.z,
+                areaMinX, areaMaxX, areaMinZ, areaMaxZ, out x, out z))
+            {
+                colliderCenter = new Vector3(x, layers[i].bottomY + cartonSize.y * 0.5f, z);
+                return true;
+            }
         }
 
-        float shelfTop = areaCenter.y + areaSize.y * 0.5f;
-        float y = shelfTop + heightOffset + cartonSize.y * 0.5f
-                  + layer * (cartonSize.y + verticalSpacing);
+        // No free footprint remains: create a new layer above the highest existing one.
+        float nextBottom = shelfTop;
+        for (int i = 0; i < layers.Count; i++)
+            nextBottom = Mathf.Max(nextBottom, layers[i].topY + verticalSpacing);
 
-        colliderCenter = new Vector3(x, y, z);
+        float newX, newZ;
+        if (!FindFreeSpot(new List<Rect>(), cartonSize.x, cartonSize.z,
+            areaMinX, areaMaxX, areaMinZ, areaMaxZ, out newX, out newZ))
+            return false;
+
+        colliderCenter = new Vector3(newX, nextBottom + cartonSize.y * 0.5f, newZ);
         return true;
+    }
+
+    private List<Layer> BuildLayers(float shelfTop)
+    {
+        List<Layer> layers = new List<Layer>();
+        for (int i = 0; i < storedCartons.Count; i++)
+        {
+            ProductBox existing = storedCartons[i];
+            if (existing == null || existing.transform == transform) continue;
+
+            BoxCollider box = existing.GetComponent<BoxCollider>();
+            if (box == null) continue;
+
+            Bounds worldBounds = box.bounds;
+            Vector3 min = transform.InverseTransformPoint(worldBounds.min);
+            Vector3 max = transform.InverseTransformPoint(worldBounds.max);
+            float bottom = min.y;
+            float top = max.y;
+
+            Layer layer = null;
+            for (int j = 0; j < layers.Count; j++)
+            {
+                if (Mathf.Abs(layers[j].bottomY - bottom) <= 0.06f)
+                {
+                    layer = layers[j];
+                    break;
+                }
+            }
+
+            if (layer == null)
+            {
+                layer = new Layer { bottomY = bottom, topY = top };
+                layers.Add(layer);
+            }
+
+            layer.topY = Mathf.Max(layer.topY, top);
+            layer.occupied.Add(new Rect
+            {
+                minX = min.x,
+                maxX = max.x,
+                minZ = min.z,
+                maxZ = max.z
+            });
+        }
+
+        layers.Sort((a, b) => a.bottomY.CompareTo(b.bottomY));
+        if (layers.Count == 0)
+            layers.Add(new Layer { bottomY = shelfTop, topY = shelfTop });
+        return layers;
+    }
+
+    private bool FindFreeSpot(List<Rect> occupied, float width, float depth,
+        float minX, float maxX, float minZ, float maxZ, out float resultX, out float resultZ)
+    {
+        float halfW = width * 0.5f;
+        float halfD = depth * 0.5f;
+
+        // Oversized cartons are still accepted and centered on the shelf.
+        // They may extend beyond the shelf edges, but are never rejected only for size.
+        if (width > maxX - minX || depth > maxZ - minZ)
+        {
+            resultX = (minX + maxX) * 0.5f;
+            resultZ = (minZ + maxZ) * 0.5f;
+            return true;
+        }
+
+        List<float> candidatesX = new List<float> { minX + halfW };
+        List<float> candidatesZ = new List<float> { minZ + halfD };
+
+        for (int i = 0; i < occupied.Count; i++)
+        {
+            candidatesX.Add(occupied[i].maxX + spacing + halfW);
+            candidatesZ.Add(occupied[i].maxZ + spacing + halfD);
+            candidatesX.Add(occupied[i].minX - spacing - halfW);
+            candidatesZ.Add(occupied[i].minZ - spacing - halfD);
+        }
+
+        candidatesX.Sort();
+        candidatesZ.Sort();
+
+        for (int zi = 0; zi < candidatesZ.Count; zi++)
+        {
+            float z = candidatesZ[zi];
+            if (z - halfD < minZ - 0.0001f || z + halfD > maxZ + 0.0001f) continue;
+
+            for (int xi = 0; xi < candidatesX.Count; xi++)
+            {
+                float x = candidatesX[xi];
+                if (x - halfW < minX - 0.0001f || x + halfW > maxX + 0.0001f) continue;
+
+                Rect candidate = new Rect
+                {
+                    minX = x - halfW, maxX = x + halfW,
+                    minZ = z - halfD, maxZ = z + halfD
+                };
+
+                bool overlaps = false;
+                for (int j = 0; j < occupied.Count; j++)
+                {
+                    Rect other = occupied[j];
+                    bool separated = candidate.maxX + spacing <= other.minX ||
+                                     candidate.minX - spacing >= other.maxX ||
+                                     candidate.maxZ + spacing <= other.minZ ||
+                                     candidate.minZ - spacing >= other.maxZ;
+                    if (!separated) { overlaps = true; break; }
+                }
+
+                if (!overlaps)
+                {
+                    resultX = x;
+                    resultZ = z;
+                    return true;
+                }
+            }
+        }
+
+        resultX = 0f;
+        resultZ = 0f;
+        return false;
+    }
+
+    private static Vector3 Abs(Vector3 value)
+    {
+        return new Vector3(Mathf.Abs(value.x), Mathf.Abs(value.y), Mathf.Abs(value.z));
     }
 
     private static float SafeDivide(float value, float divisor)
@@ -171,15 +294,4 @@ public class StorageCartonZone : MonoBehaviour
     {
         storedCartons.RemoveAll(carton => carton == null);
     }
-
-#if UNITY_EDITOR
-    private void OnValidate()
-    {
-        cartonsAlongLength = Mathf.Max(1, cartonsAlongLength);
-        cartonsAlongWidth = Mathf.Max(1, cartonsAlongWidth);
-        cartonsStackedVertically = Mathf.Max(1, cartonsStackedVertically);
-        spacing = Mathf.Max(0f, spacing);
-        verticalSpacing = Mathf.Max(0f, verticalSpacing);
-    }
-#endif
 }
