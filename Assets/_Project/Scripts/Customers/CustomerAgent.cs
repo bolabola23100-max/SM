@@ -46,7 +46,7 @@ public class CustomerAgent : MonoBehaviour
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
     [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
-    [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.35f;
+    [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
 
     public int QueueNumber { get; private set; }
 
@@ -203,12 +203,16 @@ public class CustomerAgent : MonoBehaviour
                 // Let both the hand-reaching clip and the product movement finish before leaving.
                 if (pickState.normalizedTime >= 0.98f &&
                     !customerAnimator.IsInTransition(0))
+                {
+                    HideCarriedProductsInBasket();
                     CompleteShelfVisit(productTakenThisVisit);
+                }
             }
             else if (pickAnimationStartedThisVisit)
             {
                 // The one-shot clip has exited to Idle. Finish this shelf visit instead
                 // of requesting Pick Fruit again and accidentally restarting the clip.
+                HideCarriedProductsInBasket();
                 CompleteShelfVisit(productTakenThisVisit);
             }
             else
@@ -219,6 +223,7 @@ public class CustomerAgent : MonoBehaviour
                 {
                     if (!productTakenThisVisit)
                         productTakenThisVisit = TryTakeOneProduct();
+                    HideCarriedProductsInBasket();
                     CompleteShelfVisit(productTakenThisVisit);
                 }
             }
@@ -378,7 +383,7 @@ public class CustomerAgent : MonoBehaviour
         if (customerAnimator == null || !customerAnimator.enabled) return;
 
         // Speed up only the shelf-pick animation; keep walking and idle at normal speed.
-        customerAnimator.speed = state == State.TakingProducts ? 1.6f : 1f;
+        customerAnimator.speed = state == State.TakingProducts ? 1.3f : 1f;
 
         if (hasSpeedParameter)
         {
@@ -544,7 +549,7 @@ public class CustomerAgent : MonoBehaviour
             Renderer[] renderers = item.GetComponentsInChildren<Renderer>(true);
             hiddenCarriedRenderers[item] = renderers;
             foreach (Renderer itemRenderer in renderers)
-                itemRenderer.enabled = false;
+                itemRenderer.enabled = true;
 
             // Keep the item attached to the hand as an invisible carried object.
             Vector3 originalWorldScale = item.transform.lossyScale;
@@ -558,6 +563,19 @@ public class CustomerAgent : MonoBehaviour
             item.transform.localPosition = new Vector3((carryIndex % 2) * 0.12f, (carryIndex / 2) * 0.12f, 0.04f);
             item.transform.localRotation = Quaternion.identity;
             return true;
+        }
+    }
+
+    // The picked product is visible in the customer's hand during the reach animation,
+    // then hidden once the hand returns so it looks like the item was placed in the basket.
+    private void HideCarriedProductsInBasket()
+    {
+        foreach (ProductItem product in carriedProducts)
+        {
+            if (product == null) continue;
+            if (!hiddenCarriedRenderers.TryGetValue(product, out Renderer[] renderers)) continue;
+            foreach (Renderer itemRenderer in renderers)
+                if (itemRenderer != null) itemRenderer.enabled = false;
         }
     }
 
