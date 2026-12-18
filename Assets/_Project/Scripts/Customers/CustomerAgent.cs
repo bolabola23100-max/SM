@@ -41,6 +41,18 @@ public class CustomerAgent : MonoBehaviour
     [Tooltip("Random extra pause added to make product picking feel less robotic.")]
     [Min(0f)] public float productTakeRandomDelay = 0.5f;
     private float takeProductTimer;
+    private bool productTakenThisVisit;
+    private Transform animatedPickupTransform;
+    private Vector3 pickupStartPosition;
+    private Quaternion pickupStartRotation;
+    private Vector3 pickupWorldScale;
+    private Vector3 pickupTargetLocalPosition;
+    private float pickupAnimationTimer;
+    [Header("Product Pickup Animation")]
+    [Tooltip("How long the product smoothly moves from the shelf into the customer's hand.")]
+    [Min(0.05f)] public float productMoveToHandDuration = 0.3f;
+    [Tooltip("Normalized point in Pick Fruit when the product starts moving to the hand.")]
+    [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
 
     public int QueueNumber { get; private set; }
 
@@ -80,8 +92,20 @@ public class CustomerAgent : MonoBehaviour
 
         GameObject hand = new GameObject("CustomerCarryPoint");
         carryPoint = hand.transform;
-        carryPoint.SetParent(transform, false);
-        carryPoint.localPosition = new Vector3(0f, 0.55f, 0.48f);
+        Transform rightHand = customerAnimator != null && customerAnimator.isHuman
+            ? customerAnimator.GetBoneTransform(HumanBodyBones.RightHand)
+            : null;
+        if (rightHand != null)
+        {
+            carryPoint.SetParent(rightHand, false);
+            carryPoint.localPosition = Vector3.zero;
+            carryPoint.localRotation = Quaternion.identity;
+        }
+        else
+        {
+            carryPoint.SetParent(transform, false);
+            carryPoint.localPosition = new Vector3(0f, 0.55f, 0.48f);
+        }
 
         navAgent = GetComponent<NavMeshAgent>();
         if (navAgent == null) navAgent = gameObject.AddComponent<NavMeshAgent>();
@@ -168,11 +192,32 @@ public class CustomerAgent : MonoBehaviour
             return;
         }
 
+        UpdateAnimatedProductPickup();
+
         if (state == State.TakingProducts)
         {
-            takeProductTimer -= Time.deltaTime;
-            if (takeProductTimer <= 0f)
-                CompleteShelfVisit();
+            bool pickAnimationPlaying = IsPickFruitAnimationPlaying();
+            if (pickAnimationPlaying)
+            {
+                AnimatorStateInfo pickState = customerAnimator.GetCurrentAnimatorStateInfo(0);
+                if (!productTakenThisVisit && pickState.normalizedTime >= productPickupAnimationPoint)
+                    productTakenThisVisit = TryTakeOneProduct();
+
+                // Let the full hand-reaching animation finish before the customer moves again.
+                if (pickState.normalizedTime >= 0.98f && !customerAnimator.IsInTransition(0))
+                    CompleteShelfVisit(productTakenThisVisit);
+            }
+            else
+            {
+                takeProductTimer -= Time.deltaTime;
+                // Fallback for prefabs without a valid Pick Fruit state/controller.
+                if (takeProductTimer <= 0f)
+                {
+                    if (!productTakenThisVisit)
+                        productTakenThisVisit = TryTakeOneProduct();
+                    CompleteShelfVisit(productTakenThisVisit);
+                }
+            }
             return;
         }
 
@@ -243,6 +288,7 @@ public class CustomerAgent : MonoBehaviour
                 // Pause at the shelf before taking a product; the actual product is still removed
                 // from the real ShelfZone only when this timer finishes.
                 state = State.TakingProducts;
+                productTakenThisVisit = false;
                 takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
             }
             else if (state == State.GoingToQueue)
@@ -427,9 +473,9 @@ public class CustomerAgent : MonoBehaviour
         SetDestination(shelf.CustomerStandPosition);
     }
 
-    private void CompleteShelfVisit()
+    private void CompleteShelfVisit(bool productWasTaken)
     {
-        if (TryTakeOneProduct())
+        if (productWasTaken)
         {
             // Continue shopping until this customer's random basket size is reached.
             ShelfZone nextShelf = carriedProducts.Count < desiredProductCount ? owner.GetRandomStockedShelf() : null;
@@ -440,12 +486,24 @@ public class CustomerAgent : MonoBehaviour
         else WaitForStock();
     }
 
+    private bool IsPickFruitAnimationPlaying()
+    {
+        if (customerAnimator == null || !customerAnimator.enabled || customerAnimator.layerCount == 0)
+            return false;
+
+        AnimatorStateInfo current = customerAnimator.GetCurrentAnimatorStateInfo(0);
+        if (current.IsName("Pick Fruit"))
+            return true;
+
+        return customerAnimator.IsInTransition(0) &&
+               customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit");
+    }
+
     private bool TryTakeOneProduct()
     {
-        if (currentShelf == null) return false;
+        if (currentShelf == null || carryPoint == null) return false;
 
         // Always take the newest product stocked in this ShelfZone.
-        // This makes the customer remove the last piece placed, not the first.
         while (true)
         {
             Transform productTransform = currentShelf.GetLastRegisteredProduct();
@@ -460,7 +518,6 @@ public class CustomerAgent : MonoBehaviour
             }
 
             currentShelf.UnregisterProduct(productTransform);
-            carriedProducts.Add(item);
 
             Rigidbody body = item.GetComponent<Rigidbody>();
             if (body != null)
@@ -474,20 +531,45 @@ public class CustomerAgent : MonoBehaviour
             Collider[] colliders = item.GetComponentsInChildren<Collider>();
             foreach (Collider itemCollider in colliders) itemCollider.enabled = false;
 
-            // Keep the product's original world size: the temporary customer capsule
-            // is scaled down, so parenting directly would shrink the product too.
-            Vector3 originalWorldScale = item.transform.lossyScale;
-            item.transform.SetParent(carryPoint, false);
-            Vector3 parentScale = carryPoint.lossyScale;
-            item.transform.localScale = new Vector3(
-                SafeScaleDivide(originalWorldScale.x, parentScale.x),
-                SafeScaleDivide(originalWorldScale.y, parentScale.y),
-                SafeScaleDivide(originalWorldScale.z, parentScale.z));
-            int carryIndex = carriedProducts.Count - 1;
-            item.transform.localPosition = new Vector3((carryIndex % 2) * 0.22f, (carryIndex / 2) * 0.18f, 0f);
-            item.transform.localRotation = Quaternion.identity;
+            int carryIndex = carriedProducts.Count;
+            animatedPickupTransform = item.transform;
+            pickupStartPosition = animatedPickupTransform.position;
+            pickupStartRotation = animatedPickupTransform.rotation;
+            pickupWorldScale = animatedPickupTransform.lossyScale;
+            pickupTargetLocalPosition = new Vector3((carryIndex % 2) * 0.12f, (carryIndex / 2) * 0.12f, 0.04f);
+            pickupAnimationTimer = 0f;
             return true;
         }
+    }
+
+    private void UpdateAnimatedProductPickup()
+    {
+        if (animatedPickupTransform == null || carryPoint == null)
+            return;
+
+        pickupAnimationTimer += Time.deltaTime;
+        float duration = Mathf.Max(0.05f, productMoveToHandDuration);
+        float t = Mathf.Clamp01(pickupAnimationTimer / duration);
+        // Smooth, slightly arcing movement makes it look like the customer grabs the item.
+        Vector3 targetPosition = carryPoint.TransformPoint(pickupTargetLocalPosition);
+        Vector3 position = Vector3.Lerp(pickupStartPosition, targetPosition, Mathf.SmoothStep(0f, 1f, t));
+        position.y += Mathf.Sin(t * Mathf.PI) * 0.12f;
+        animatedPickupTransform.position = position;
+        animatedPickupTransform.rotation = Quaternion.Slerp(pickupStartRotation, carryPoint.rotation, t);
+
+        if (t < 1f) return;
+
+        animatedPickupTransform.SetParent(carryPoint, true);
+        animatedPickupTransform.localPosition = pickupTargetLocalPosition;
+        animatedPickupTransform.localRotation = Quaternion.identity;
+        Vector3 parentScale = carryPoint.lossyScale;
+        animatedPickupTransform.localScale = new Vector3(
+            SafeScaleDivide(pickupWorldScale.x, parentScale.x),
+            SafeScaleDivide(pickupWorldScale.y, parentScale.y),
+            SafeScaleDivide(pickupWorldScale.z, parentScale.z));
+
+        carriedProducts.Add(animatedPickupTransform.GetComponent<ProductItem>());
+        animatedPickupTransform = null;
     }
 
     private static float SafeScaleDivide(float value, float divisor)
