@@ -1,14 +1,29 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class CustomerSystem : MonoBehaviour
 {
     public static CustomerSystem Instance { get; private set; }
 
-    [Header("Customer Character Prefab")]
-    [Tooltip("Prefab containing the character model, Animator, and CustomerAgent component.")]
+    [Header("Customer Character Prefabs")]
+    [Tooltip("Add all customer character prefabs here. One is selected randomly for each new customer.")]
+    public List<GameObject> customerPrefabs = new List<GameObject>();
+
+    [Header("Spawn Points")]
+    [Tooltip("Add multiple Empty GameObjects around the store entrances.")]
+    public List<Transform> customerSpawnPoints = new List<Transform>();
+    [Min(0.5f)] public float minimumSpawnSpacing = 1.5f;
+
+    [Header("Exit Points")]
+    [Tooltip("Add multiple Empty GameObjects at the store exits.")]
+    public List<Transform> customerExitPoints = new List<Transform>();
+
+    [Header("Legacy Single Prefab / Points (Fallback)")]
+    [Tooltip("Used only when the corresponding list above is empty.")]
     public GameObject customerPrefab;
+    private Transform legacySpawnPoint;
+    private Transform legacyExitPoint;
 
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
@@ -16,13 +31,10 @@ public class CustomerSystem : MonoBehaviour
     [Min(1)] public int maxCheckoutQueue = 3;
     [Min(0.4f)] public float queueSpacing = 0.85f;
 
-    private Transform spawnPoint;
     private Transform queuePoint;
-    private Transform exitPoint;
     public Transform ScannerPoint { get; private set; }
 
     private readonly List<CustomerAgent> customers = new List<CustomerAgent>();
-    // Only customers who have finished shopping are placed here, in arrival order.
     private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
     private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
@@ -43,38 +55,51 @@ public class CustomerSystem : MonoBehaviour
 
     private void Start()
     {
-        // Existing scenes may serialize an older value (for example 4); enforce
-        // the requested maximum of three active customers at runtime.
         maxCustomers = Mathf.Clamp(maxCustomers, 3, 8);
         maxCheckoutQueue = Mathf.Max(1, maxCheckoutQueue);
 
-        spawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
-        // Prefer the dedicated queue marker. Support the existing scene spelling too.
+        legacySpawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
+        legacyExitPoint = GameObject.Find("CustomerExitPoint")?.transform;
+
         queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CheckoutPoint")?.transform;
-        exitPoint = GameObject.Find("CustomerExitPoint")?.transform;
 
-        // Reuse the existing ScannerPoint. CustomerConveyorPoint is only a fallback.
         ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
         if (ScannerPoint == null)
             ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
 
-        if (spawnPoint == null)
+        RemoveNullEntries(customerPrefabs);
+        RemoveNullEntries(customerSpawnPoints);
+        RemoveNullEntries(customerExitPoints);
+
+        if (customerPrefabs.Count == 0 && customerPrefab == null)
         {
-            Debug.LogError("[CustomerSystem] Create CustomerSpawnPoint outside the store entrance.");
+            Debug.LogError("[CustomerSystem] Assign at least one customer prefab in Customer Prefabs.");
+            enabled = false;
+            return;
+        }
+
+        if (customerSpawnPoints.Count == 0 && legacySpawnPoint == null)
+        {
+            Debug.LogError("[CustomerSystem] Add at least one Customer Spawn Point in the Inspector.");
             enabled = false;
             return;
         }
 
         if (ScannerPoint == null)
             Debug.LogError("[CustomerSystem] ScannerPoint was not found. Create an Empty named ScannerPoint at the conveyor surface.");
-
         if (queuePoint == null)
             Debug.LogWarning("[CustomerSystem] CustomerQueuePoint not found; CheckoutPoint will be used if available.");
 
         spawnTimer = 2f;
+    }
+
+    private static void RemoveNullEntries<T>(List<T> list) where T : Object
+    {
+        for (int i = list.Count - 1; i >= 0; i--)
+            if (list[i] == null) list.RemoveAt(i);
     }
 
     private void Update()
@@ -88,59 +113,105 @@ public class CustomerSystem : MonoBehaviour
         }
     }
 
+    private GameObject GetRandomCustomerPrefab()
+    {
+        if (customerPrefabs.Count > 0)
+            return customerPrefabs[Random.Range(0, customerPrefabs.Count)];
+        return customerPrefab;
+    }
+
+    private bool TryGetSpawnPosition(out Vector3 position, out Quaternion rotation)
+    {
+        position = Vector3.zero;
+        rotation = Quaternion.identity;
+
+        List<Transform> candidates = new List<Transform>();
+        foreach (Transform point in customerSpawnPoints)
+            if (point != null) candidates.Add(point);
+        if (candidates.Count == 0 && legacySpawnPoint != null)
+            candidates.Add(legacySpawnPoint);
+        if (candidates.Count == 0) return false;
+
+        // Shuffle candidate order so busy or invalid points do not block other entrances.
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            Transform temp = candidates[i];
+            candidates[i] = candidates[j];
+            candidates[j] = temp;
+        }
+
+        foreach (Transform point in candidates)
+        {
+            NavMeshHit hit;
+            if (!NavMesh.SamplePosition(point.position, out hit, 2f, NavMesh.AllAreas))
+                continue;
+
+            bool occupied = false;
+            foreach (CustomerAgent activeCustomer in customers)
+            {
+                if (activeCustomer != null &&
+                    Vector3.Distance(activeCustomer.transform.position, hit.position) < minimumSpawnSpacing)
+                {
+                    occupied = true;
+                    break;
+                }
+            }
+            if (occupied) continue;
+
+            position = hit.position;
+            rotation = point.rotation;
+            return true;
+        }
+
+        Debug.LogWarning("[CustomerSystem] No free spawn point is currently close to the NavMesh.");
+        return false;
+    }
+
     private void SpawnCustomer()
     {
-        if (spawnPoint == null) return;
-
-        if (customerPrefab == null)
+        GameObject selectedPrefab = GetRandomCustomerPrefab();
+        if (selectedPrefab == null)
         {
-            Debug.LogError("[CustomerSystem] Assign your customer character prefab in the Inspector.");
+            Debug.LogError("[CustomerSystem] No valid customer prefab is assigned.");
             return;
         }
 
-        GameObject body = Instantiate(customerPrefab, spawnPoint.position, spawnPoint.rotation);
+        Vector3 spawnPosition;
+        Quaternion spawnRotation;
+        if (!TryGetSpawnPosition(out spawnPosition, out spawnRotation)) return;
+
+        GameObject body = Instantiate(selectedPrefab, spawnPosition, spawnRotation);
         body.name = "Customer";
         CustomerAgent agent = body.GetComponent<CustomerAgent>();
         if (agent == null)
         {
-            Debug.LogError("[CustomerSystem] Customer prefab is missing CustomerAgent.");
+            Debug.LogError("[CustomerSystem] Customer prefab '" + selectedPrefab.name + "' is missing CustomerAgent.");
             Destroy(body);
             return;
         }
+
         customers.Add(agent);
         agent.Initialize(this, body.transform.position, customerColors[Random.Range(0, customerColors.Length)]);
-        Debug.Log("[CustomerSystem] Character customer spawned.");
+        Debug.Log("[CustomerSystem] Spawned customer prefab: " + selectedPrefab.name);
     }
-
 
     public void RefreshCustomersAfterNavMeshRebuild()
     {
         customers.RemoveAll(customer => customer == null);
         foreach (CustomerAgent customer in customers)
-        {
-            if (customer != null)
-                customer.RefreshNavigationAfterNavMeshRebuild();
-        }
+            if (customer != null) customer.RefreshNavigationAfterNavMeshRebuild();
     }
 
-    public int GetRandomProductCount()
-    {
-        // Inclusive range: each customer randomly wants between one and five items.
-        return Random.Range(1, 6);
-    }
+    public int GetRandomProductCount() { return Random.Range(1, 6); }
 
     public ShelfZone GetRandomStockedShelf()
     {
         ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
         List<ShelfZone> stocked = new List<ShelfZone>();
         foreach (ShelfZone zone in zones)
-        {
-            // Only shelves explicitly available to customers can be selected.
-            // Disable Customer Accessible on every warehouse/storage ShelfZone.
             if (zone != null && zone.CustomerAccessible && zone.ProductCount > 0)
                 stocked.Add(zone);
-        }
-
         return stocked.Count == 0 ? null : stocked[Random.Range(0, stocked.Count)];
     }
 
@@ -162,8 +233,25 @@ public class CustomerSystem : MonoBehaviour
 
     public Vector3 GetExitPosition()
     {
-        if (exitPoint != null) return exitPoint.position;
-        if (spawnPoint != null) return spawnPoint.position - spawnPoint.forward * 2f;
+        List<Transform> candidates = new List<Transform>();
+        foreach (Transform point in customerExitPoints)
+            if (point != null) candidates.Add(point);
+        if (candidates.Count == 0 && legacyExitPoint != null)
+            candidates.Add(legacyExitPoint);
+        if (candidates.Count == 0 && legacySpawnPoint != null)
+            candidates.Add(legacySpawnPoint);
+
+        while (candidates.Count > 0)
+        {
+            int index = Random.Range(0, candidates.Count);
+            Transform point = candidates[index];
+            candidates.RemoveAt(index);
+            NavMeshHit hit;
+            if (point != null && NavMesh.SamplePosition(point.position, out hit, 3f, NavMesh.AllAreas))
+                return hit.position;
+        }
+
+        Debug.LogWarning("[CustomerSystem] No valid exit point found; customer will move toward the system position.");
         return transform.position;
     }
 
@@ -232,11 +320,8 @@ public class CustomerSystem : MonoBehaviour
         if (checkoutQueue.Count == 0 || scannedItems == null) return false;
         CustomerAgent front = checkoutQueue[0];
         if (front == null || !front.IsWaitingAtScanner || front.ConveyorProducts.Count == 0) return false;
-
         foreach (ProductItem product in front.ConveyorProducts)
-            if (product != null && !scannedItems.Contains(product))
-                return false;
-
+            if (product != null && !scannedItems.Contains(product)) return false;
         return true;
     }
 
@@ -257,7 +342,6 @@ public class CustomerSystem : MonoBehaviour
             frontCustomer.LeaveAfterPayment();
             PromoteQueueWaiter();
             Debug.Log("[CustomerSystem] Front customer paid and is leaving.");
-
             RefreshQueuePositions();
             SendFrontCustomerToScanner();
         }
@@ -282,8 +366,7 @@ public class CustomerSystem : MonoBehaviour
         checkoutQueue.RemoveAll(customer => customer == null);
         UpdateQueueNumbers();
         for (int i = 1; i < checkoutQueue.Count; i++)
-            if (checkoutQueue[i] != null)
-                checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+            if (checkoutQueue[i] != null) checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
     }
 
     private void UpdateQueueNumbers()
