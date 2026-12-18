@@ -17,8 +17,8 @@ MonoBehaviour:
   category: 4
   productPrefab: {fileID: 6060348285087019804, guid: 09abe96478eb0f14dbb976d2bfb43566, type: 3}
   productIcon: {fileID: 21300000, guid: a6f0f3dfe25455844ba081dff6cbf5aa, type: 3}
-  buyPrice: 1
-  marketPrice: 5
+  buyPrice: 3.24
+  marketPrice: 4.44
   packSize: 9
   columns: 3
   rows: 3
