@@ -5,7 +5,7 @@ using UnityEngine.AI;
 /// <summary>Temporary customer that shops, places one real product at ScannerPoint, and waits for payment.</summary>
 public class CustomerAgent : MonoBehaviour
 {
-    private enum State { GoingToShelf, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, WaitingForQueueSlot, Leaving }
+    private enum State { GoingToShelf, TakingProducts, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, WaitingForQueueSlot, Leaving }
 
     private State state;
     private CustomerSystem owner;
@@ -28,6 +28,14 @@ public class CustomerAgent : MonoBehaviour
     private float noStockWaitTimer;
     private const float NoStockLeaveDelay = 6f;
     private float queueRetryTimer;
+
+    [Header("Shopping Behaviour")]
+    [Tooltip("How long the customer pauses at a shelf before taking the next product.")]
+    [Min(0.2f)] public float productTakeDelay = 1.2f;
+    [Tooltip("Random extra pause added to make product picking feel less robotic.")]
+    [Min(0f)] public float productTakeRandomDelay = 0.5f;
+    private float takeProductTimer;
+
     public int QueueNumber { get; private set; }
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
@@ -139,21 +147,25 @@ public class CustomerAgent : MonoBehaviour
         UpdateAnimation();
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner) return;
 
+        if (state == State.TakingProducts)
+        {
+            takeProductTimer -= Time.deltaTime;
+            if (takeProductTimer <= 0f)
+                CompleteShelfVisit();
+            return;
+        }
+
         if (state == State.WaitingForQueueSlot)
         {
             queueRetryTimer -= Time.deltaTime;
             if (queueRetryTimer <= 0f)
             {
                 if (owner != null && owner.TryJoinQueue(this)) return;
-                ShelfZone wanderShelf = owner != null ? owner.GetRandomStockedShelf() : null;
-                if (wanderShelf != null) SetDestination(wanderShelf.transform.position + wanderShelf.transform.forward * 0.65f);
+                if (owner != null)
+                    SetDestination(owner.GetQueueWaitingPosition(this));
                 queueRetryTimer = 3f;
             }
-            if (HasReachedDestination())
-            {
-                ShelfZone wanderShelf = owner != null ? owner.GetRandomStockedShelf() : null;
-                if (wanderShelf != null) SetDestination(wanderShelf.transform.position + wanderShelf.transform.forward * 0.65f);
-            }
+            // Stay at the individually assigned waiting spot until a checkout slot opens.
             return;
         }
 
@@ -199,15 +211,10 @@ public class CustomerAgent : MonoBehaviour
                 if (faceDirection.sqrMagnitude > 0.001f)
                     transform.rotation = Quaternion.LookRotation(faceDirection.normalized);
 
-                if (TryTakeOneProduct())
-                {
-                    // Keep shopping until this customer's random basket size is reached.
-                    ShelfZone nextShelf = carriedProducts.Count < desiredProductCount ? owner.GetRandomStockedShelf() : null;
-                    if (nextShelf != null) GoToShelf(nextShelf);
-                    else GoToQueue();
-                }
-                else if (carriedProducts.Count > 0) GoToQueue();
-                else WaitForStock();
+                // Pause at the shelf before taking a product; the actual product is still removed
+                // from the real ShelfZone only when this timer finishes.
+                state = State.TakingProducts;
+                takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
             }
             else if (state == State.GoingToQueue)
             {
@@ -218,6 +225,7 @@ public class CustomerAgent : MonoBehaviour
             {
                 if (PlaceProductOnConveyor())
                 {
+                    FaceCashier();
                     state = State.WaitingAtScanner;
                     owner.NotifyCustomerAtScanner(this);
                 }
@@ -347,6 +355,19 @@ public class CustomerAgent : MonoBehaviour
         SetDestination(shelf.CustomerStandPosition);
     }
 
+    private void CompleteShelfVisit()
+    {
+        if (TryTakeOneProduct())
+        {
+            // Continue shopping until this customer's random basket size is reached.
+            ShelfZone nextShelf = carriedProducts.Count < desiredProductCount ? owner.GetRandomStockedShelf() : null;
+            if (nextShelf != null) GoToShelf(nextShelf);
+            else GoToQueue();
+        }
+        else if (carriedProducts.Count > 0) GoToQueue();
+        else WaitForStock();
+    }
+
     private bool TryTakeOneProduct()
     {
         if (currentShelf == null) return false;
@@ -445,8 +466,8 @@ public class CustomerAgent : MonoBehaviour
     {
         state = State.WaitingForQueueSlot;
         queueRetryTimer = 2f;
-        ShelfZone shelf = owner != null ? owner.GetRandomStockedShelf() : null;
-        if (shelf != null && shelf.CustomerAccessible) SetDestination(shelf.CustomerStandPosition);
+        if (owner != null)
+            SetDestination(owner.GetQueueWaitingPosition(this));
     }
 
     private void GoToQueue()
@@ -555,6 +576,17 @@ public class CustomerAgent : MonoBehaviour
 
             itemTransform.SetPositionAndRotation(position, owner.ScannerPoint.rotation);
         }
+    }
+
+    private void FaceCashier()
+    {
+        CheckoutManager checkout = CheckoutManager.Instance;
+        if (checkout == null || checkout.cashierStandPoint == null) return;
+
+        Vector3 direction = checkout.cashierStandPoint.position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(direction.normalized);
     }
 
     public void LeaveAfterPayment()
