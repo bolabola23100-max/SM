@@ -51,13 +51,6 @@ public class CustomerSystem : MonoBehaviour
     private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
     private DayNightCycle dayNightCycle;
-        dayNightCycle = FindObjectOfType<DayNightCycle>();
-    private void Update()
-    {
-        customers.RemoveAll(customer => customer == null);
-        // Customers enter only while the shop is open. Existing customers continue shopping after closing.
-        if (dayNightCycle == null || !dayNightCycle.IsOpen()) return;
-        spawnTimer -= Time.deltaTime;
     private readonly Color[] customerColors =
     {
         new Color(0.16f, 0.42f, 0.78f),
@@ -114,6 +107,10 @@ public class CustomerSystem : MonoBehaviour
         if (queuePoint == null)
             Debug.LogWarning("[CustomerSystem] CustomerQueuePoint not found; CheckoutPoint will be used if available.");
 
+        dayNightCycle = FindObjectOfType<DayNightCycle>();
+        if (dayNightCycle == null)
+            Debug.LogError("[CustomerSystem] DayNightCycle is required to control store hours.", this);
+
         spawnTimer = 2f;
     }
 
@@ -123,7 +120,15 @@ public class CustomerSystem : MonoBehaviour
             if (list[i] == null) list.RemoveAt(i);
     }
 
-undefined
+    private void Update()
+    {
+        customers.RemoveAll(customer => customer == null);
+
+        // New customers enter only while the store is open. Existing customers can finish shopping after closing.
+        if (dayNightCycle == null || !dayNightCycle.IsOpen())
+            return;
+
+        spawnTimer -= Time.deltaTime;
         if (spawnTimer <= 0f && customers.Count < maxCustomers)
         {
             SpawnCustomer();
