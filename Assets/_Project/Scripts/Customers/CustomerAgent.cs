@@ -42,11 +42,14 @@ public class CustomerAgent : MonoBehaviour
     [Min(0f)] public float productTakeRandomDelay = 0.5f;
     private float takeProductTimer;
     private bool productTakenThisVisit;
+    private bool productHiddenInBasketThisVisit;
     private bool pickAnimationStartedThisVisit;
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
     [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
     [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
+    [Tooltip("How far the Pick Fruit animation progresses before the product disappears into the basket.")]
+    [Range(0.5f, 0.98f)] public float productBasketHideAnimationPoint = 0.82f;
 
     public int QueueNumber { get; private set; }
 
@@ -200,7 +203,16 @@ public class CustomerAgent : MonoBehaviour
                 if (!productTakenThisVisit && pickState.normalizedTime >= productPickupAnimationPoint)
                     productTakenThisVisit = TryTakeOneProduct();
 
-                // Let both the hand-reaching clip and the product movement finish before leaving.
+                // Hide the item a little before the animation fully ends, making the
+                // hand-to-basket placement feel quicker while preserving the full clip.
+                if (productTakenThisVisit && !productHiddenInBasketThisVisit &&
+                    pickState.normalizedTime >= productBasketHideAnimationPoint)
+                {
+                    HideCarriedProductsInBasket();
+                    productHiddenInBasketThisVisit = true;
+                }
+
+                // Let the remaining pickup animation finish before leaving.
                 if (pickState.normalizedTime >= 0.98f &&
                     !customerAnimator.IsInTransition(0))
                 {
@@ -298,6 +310,7 @@ public class CustomerAgent : MonoBehaviour
                 // from the real ShelfZone only when this timer finishes.
                 state = State.TakingProducts;
                 productTakenThisVisit = false;
+                productHiddenInBasketThisVisit = false;
                 pickAnimationStartedThisVisit = false;
                 takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
             }
