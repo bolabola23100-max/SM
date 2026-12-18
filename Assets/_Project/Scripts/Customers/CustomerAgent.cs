@@ -46,7 +46,7 @@ public class CustomerAgent : MonoBehaviour
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
     [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
-    [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
+    [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.35f;
 
     public int QueueNumber { get; private set; }
 
@@ -378,7 +378,7 @@ public class CustomerAgent : MonoBehaviour
         if (customerAnimator == null || !customerAnimator.enabled) return;
 
         // Speed up only the shelf-pick animation; keep walking and idle at normal speed.
-        customerAnimator.speed = state == State.TakingProducts ? 1.9f : 1f;
+        customerAnimator.speed = state == State.TakingProducts ? 1.6f : 1f;
 
         if (hasSpeedParameter)
         {
