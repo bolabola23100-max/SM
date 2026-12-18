@@ -131,7 +131,7 @@ public class MoneyManager : MonoBehaviour
 
     public void ResetEconomy()
     {
-        Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;transactions.Clear();
+        Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;DailyRevenue=0;DailyExpenses=0;DailyDiscounts=0;DailySalesCount=0;transactions.Clear();
         Save();
         Changed?.Invoke();
     }
