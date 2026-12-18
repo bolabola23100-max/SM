@@ -28,6 +28,8 @@ public class CustomerAgent : MonoBehaviour
     private float noStockWaitTimer;
     private const float NoStockLeaveDelay = 6f;
     private float queueRetryTimer;
+    private bool hasEnteredStore;
+    private bool pendingNoPurchasePenalty;
 
     [Header("Shopping Behaviour")]
     [Tooltip("How long the customer pauses at a shelf before taking the next product.")]
@@ -180,10 +182,12 @@ public class CustomerAgent : MonoBehaviour
         {
             noStockWaitTimer -= Time.deltaTime;
             stockRetryTimer -= Time.deltaTime;
-            if (noStockWaitTimer <= 0f)
+            // Do not start the no-purchase countdown until the customer has actually
+            // reached a browsing point inside the store.
+            if (hasEnteredStore && noStockWaitTimer <= 0f)
             {
-                Debug.Log("[CustomerAgent] No products found after browsing; customer is leaving.");
-                if (owner != null) owner.RegisterCustomerNoPurchase();
+                Debug.Log("[CustomerAgent] Customer entered the store, found no products, and is leaving.");
+                pendingNoPurchasePenalty = true;
                 LeaveWithoutPurchase();
                 return;
             }
@@ -193,7 +197,12 @@ public class CustomerAgent : MonoBehaviour
                 if (availableShelf != null) GoToShelf(availableShelf);
                 else { WanderAroundStore(); stockRetryTimer = 2f; }
             }
-            if (HasReachedDestination()) WanderAroundStore();
+            if (HasReachedDestination())
+            {
+                // Reaching an in-store browsing destination confirms the customer entered.
+                hasEnteredStore = true;
+                WanderAroundStore();
+            }
             return;
         }
 
@@ -201,6 +210,7 @@ public class CustomerAgent : MonoBehaviour
         {
             if (state == State.GoingToShelf)
             {
+                hasEnteredStore = true;
                 // Do not take anything until the customer is physically at the shelf-front point.
                 if (currentShelf == null || !currentShelf.CustomerAccessible)
                 {
@@ -245,6 +255,11 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.Leaving)
             {
+                // Apply the penalty only after a customer who entered the store
+                // has physically reached the exit without making a purchase.
+                if (pendingNoPurchasePenalty && hasEnteredStore && owner != null)
+                    owner.RegisterCustomerNoPurchase();
+
                 if (owner != null) owner.RemoveCustomer(this);
                 Destroy(gameObject);
             }
