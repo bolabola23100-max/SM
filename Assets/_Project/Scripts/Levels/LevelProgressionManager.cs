@@ -58,6 +58,20 @@ public class LevelProgressionManager : MonoBehaviour
     public void AwardCustomerSaleXP() => AwardXP(customerSaleXP, "Customer purchase completed");
     public void AwardCartonPurchaseXP(int cartonCount) => AwardXP(cartonPurchaseXP * Mathf.Max(0, cartonCount), "Cartons purchased");
     public void AwardProductStockingXP() => AwardXP(productStockingXP, "Product stocked on shelf");
+
+    /// <summary>Subtracts XP for a customer leaving without buying. XP cannot go below zero.</summary>
+    public void LoseXP(int amount, string source = "")
+    {
+        if (amount <= 0) return;
+        int oldXP = totalXP;
+        int oldLevel = currentLevel;
+        totalXP = Mathf.Max(0, totalXP - amount);
+        Recalculate();
+        if (totalXP != oldXP || currentLevel != oldLevel)
+            XPChanged?.Invoke(totalXP, currentLevel);
+        if (!string.IsNullOrEmpty(source))
+            Debug.Log("XP -" + (oldXP - totalXP) + " (" + source + "). Total " + totalXP + ", Level " + currentLevel, this);
+    }
     [Header("Level configuration - configure all 100 entries below")]
     [SerializeField] Entry[] levels = new Entry[100];
 
