@@ -8,7 +8,7 @@ public class MoneyManager : MonoBehaviour
 {
     public static MoneyManager Instance { get; private set; }
     [Serializable] public class Transaction { public string label; public float amount; public string category; public string timestamp; }
-    [Serializable] private class SaveState { public float balance; public float totalRevenue; public float totalExpenses; public float discountsGiven; public List<Transaction> transactions = new List<Transaction>(); }
+    [Serializable] private class SaveState { public float balance; public float totalRevenue; public float totalExpenses; public float discountsGiven; public float dailyRevenue; public float dailyExpenses; public float dailyDiscounts; public int dailySalesCount; public List<Transaction> transactions = new List<Transaction>(); }
 
     [Header("Money UI")]
     [Tooltip("Drag your own TextMeshPro UI text here to display the current supermarket balance.")]
@@ -27,6 +27,11 @@ public class MoneyManager : MonoBehaviour
     public float TotalRevenue { get; private set; }
     public float TotalExpenses { get; private set; }
     public float DiscountsGiven { get; private set; }
+    public float DailyRevenue { get; private set; }
+    public float DailyExpenses { get; private set; }
+    public float DailyDiscounts { get; private set; }
+    public int DailySalesCount { get; private set; }
+    public float DailyProfit => DailyRevenue - DailyExpenses;
     public float NetProfit => TotalRevenue - TotalExpenses;
     public IReadOnlyList<Transaction> History => transactions;
     public event Action Changed;
@@ -70,19 +75,19 @@ public class MoneyManager : MonoBehaviour
     public bool TrySpend(float amount,string reason,string category="Expense")
     {
         amount=Mathf.Max(0,amount); if(Balance+0.0001f<amount)return false;
-        Balance-=amount; TotalExpenses+=amount; Record(reason,-amount,category); Save(); return true;
+        Balance-=amount; TotalExpenses+=amount; DailyExpenses+=amount; Record(reason,-amount,category); Save(); return true;
     }
     public void AddRevenue(float amount,string reason,string category="Sale")
     {
-        amount=Mathf.Max(0,amount); Balance+=amount; TotalRevenue+=amount; Record(reason,amount,category); Save();
+        amount=Mathf.Max(0,amount); Balance+=amount; TotalRevenue+=amount; DailyRevenue+=amount; if(category == "Sale") DailySalesCount++; Record(reason,amount,category); Save();
     }
     public void AddExpense(float amount,string reason,string category="Expense")
     {
-        amount=Mathf.Max(0,amount); Balance-=amount; TotalExpenses+=amount; Record(reason,-amount,category); Save();
+        amount=Mathf.Max(0,amount); Balance-=amount; TotalExpenses+=amount; DailyExpenses+=amount; Record(reason,-amount,category); Save();
     }
     public void GiveDiscount(float originalAmount,float finalAmount,string reason="Customer discount")
     {
-        float discount=Mathf.Max(0,originalAmount-finalAmount); DiscountsGiven+=discount; Record(reason,-discount,"Discount"); Save();
+        float discount=Mathf.Max(0,originalAmount-finalAmount); DiscountsGiven+=discount; DailyDiscounts+=discount; Record(reason,-discount,"Discount"); Save();
     }
     public bool TryPurchaseStock(float total,string reason,out float discountedTotal)
     {
@@ -99,7 +104,7 @@ public class MoneyManager : MonoBehaviour
     }
     private void Save()
     {
-        SaveState s=new SaveState{balance=Balance,totalRevenue=TotalRevenue,totalExpenses=TotalExpenses,discountsGiven=DiscountsGiven,transactions=transactions};
+        SaveState s=new SaveState{balance=Balance,totalRevenue=TotalRevenue,totalExpenses=TotalExpenses,discountsGiven=DiscountsGiven,dailyRevenue=DailyRevenue,dailyExpenses=DailyExpenses,dailyDiscounts=DailyDiscounts,dailySalesCount=DailySalesCount,transactions=transactions};
         PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(s)); PlayerPrefs.Save();
     }
     private void Load()
@@ -110,10 +115,20 @@ public class MoneyManager : MonoBehaviour
         SaveState s=JsonUtility.FromJson<SaveState>(PlayerPrefs.GetString(SaveKey));
         if(s==null){Save();return;}
         // Keep history and stats, but never restore the previous balance.
-        TotalRevenue=s.totalRevenue;TotalExpenses=s.totalExpenses;DiscountsGiven=s.discountsGiven;transactions=s.transactions??new List<Transaction>();
+        TotalRevenue=s.totalRevenue;TotalExpenses=s.totalExpenses;DiscountsGiven=s.discountsGiven;DailyRevenue=s.dailyRevenue;DailyExpenses=s.dailyExpenses;DailyDiscounts=s.dailyDiscounts;DailySalesCount=s.dailySalesCount;transactions=s.transactions??new List<Transaction>();
         Save();
         Changed?.Invoke();
     }
+    public void BeginNewDay()
+    {
+        DailyRevenue = 0f;
+        DailyExpenses = 0f;
+        DailyDiscounts = 0f;
+        DailySalesCount = 0;
+        Save();
+        Changed?.Invoke();
+    }
+
     public void ResetEconomy()
     {
         Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;transactions.Clear();
