@@ -22,8 +22,57 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     private float pressStartTime;
     private ShelfPlacement targetShelf;
 
+    private static Sprite generatedRingSprite;
+
+    private void ConfigureProgressRing()
+    {
+        if (holdProgressImage == null)
+            return;
+
+        if (generatedRingSprite == null)
+        {
+            const int resolution = 128;
+            const float outerRadius = 0.48f;
+            const float innerRadius = 0.34f;
+            Texture2D texture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false);
+            texture.name = "Generated Hollow Progress Ring";
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+
+            Color[] pixels = new Color[resolution * resolution];
+            for (int y = 0; y < resolution; y++)
+            {
+                for (int x = 0; x < resolution; x++)
+                {
+                    float dx = (x + 0.5f) / resolution - 0.5f;
+                    float dy = (y + 0.5f) / resolution - 0.5f;
+                    float radius = Mathf.Sqrt(dx * dx + dy * dy);
+                    float outer = Mathf.Clamp01((outerRadius - radius) * resolution + 0.5f);
+                    float inner = Mathf.Clamp01((radius - innerRadius) * resolution + 0.5f);
+                    pixels[y * resolution + x] = new Color(1f, 1f, 1f, outer * inner);
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply();
+            generatedRingSprite = Sprite.Create(texture, new Rect(0, 0, resolution, resolution),
+                new Vector2(0.5f, 0.5f), resolution);
+            generatedRingSprite.name = "Generated Hollow Progress Ring";
+        }
+
+        holdProgressImage.sprite = generatedRingSprite;
+        holdProgressImage.type = Image.Type.Filled;
+        holdProgressImage.fillMethod = Image.FillMethod.Radial360;
+        holdProgressImage.fillOrigin = (int)Image.Origin360.Top;
+        holdProgressImage.fillClockwise = true;
+        holdProgressImage.preserveAspect = true;
+        holdProgressImage.fillAmount = 0f;
+        holdProgressImage.enabled = false;
+    }
+
     private void Awake()
     {
+        ConfigureProgressRing();
         SetProgress(0f);
         if (checkoutStation == null)
             checkoutStation = FindFirstObjectByType<CheckoutStation>();
