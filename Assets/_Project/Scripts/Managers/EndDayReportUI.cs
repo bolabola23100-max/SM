@@ -9,6 +9,10 @@ using UnityEngine.EventSystems;
 /// </summary>
 public class EndDayReportUI : MonoBehaviour
 {
+    [Header("End Day Button Layout")]
+    [SerializeField] private Vector2 endDayButtonPosition = new Vector2(-165f, 105f);
+    [SerializeField] private Vector2 endDayButtonSize = new Vector2(270f, 76f);
+
     private DayNightCycle dayCycle;
     private Canvas canvas;
     private Button endDayButton;
@@ -52,7 +56,7 @@ public class EndDayReportUI : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        endDayButton = CreateButton("End Day Button", canvasObject.transform, "END DAY", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-165f, 105f), new Vector2(270f, 76f));
+        endDayButton = CreateButton("End Day Button", canvasObject.transform, "END DAY", new Vector2(1f, 0f), new Vector2(1f, 0f), endDayButtonPosition, endDayButtonSize);
         endDayButton.onClick.AddListener(OnEndDayPressed);
         endDayButton.gameObject.SetActive(false);
 
