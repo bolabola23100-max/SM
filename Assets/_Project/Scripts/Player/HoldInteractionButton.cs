@@ -157,8 +157,29 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
         if (computerInteraction != null && computerInteraction.TryInteract())
             return;
 
+        // Use the existing Interact button to open/close the store sign.
+        if (TryInteractWithStoreSign())
+            return;
+
         if (IsBoxUnderAim())
             productInteraction.Interact();
+    }
+
+
+    private bool TryInteractWithStoreSign()
+    {
+        if (playerCamera == null)
+            return false;
+
+        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
+                out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers,
+                QueryTriggerInteraction.Ignore))
+            return false;
+
+        StoreOpenCloseController storeController =
+            hit.collider.GetComponentInParent<StoreOpenCloseController>();
+
+        return storeController != null && storeController.TryToggleStore();
     }
 
     private ShelfPlacement GetShelfUnderAim()
