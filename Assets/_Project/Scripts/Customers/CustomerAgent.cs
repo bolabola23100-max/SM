@@ -430,19 +430,19 @@ public class CustomerAgent : MonoBehaviour
         // the Animator starts entering that state, so the one-shot clip won't loop.
         if (hasPickingProductParameter)
         {
+            AnimatorStateInfo currentState = customerAnimator.GetCurrentAnimatorStateInfo(0);
+            bool pickStateActive = currentState.IsName("Pick Fruit");
+            bool pickStateNext = customerAnimator.IsInTransition(0) &&
+                                 customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit");
+
+            // Lock this shelf visit the instant the Animator starts entering Pick Fruit.
+            // This prevents the Bool condition from being re-armed during the transition
+            // and replaying the same pickup animation several times for one product.
+            if (state == State.TakingProducts && (pickStateActive || pickStateNext))
+                pickAnimationStartedThisVisit = true;
+
             bool shouldPick = state == State.TakingProducts && !pickAnimationStartedThisVisit;
-            if (shouldPick)
-            {
-                AnimatorStateInfo currentState = customerAnimator.GetCurrentAnimatorStateInfo(0);
-                bool pickStateActive = currentState.IsName("Pick Fruit");
-                bool pickStateNext = customerAnimator.IsInTransition(0) &&
-                                     customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit");
-                customerAnimator.SetBool(IsPickingProductHash, !pickStateActive && !pickStateNext);
-            }
-            else
-            {
-                customerAnimator.SetBool(IsPickingProductHash, false);
-            }
+            customerAnimator.SetBool(IsPickingProductHash, shouldPick);
         }
     }
 
