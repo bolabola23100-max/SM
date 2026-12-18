@@ -145,7 +145,14 @@ public class CustomerAgent : MonoBehaviour
     private void Update()
     {
         UpdateAnimation();
-        if (state == State.WaitingInQueue || state == State.WaitingAtScanner) return;
+        if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
+        {
+            // Keep every customer in the checkout line facing the cashier,
+            // including customers behind the front customer whose movement
+            // direction would otherwise leave them facing away.
+            FaceCashier();
+            return;
+        }
 
         if (state == State.TakingProducts)
         {
