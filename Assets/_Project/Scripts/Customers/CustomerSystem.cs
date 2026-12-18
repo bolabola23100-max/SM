@@ -20,6 +20,13 @@ public class CustomerSystem : MonoBehaviour
     [Tooltip("Add multiple Empty GameObjects at the store exits.")]
     public List<Transform> customerExitPoints = new List<Transform>();
 
+    [Header("Waiting Spots (when checkout queue is full)")]
+    [Tooltip("Add separate Empty GameObjects in different clear areas around the supermarket. Waiting customers will use different spots.")]
+    public List<Transform> queueWaitingPoints = new List<Transform>();
+    [Min(1f)] public float minimumWaitingSpotSpacing = 2f;
+    [Min(3f)] public float fallbackWaitingRadius = 7f;
+    private readonly Dictionary<CustomerAgent, Vector3> assignedWaitingSpots = new Dictionary<CustomerAgent, Vector3>();
+
     [Header("Legacy Single Prefab / Points (Fallback)")]
     [Tooltip("Used only when the corresponding list above is empty.")]
     public GameObject customerPrefab;
@@ -74,6 +81,7 @@ public class CustomerSystem : MonoBehaviour
         RemoveNullEntries(customerPrefabs);
         RemoveNullEntries(customerSpawnPoints);
         RemoveNullEntries(customerExitPoints);
+        RemoveNullEntries(queueWaitingPoints);
 
         if (customerPrefabs.Count == 0 && customerPrefab == null)
         {
@@ -232,6 +240,75 @@ public class CustomerSystem : MonoBehaviour
         return position;
     }
 
+    public Vector3 GetQueueWaitingPosition(CustomerAgent customer)
+    {
+        if (customer == null) return transform.position;
+
+        List<Vector3> occupied = new List<Vector3>();
+        foreach (KeyValuePair<CustomerAgent, Vector3> pair in assignedWaitingSpots)
+            if (pair.Key != null && pair.Key != customer) occupied.Add(pair.Value);
+
+        // Prefer hand-placed points so waiting customers are spread across the actual store layout.
+        List<Transform> candidates = new List<Transform>(queueWaitingPoints);
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            Transform temp = candidates[i];
+            candidates[i] = candidates[j];
+            candidates[j] = temp;
+        }
+
+        foreach (Transform point in candidates)
+        {
+            if (point == null) continue;
+            NavMeshHit hit;
+            if (!NavMesh.SamplePosition(point.position, out hit, 2f, NavMesh.AllAreas)) continue;
+
+            bool tooClose = false;
+            foreach (Vector3 used in occupied)
+                if (Vector3.Distance(used, hit.position) < minimumWaitingSpotSpacing) { tooClose = true; break; }
+
+            if (!tooClose)
+            {
+                assignedWaitingSpots[customer] = hit.position;
+                return hit.position;
+            }
+        }
+
+        // Fallback: find a distinct NavMesh position near the store/customer instead of sending everyone to one shelf.
+        Vector3 center = queuePoint != null ? queuePoint.position : customer.transform.position;
+        for (int attempt = 0; attempt < 24; attempt++)
+        {
+            Vector2 offset = Random.insideUnitCircle * fallbackWaitingRadius;
+            Vector3 candidate = center + new Vector3(offset.x, 0f, offset.y);
+            NavMeshHit hit;
+            if (!NavMesh.SamplePosition(candidate, out hit, 2f, NavMesh.AllAreas)) continue;
+
+            bool tooClose = false;
+            foreach (Vector3 used in occupied)
+                if (Vector3.Distance(used, hit.position) < minimumWaitingSpotSpacing) { tooClose = true; break; }
+
+            if (!tooClose)
+            {
+                assignedWaitingSpots[customer] = hit.position;
+                return hit.position;
+            }
+        }
+
+        // Last-resort offset still prevents multiple waiters from sharing the same exact destination.
+        Vector3 fallback = customer.transform.position + customer.transform.right * (minimumWaitingSpotSpacing * (queueWaiters.IndexOf(customer) + 1));
+        NavMeshHit fallbackHit;
+        if (NavMesh.SamplePosition(fallback, out fallbackHit, 3f, NavMesh.AllAreas))
+            fallback = fallbackHit.position;
+        assignedWaitingSpots[customer] = fallback;
+        return fallback;
+    }
+
+    public void ReleaseQueueWaitingSpot(CustomerAgent customer)
+    {
+        if (customer != null) assignedWaitingSpots.Remove(customer);
+    }
+
     public Vector3 GetExitPosition()
     {
         List<Transform> candidates = new List<Transform>();
@@ -355,6 +432,7 @@ public class CustomerSystem : MonoBehaviour
         {
             CustomerAgent next = queueWaiters[0];
             queueWaiters.RemoveAt(0);
+            ReleaseQueueWaitingSpot(next);
             if (next == null || !next.HasProducts) continue;
             checkoutQueue.Add(next);
             next.MoveForwardInQueue(GetQueuePosition(next));
@@ -382,6 +460,7 @@ public class CustomerSystem : MonoBehaviour
         if (customer == null) return;
         checkoutQueue.Remove(customer);
         queueWaiters.Remove(customer);
+        ReleaseQueueWaitingSpot(customer);
         PromoteQueueWaiter();
         RefreshQueuePositions();
         customers.Remove(customer);
