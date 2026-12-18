@@ -29,7 +29,7 @@ public class CustomerAgent : MonoBehaviour
     private const float NoStockLeaveDelay = 6f;
     private float queueRetryTimer;
     private bool hasEnteredStore;
-    private bool pendingNoPurchasePenalty;
+    private bool hasPurchased;
 
     [Header("Shopping Behaviour")]
     [Tooltip("How long the customer pauses at a shelf before taking the next product.")]
@@ -187,7 +187,6 @@ public class CustomerAgent : MonoBehaviour
             if (hasEnteredStore && noStockWaitTimer <= 0f)
             {
                 Debug.Log("[CustomerAgent] Customer entered the store, found no products, and is leaving.");
-                pendingNoPurchasePenalty = true;
                 LeaveWithoutPurchase();
                 return;
             }
@@ -255,9 +254,9 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.Leaving)
             {
-                // Apply the penalty only after a customer who entered the store
-                // has physically reached the exit without making a purchase.
-                if (pendingNoPurchasePenalty && hasEnteredStore && owner != null)
+                // Any customer who entered the store and reaches the exit without
+                // completing a purchase loses XP, regardless of why they are leaving.
+                if (hasEnteredStore && !hasPurchased && owner != null)
                     owner.RegisterCustomerNoPurchase();
 
                 if (owner != null) owner.RemoveCustomer(this);
@@ -615,6 +614,7 @@ public class CustomerAgent : MonoBehaviour
     public void LeaveAfterPayment()
     {
         if (state == State.Leaving) return;
+        hasPurchased = true;
         state = State.Leaving;
         conveyorProducts.Clear();
         scannedConveyorProducts.Clear();
