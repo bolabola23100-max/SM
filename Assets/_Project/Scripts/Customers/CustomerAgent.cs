@@ -356,11 +356,20 @@ public class CustomerAgent : MonoBehaviour
             customerAnimator.SetFloat(SpeedHash, Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
         }
 
-        // Switch to the shopping-bag walk only after the customer has picked up an item.
+        // Use the shopping-bag walk only after the customer has finished
+        // collecting products and is heading to checkout (or is already in the queue).
+        // While moving between shelves, keep the normal walking animation.
         if (hasBasketParameter)
         {
+            bool hasFinishedShopping =
+                state == State.GoingToQueue ||
+                state == State.WaitingInQueue ||
+                state == State.GoingToConveyor ||
+                state == State.WaitingAtScanner ||
+                state == State.Leaving;
+
             bool hasPickedItems = carriedProducts.Exists(product => product != null);
-            customerAnimator.SetBool(HasBasketHash, hasPickedItems);
+            customerAnimator.SetBool(HasBasketHash, hasFinishedShopping && hasPickedItems);
         }
 
         // Request Pick Fruit while stopped at a shelf. Clear the bool as soon as
