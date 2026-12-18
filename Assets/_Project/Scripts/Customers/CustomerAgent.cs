@@ -14,7 +14,11 @@ public class CustomerAgent : MonoBehaviour
     private Vector3 animationLastPosition;
     private bool animationPositionInitialized;
     private bool hasSpeedParameter;
+    private bool hasBasketParameter;
+    private bool hasPickingProductParameter;
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int HasBasketHash = Animator.StringToHash("HasBasket");
+    private static readonly int IsPickingProductHash = Animator.StringToHash("IsPickingProduct");
     private Transform carryPoint;
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
@@ -121,10 +125,13 @@ public class CustomerAgent : MonoBehaviour
         }
     }
 
-    /// <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
+    /// <summary>Validates the parameters used by CustomerController.</summary>
     private void CacheSpeedParameter()
     {
         hasSpeedParameter = false;
+        hasBasketParameter = false;
+        hasPickingProductParameter = false;
+
         if (customerAnimator == null || customerAnimator.runtimeAnimatorController == null)
         {
             Debug.LogWarning("[CustomerAgent] Animator has no Controller assigned.");
@@ -134,14 +141,19 @@ public class CustomerAgent : MonoBehaviour
         foreach (AnimatorControllerParameter parameter in customerAnimator.parameters)
         {
             if (parameter.nameHash == SpeedHash && parameter.type == AnimatorControllerParameterType.Float)
-            {
                 hasSpeedParameter = true;
-                break;
-            }
+            else if (parameter.nameHash == HasBasketHash && parameter.type == AnimatorControllerParameterType.Bool)
+                hasBasketParameter = true;
+            else if (parameter.nameHash == IsPickingProductHash && parameter.type == AnimatorControllerParameterType.Bool)
+                hasPickingProductParameter = true;
         }
 
         if (!hasSpeedParameter)
-            Debug.LogWarning("[CustomerAgent] Animator Controller has no Float parameter named 'Speed' (case-sensitive).");
+            Debug.LogWarning("[CustomerAgent] Missing Float parameter 'Speed' in Animator Controller.");
+        if (!hasBasketParameter)
+            Debug.LogWarning("[CustomerAgent] Missing Bool parameter 'HasBasket' in Animator Controller.");
+        if (!hasPickingProductParameter)
+            Debug.LogWarning("[CustomerAgent] Missing Bool parameter 'IsPickingProduct' in Animator Controller.");
     }
 
     private void Update()
@@ -312,34 +324,63 @@ public class CustomerAgent : MonoBehaviour
             customerAnimator = GetComponentInChildren<Animator>(true);
             if (customerAnimator != null) CacheSpeedParameter();
         }
-        if (customerAnimator == null || !customerAnimator.enabled || !hasSpeedParameter) return;
+        if (customerAnimator == null || !customerAnimator.enabled) return;
 
-        float measuredSpeed = 0f;
-
-        // Prefer the NavMeshAgent's real velocity; root displacement is the fallback.
-        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+        if (hasSpeedParameter)
         {
-            Vector3 velocity = navAgent.velocity;
-            velocity.y = 0f;
-            measuredSpeed = velocity.magnitude;
-        }
+            float measuredSpeed = 0f;
 
-        if (!animationPositionInitialized)
-        {
+            // Prefer the NavMeshAgent's real velocity; root displacement is the fallback.
+            if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+            {
+                Vector3 velocity = navAgent.velocity;
+                velocity.y = 0f;
+                measuredSpeed = velocity.magnitude;
+            }
+
+            if (!animationPositionInitialized)
+            {
+                animationLastPosition = transform.position;
+                animationPositionInitialized = true;
+            }
+
+            Vector3 displacement = transform.position - animationLastPosition;
+            displacement.y = 0f;
+            float transformSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             animationLastPosition = transform.position;
-            animationPositionInitialized = true;
+
+            if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
+                measuredSpeed = transformSpeed;
+
+            // Keep the Animator in sync with NavMesh movement without enabling root motion.
+            customerAnimator.SetFloat(SpeedHash, Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
         }
 
-        Vector3 displacement = transform.position - animationLastPosition;
-        displacement.y = 0f;
-        float transformSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
-        animationLastPosition = transform.position;
+        // Switch to the shopping-bag walk only after the customer has picked up an item.
+        if (hasBasketParameter)
+        {
+            bool hasPickedItems = carriedProducts.Exists(product => product != null);
+            customerAnimator.SetBool(HasBasketHash, hasPickedItems);
+        }
 
-        if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
-            measuredSpeed = transformSpeed;
-
-        // Feed a stable movement value to the Animator blend/transition parameter.
-        customerAnimator.SetFloat(SpeedHash, Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
+        // Request Pick Fruit while stopped at a shelf. Clear the bool as soon as
+        // the Animator starts entering that state, so the one-shot clip won't loop.
+        if (hasPickingProductParameter)
+        {
+            bool shouldPick = state == State.TakingProducts;
+            if (shouldPick)
+            {
+                AnimatorStateInfo currentState = customerAnimator.GetCurrentAnimatorStateInfo(0);
+                bool pickStateActive = currentState.IsName("Pick Fruit");
+                bool pickStateNext = customerAnimator.IsInTransition(0) &&
+                                     customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit");
+                customerAnimator.SetBool(IsPickingProductHash, !pickStateActive && !pickStateNext);
+            }
+            else
+            {
+                customerAnimator.SetBool(IsPickingProductHash, false);
+            }
+        }
     }
 
     private bool HasReachedDestination()
