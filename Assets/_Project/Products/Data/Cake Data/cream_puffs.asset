@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3e4f2d9c8a5b6e0d1f2a3c4b5e6d72, type: 3}
+  m_Name: cream_puffs
+  m_EditorClassIdentifier: Assembly-CSharp::ProductData
+  productId: cream_puffs
+  productName: Cream Puffs
+  category: 5
+  productPrefab: {fileID: 4010975651888333649, guid: 000a0f59d2f738a428e4a00cd95af455, type: 3}
+  productIcon: {fileID: 21300000, guid: ecf4215efe140134a9bd73ce28e1d833, type: 3}
+  buyPrice: 1
+  marketPrice: 5
+  packSize: 10
+  columns: 5
+  rows: 2
+  layers: 1
+  productHeight: 0.15
+  rotation: {x: 0, y: 0, z: 0}
+  offset: {x: 0, y: 0, z: 0}

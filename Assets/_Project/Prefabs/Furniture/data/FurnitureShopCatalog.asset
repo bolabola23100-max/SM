@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ec1e7c507331c84fa7e46e8bcad275b, type: 3}
+  m_Name: FurnitureShopCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::FurnitureShopCatalog
+  items:
+  - itemName: Shelf
+    price: 200
+    icon: {fileID: 21300000, guid: 7b9d480e4d8020a44bca73d2a5f3b7cc, type: 3}
+    prefab: {fileID: 5404468044414246120, guid: dea1add3a6ca5f64298c47c0c9060742, type: 3}
+  - itemName: produce_Display
+    price: 250
+    icon: {fileID: 21300000, guid: 95c717ca5e53aad45944a9e860dbe5cd, type: 3}
+    prefab: {fileID: 4872788920460904449, guid: 725eae23c6121cd4ca68e8911139df09, type: 3}
+  - itemName: freezer
+    price: 200
+    icon: {fileID: 21300000, guid: 789c55ea156cef2488f24f022dd1ff4c, type: 3}
+    prefab: {fileID: 2045241866482413314, guid: babd25412241a2e4a8d4f35f66566bb3, type: 3}
+  - itemName: single_fridge
+    price: 200
+    icon: {fileID: 21300000, guid: ac9dacaba52b6bf4dad35a93e55104a3, type: 3}
+    prefab: {fileID: 8874928811433912596, guid: ee09b4b924cef4547aa67ec23d715da1, type: 3}
+  - itemName: Checkout_Counter
+    price: 500
+    icon: {fileID: 21300000, guid: 228f14bc174fe3c4488d344f37c4cfe7, type: 3}
+    prefab: {fileID: 2950112649038974499, guid: 587903c9f46f3614f87518bbb0e9309c, type: 3}
+  - itemName: Bakery_Shelf
+    price: 250
+    icon: {fileID: 21300000, guid: 0f6ad211a9c8a51428964467de09c7b0, type: 3}
+    prefab: {fileID: 6731029579218046127, guid: a7412d9e6f5b4c3d8e1f0a2b6c9d7145, type: 3}
+  - itemName: Cakes_Shelf
+    price: 250
+    icon: {fileID: 21300000, guid: 4c8b99e33970dd545a1d0a6e51f0e154, type: 3}
+    prefab: {fileID: 517562293829044092, guid: 0e8be13342308cc4d9921e92344ce873, type: 3}
+  - itemName: supermarket_warehouse_rack
+    price: 250
+    icon: {fileID: 21300000, guid: 8e46466c41d810f4c99f0c7eb23fdc7a, type: 3}
+    prefab: {fileID: 351727193607762151, guid: dfaf1596488cef84abd13d6d6aa5aa64, type: 3}

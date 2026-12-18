@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b3e4f2d9c8a5b6e0d1f2a3c4b5e6d72, type: 3}
+  m_Name: pretzel
+  m_EditorClassIdentifier: Assembly-CSharp::ProductData
+  productId: pretzel
+  productName: Pretzel
+  category: 4
+  productPrefab: {fileID: 6312964993860594331, guid: cff8f5f9896919a4286590fe58e640ea, type: 3}
+  productIcon: {fileID: 21300000, guid: e5bb788533e85de49ae00504ba54fd21, type: 3}
+  buyPrice: 1
+  marketPrice: 5
+  packSize: 9
+  columns: 3
+  rows: 3
+  layers: 1
+  productHeight: 0.15
+  rotation: {x: 0, y: 90, z: 0}
+  offset: {x: 0, y: 0, z: 0}

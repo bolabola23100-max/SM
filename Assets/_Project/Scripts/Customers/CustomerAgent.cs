@@ -1,0 +1,608 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+/// <summary>Temporary customer that shops, places one real product at ScannerPoint, and waits for payment.</summary>
+public class CustomerAgent : MonoBehaviour
+{
+    private enum State { GoingToShelf, TakingProducts, GoingToQueue, WaitingInQueue, GoingToConveyor, WaitingAtScanner, WaitingForStock, WaitingForQueueSlot, Leaving }
+
+    private State state;
+    private CustomerSystem owner;
+    private NavMeshAgent navAgent;
+    private Animator customerAnimator;
+    private Vector3 animationLastPosition;
+    private bool animationPositionInitialized;
+    private bool hasSpeedParameter;
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private Transform carryPoint;
+    private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
+    private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
+    private readonly HashSet<ProductItem> scannedConveyorProducts = new HashSet<ProductItem>();
+    private int desiredProductCount = 1;
+    private float moveSpeed = 1.35f;
+    private float arriveDistance = 0.35f;
+    private Vector3 directTarget;
+    private ShelfZone currentShelf;
+    private float stockRetryTimer;
+    private float noStockWaitTimer;
+    private const float NoStockLeaveDelay = 6f;
+    private float queueRetryTimer;
+
+    [Header("Shopping Behaviour")]
+    [Tooltip("How long the customer pauses at a shelf before taking the next product.")]
+    [Min(0.2f)] public float productTakeDelay = 1.2f;
+    [Tooltip("Random extra pause added to make product picking feel less robotic.")]
+    [Min(0f)] public float productTakeRandomDelay = 0.5f;
+    private float takeProductTimer;
+
+    public int QueueNumber { get; private set; }
+
+    public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
+    public bool IsWaitingInQueue => state == State.WaitingInQueue;
+    public bool HasProducts => carriedProducts.Exists(product => product != null) || conveyorProducts.Exists(product => product != null);
+    public IReadOnlyList<ProductItem> ConveyorProducts => conveyorProducts;
+
+    public void SetQueueNumber(int number) { QueueNumber = number; gameObject.name = number > 0 ? "Customer " + number : "Customer Shopping"; }
+
+    public void Initialize(CustomerSystem system, Vector3 spawnPosition, Color outfitColor)
+    {
+        owner = system;
+        transform.position = spawnPosition;
+
+        // Use the colliders already configured on the customer prefab.
+        // This script does not create, resize, or modify customer colliders.
+        IgnorePlayerCollisions();
+
+        customerAnimator = GetComponentInChildren<Animator>(true);
+        if (customerAnimator != null)
+        {
+            customerAnimator.applyRootMotion = false;
+            customerAnimator.speed = 1f;
+            animationLastPosition = transform.position;
+            animationPositionInitialized = true;
+            CacheSpeedParameter();
+        }
+        else Debug.LogWarning("[CustomerAgent] No Animator found under customer prefab root.");
+
+        Renderer bodyRenderer = GetComponent<Renderer>();
+        if (bodyRenderer != null)
+        {
+            bodyRenderer.material.color = outfitColor;
+            bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        GameObject hand = new GameObject("CustomerCarryPoint");
+        carryPoint = hand.transform;
+        carryPoint.SetParent(transform, false);
+        carryPoint.localPosition = new Vector3(0f, 0.55f, 0.48f);
+
+        navAgent = GetComponent<NavMeshAgent>();
+        if (navAgent == null) navAgent = gameObject.AddComponent<NavMeshAgent>();
+        navAgent.speed = moveSpeed;
+        navAgent.angularSpeed = 360f;
+        navAgent.acceleration = 8f;
+        navAgent.radius = 0.28f;
+        navAgent.height = 1.8f;
+        navAgent.obstacleAvoidanceType = ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(spawnPosition, out hit, 2f, NavMesh.AllAreas))
+        {
+            navAgent.enabled = true;
+            navAgent.Warp(hit.position);
+        }
+        else navAgent.enabled = false;
+
+        desiredProductCount = owner.GetRandomProductCount();
+        ShelfZone firstShelf = owner.GetRandomStockedShelf();
+        if (firstShelf != null) GoToShelf(firstShelf);
+        else WaitForStock();
+    }
+
+    // Customers should not physically block the player, or be pushed by the player.
+    private void IgnorePlayerCollisions()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return;
+
+        Collider[] customerColliders = GetComponentsInChildren<Collider>(true);
+        Collider[] playerColliders = player.GetComponentsInChildren<Collider>(true);
+        foreach (Collider customerCollider in customerColliders)
+        {
+            if (customerCollider == null) continue;
+            foreach (Collider playerCollider in playerColliders)
+            {
+                if (playerCollider != null && customerCollider != playerCollider)
+                    Physics.IgnoreCollision(customerCollider, playerCollider, true);
+            }
+        }
+    }
+
+    /// <summary>Checks that the Animator Controller really has a Float parameter named "Speed".</summary>
+    private void CacheSpeedParameter()
+    {
+        hasSpeedParameter = false;
+        if (customerAnimator == null || customerAnimator.runtimeAnimatorController == null)
+        {
+            Debug.LogWarning("[CustomerAgent] Animator has no Controller assigned.");
+            return;
+        }
+
+        foreach (AnimatorControllerParameter parameter in customerAnimator.parameters)
+        {
+            if (parameter.nameHash == SpeedHash && parameter.type == AnimatorControllerParameterType.Float)
+            {
+                hasSpeedParameter = true;
+                break;
+            }
+        }
+
+        if (!hasSpeedParameter)
+            Debug.LogWarning("[CustomerAgent] Animator Controller has no Float parameter named 'Speed' (case-sensitive).");
+    }
+
+    private void Update()
+    {
+        UpdateAnimation();
+        if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
+        {
+            // Keep every customer in the checkout line facing the cashier,
+            // including customers behind the front customer whose movement
+            // direction would otherwise leave them facing away.
+            FaceCashier();
+            return;
+        }
+
+        if (state == State.TakingProducts)
+        {
+            takeProductTimer -= Time.deltaTime;
+            if (takeProductTimer <= 0f)
+                CompleteShelfVisit();
+            return;
+        }
+
+        if (state == State.WaitingForQueueSlot)
+        {
+            queueRetryTimer -= Time.deltaTime;
+            if (queueRetryTimer <= 0f)
+            {
+                if (owner != null && owner.TryJoinQueue(this)) return;
+                if (owner != null)
+                    SetDestination(owner.GetQueueWaitingPosition(this));
+                queueRetryTimer = 3f;
+            }
+            // Stay at the individually assigned waiting spot until a checkout slot opens.
+            return;
+        }
+
+        if (state == State.WaitingForStock)
+        {
+            noStockWaitTimer -= Time.deltaTime;
+            stockRetryTimer -= Time.deltaTime;
+            if (noStockWaitTimer <= 0f)
+            {
+                Debug.Log("[CustomerAgent] No products found after browsing; customer is leaving.");
+                LeaveWithoutPurchase();
+                return;
+            }
+            if (stockRetryTimer <= 0f)
+            {
+                ShelfZone availableShelf = owner != null ? owner.GetRandomStockedShelf() : null;
+                if (availableShelf != null) GoToShelf(availableShelf);
+                else { WanderAroundStore(); stockRetryTimer = 2f; }
+            }
+            if (HasReachedDestination()) WanderAroundStore();
+            return;
+        }
+
+        if (HasReachedDestination())
+        {
+            if (state == State.GoingToShelf)
+            {
+                // Do not take anything until the customer is physically at the shelf-front point.
+                if (currentShelf == null || !currentShelf.CustomerAccessible)
+                {
+                    WaitForStock();
+                    return;
+                }
+
+                if (!currentShelf.IsCustomerAtStandPoint(transform.position))
+                {
+                    SetDestination(currentShelf.CustomerStandPosition);
+                    return;
+                }
+
+                Vector3 faceDirection = currentShelf.transform.position - transform.position;
+                faceDirection.y = 0f;
+                if (faceDirection.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.LookRotation(faceDirection.normalized);
+
+                // Pause at the shelf before taking a product; the actual product is still removed
+                // from the real ShelfZone only when this timer finishes.
+                state = State.TakingProducts;
+                takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
+            }
+            else if (state == State.GoingToQueue)
+            {
+                state = State.WaitingInQueue;
+                owner.NotifyCustomerWaiting(this);
+            }
+            else if (state == State.GoingToConveyor)
+            {
+                if (PlaceProductOnConveyor())
+                {
+                    FaceCashier();
+                    state = State.WaitingAtScanner;
+                    owner.NotifyCustomerAtScanner(this);
+                }
+                else
+                {
+                    Debug.LogWarning("[CustomerAgent] Customer has no products yet; waiting for available stock.");
+                    WaitForStock();
+                }
+            }
+            else if (state == State.Leaving)
+            {
+                if (owner != null) owner.RemoveCustomer(this);
+                Destroy(gameObject);
+            }
+            return;
+        }
+
+        if (navAgent == null || !navAgent.enabled || !navAgent.isOnNavMesh)
+        {
+            Vector3 flatTarget = new Vector3(directTarget.x, transform.position.y, directTarget.z);
+            Vector3 direction = flatTarget - transform.position;
+            if (direction.sqrMagnitude > 0.001f)
+            {
+                transform.position = Vector3.MoveTowards(transform.position, flatTarget, moveSpeed * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation,
+                    Quaternion.LookRotation(direction.normalized), 8f * Time.deltaTime);
+            }
+        }
+    }
+
+
+    /// <summary>Reattaches this customer to the rebuilt NavMesh and resumes its current target.</summary>
+    public void RefreshNavigationAfterNavMeshRebuild()
+    {
+        if (navAgent == null || !navAgent.enabled) return;
+
+        NavMeshHit currentHit;
+        if (!NavMesh.SamplePosition(transform.position, out currentHit, 3f, NavMesh.AllAreas))
+        {
+            // Keep the current agent enabled; it may be temporarily away from the walkable floor.
+            return;
+        }
+
+        navAgent.Warp(currentHit.position);
+        if (!navAgent.isOnNavMesh) return;
+
+        navAgent.ResetPath();
+
+        // Stationary checkout/scanner states must remain stationary.
+        if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
+            return;
+
+        NavMeshHit targetHit;
+        if (NavMesh.SamplePosition(directTarget, out targetHit, 3f, NavMesh.AllAreas))
+            navAgent.SetDestination(targetHit.position);
+    }
+
+    private void UpdateAnimation()
+    {
+        if (customerAnimator == null)
+        {
+            customerAnimator = GetComponentInChildren<Animator>(true);
+            if (customerAnimator != null) CacheSpeedParameter();
+        }
+        if (customerAnimator == null || !customerAnimator.enabled || !hasSpeedParameter) return;
+
+        float measuredSpeed = 0f;
+
+        // Prefer the NavMeshAgent's real velocity; root displacement is the fallback.
+        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+        {
+            Vector3 velocity = navAgent.velocity;
+            velocity.y = 0f;
+            measuredSpeed = velocity.magnitude;
+        }
+
+        if (!animationPositionInitialized)
+        {
+            animationLastPosition = transform.position;
+            animationPositionInitialized = true;
+        }
+
+        Vector3 displacement = transform.position - animationLastPosition;
+        displacement.y = 0f;
+        float transformSpeed = displacement.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+        animationLastPosition = transform.position;
+
+        if (transformSpeed > measuredSpeed || measuredSpeed < 0.05f)
+            measuredSpeed = transformSpeed;
+
+        // Feed a stable movement value to the Animator blend/transition parameter.
+        customerAnimator.SetFloat(SpeedHash, Mathf.Clamp(measuredSpeed, 0f, 3f), 0.1f, Time.deltaTime);
+    }
+
+    private bool HasReachedDestination()
+    {
+        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+            return !navAgent.pathPending && navAgent.remainingDistance <= Mathf.Max(arriveDistance, navAgent.stoppingDistance + 0.05f);
+
+        Vector3 a = new Vector3(transform.position.x, 0f, transform.position.z);
+        Vector3 b = new Vector3(directTarget.x, 0f, directTarget.z);
+        return Vector3.Distance(a, b) <= arriveDistance;
+    }
+
+    private void SetDestination(Vector3 position)
+    {
+        directTarget = position;
+        if (navAgent != null && navAgent.enabled && navAgent.isOnNavMesh)
+        {
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(position, out hit, 2f, NavMesh.AllAreas))
+                navAgent.SetDestination(hit.position);
+            else
+                Debug.LogWarning("[CustomerAgent] Destination is not close to the baked NavMesh: " + position);
+        }
+    }
+
+    private void GoToShelf(ShelfZone shelf)
+    {
+        if (shelf == null || !shelf.CustomerAccessible)
+            return;
+
+        currentShelf = shelf;
+        state = State.GoingToShelf;
+        // Customers navigate to the dedicated floor point in front of this shelf,
+        // never to the shelf centre or through its storage-side geometry.
+        SetDestination(shelf.CustomerStandPosition);
+    }
+
+    private void CompleteShelfVisit()
+    {
+        if (TryTakeOneProduct())
+        {
+            // Continue shopping until this customer's random basket size is reached.
+            ShelfZone nextShelf = carriedProducts.Count < desiredProductCount ? owner.GetRandomStockedShelf() : null;
+            if (nextShelf != null) GoToShelf(nextShelf);
+            else GoToQueue();
+        }
+        else if (carriedProducts.Count > 0) GoToQueue();
+        else WaitForStock();
+    }
+
+    private bool TryTakeOneProduct()
+    {
+        if (currentShelf == null) return false;
+
+        // Always take the newest product stocked in this ShelfZone.
+        // This makes the customer remove the last piece placed, not the first.
+        while (true)
+        {
+            Transform productTransform = currentShelf.GetLastRegisteredProduct();
+            if (productTransform == null)
+                return false;
+
+            ProductItem item = productTransform.GetComponent<ProductItem>();
+            if (item == null || item.Data == null)
+            {
+                currentShelf.UnregisterProduct(productTransform);
+                continue;
+            }
+
+            currentShelf.UnregisterProduct(productTransform);
+            carriedProducts.Add(item);
+
+            Rigidbody body = item.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.isKinematic = true;
+                body.useGravity = false;
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            Collider[] colliders = item.GetComponentsInChildren<Collider>();
+            foreach (Collider itemCollider in colliders) itemCollider.enabled = false;
+
+            // Keep the product's original world size: the temporary customer capsule
+            // is scaled down, so parenting directly would shrink the product too.
+            Vector3 originalWorldScale = item.transform.lossyScale;
+            item.transform.SetParent(carryPoint, false);
+            Vector3 parentScale = carryPoint.lossyScale;
+            item.transform.localScale = new Vector3(
+                SafeScaleDivide(originalWorldScale.x, parentScale.x),
+                SafeScaleDivide(originalWorldScale.y, parentScale.y),
+                SafeScaleDivide(originalWorldScale.z, parentScale.z));
+            int carryIndex = carriedProducts.Count - 1;
+            item.transform.localPosition = new Vector3((carryIndex % 2) * 0.22f, (carryIndex / 2) * 0.18f, 0f);
+            item.transform.localRotation = Quaternion.identity;
+            return true;
+        }
+    }
+
+    private static float SafeScaleDivide(float value, float divisor)
+    {
+        return Mathf.Abs(divisor) < 0.0001f ? value : value / divisor;
+    }
+
+    private void WaitForStock()
+    {
+        state = State.WaitingForStock;
+        stockRetryTimer = 0.1f;
+        noStockWaitTimer = NoStockLeaveDelay;
+        WanderAroundStore();
+    }
+
+    private void WanderAroundStore()
+    {
+        // Visit nearby shelf fronts even when their shelves are empty, as if browsing.
+        ShelfZone[] shelves = FindObjectsOfType<ShelfZone>();
+        if (shelves != null && shelves.Length > 0)
+        {
+            List<ShelfZone> customerShelves = new List<ShelfZone>();
+            foreach (ShelfZone shelf in shelves)
+                if (shelf != null && shelf.CustomerAccessible) customerShelves.Add(shelf);
+
+            if (customerShelves.Count > 0)
+            {
+                ShelfZone target = customerShelves[Random.Range(0, customerShelves.Count)];
+                SetDestination(target.CustomerStandPosition);
+            }
+            return;
+        }
+        Vector3 randomOffset = Random.insideUnitSphere * 3f;
+        randomOffset.y = 0f;
+        NavMeshHit hit;
+        if (NavMesh.SamplePosition(transform.position + randomOffset, out hit, 4f, NavMesh.AllAreas))
+            SetDestination(hit.position);
+    }
+
+    private void LeaveWithoutPurchase()
+    {
+        if (state == State.Leaving) return;
+        state = State.Leaving;
+        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
+    }
+
+    public void WaitForQueueSlot()
+    {
+        state = State.WaitingForQueueSlot;
+        queueRetryTimer = 2f;
+        if (owner != null)
+            SetDestination(owner.GetQueueWaitingPosition(this));
+    }
+
+    private void GoToQueue()
+    {
+        // A customer never leaves just because shelves are temporarily empty.
+        if (!HasProducts)
+        {
+            WaitForStock();
+            return;
+        }
+        state = State.GoingToQueue;
+        SetDestination(owner.GetQueuePosition(this));
+    }
+
+    public void MoveForwardInQueue(Vector3 position)
+    {
+        if (!HasProducts || state == State.Leaving || state == State.WaitingAtScanner) return;
+        state = State.GoingToQueue;
+        SetDestination(position);
+    }
+
+    public void GoToConveyor(Transform point)
+    {
+        if (!HasProducts || point == null || state == State.Leaving || state == State.WaitingAtScanner) return;
+        state = State.GoingToConveyor;
+        SetDestination(point.position);
+    }
+
+    private bool PlaceProductOnConveyor()
+    {
+        if (carriedProducts.Count == 0 || owner.ScannerPoint == null)
+        {
+            Debug.LogWarning("[CustomerAgent] No products or missing ScannerPoint; checkout entry blocked.");
+            return false;
+        }
+
+        conveyorProducts.Clear();
+        scannedConveyorProducts.Clear();
+        for (int i = 0; i < carriedProducts.Count; i++)
+        {
+            ProductItem product = carriedProducts[i];
+            if (product == null) continue;
+
+            Transform itemTransform = product.transform;
+            itemTransform.SetParent(null, true);
+
+            Collider[] colliders = product.GetComponentsInChildren<Collider>(true);
+            foreach (Collider itemCollider in colliders) itemCollider.enabled = true;
+
+            Rigidbody body = product.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.useGravity = false;
+                body.isKinematic = true;
+            }
+
+            conveyorProducts.Add(product);
+        }
+
+        carriedProducts.Clear();
+        if (conveyorProducts.Count == 0) return false;
+        ArrangeConveyorProducts();
+        Debug.Log("[CustomerAgent] Customer placed " + conveyorProducts.Count + " products in the checkout queue (max 3 visible on the belt).");
+        return true;
+    }
+
+    /// <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
+    public void OnProductScanned(ProductItem product)
+    {
+        if (product == null || !conveyorProducts.Contains(product)) return;
+        scannedConveyorProducts.Add(product);
+        ArrangeConveyorProducts();
+    }
+
+    private void ArrangeConveyorProducts()
+    {
+        if (owner == null || owner.ScannerPoint == null) return;
+
+        int beltIndex = 0;
+        int waitingIndex = 0;
+        for (int i = 0; i < conveyorProducts.Count; i++)
+        {
+            ProductItem product = conveyorProducts[i];
+            if (product == null || scannedConveyorProducts.Contains(product)) continue;
+
+            Transform itemTransform = product.transform;
+            itemTransform.SetParent(null, true);
+            Vector3 position;
+
+            if (beltIndex < 3)
+            {
+                // Three fixed positions: left, centre, right. A scan advances the queue.
+                float sideOffset = (beltIndex - 1) * 0.32f;
+                position = owner.ScannerPoint.position + owner.ScannerPoint.right * sideOffset;
+                beltIndex++;
+            }
+            else
+            {
+                // Extra products wait behind the belt and move forward as slots become free.
+                position = owner.ScannerPoint.position
+                    - owner.ScannerPoint.forward * (0.65f + waitingIndex * 0.32f);
+                waitingIndex++;
+            }
+
+            itemTransform.SetPositionAndRotation(position, owner.ScannerPoint.rotation);
+        }
+    }
+
+    private void FaceCashier()
+    {
+        CheckoutManager checkout = CheckoutManager.Instance;
+        if (checkout == null || checkout.cashierStandPoint == null) return;
+
+        Vector3 direction = checkout.cashierStandPoint.position - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(direction.normalized);
+    }
+
+    public void LeaveAfterPayment()
+    {
+        if (state == State.Leaving) return;
+        state = State.Leaving;
+        conveyorProducts.Clear();
+        scannedConveyorProducts.Clear();
+        carriedProducts.Clear();
+        SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
+    }
+}

@@ -25,6 +25,8 @@ public class PlayerMovement : MonoBehaviour
 
     private bool jumpRequested;
 
+    [HideInInspector] public bool MovementLocked;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -32,7 +34,12 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        MovePlayer();
+        if (!MovementLocked)
+            MovePlayer();
+        else
+            jumpRequested = false;
+
+        // Keep camera look active while checkout locks character movement.
         LookAround();
     }
 

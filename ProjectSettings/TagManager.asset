@@ -12,6 +12,16 @@ TagManager:
   - Cube_Spawn_Point_2
   - Furniture
   - Box
+  - Product
+  - ShelfFloor
+  - ShelfWall
+  - ShelfZone
+  - Checkout
+  - TrashBin
+  - d
+  - StorageFloor
+  - StorageWall
+  - StorageShelf
   layers:
   - Default
   - TransparentFX
