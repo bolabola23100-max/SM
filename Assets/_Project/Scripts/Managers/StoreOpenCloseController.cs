@@ -23,6 +23,8 @@ public class StoreOpenCloseController : MonoBehaviour
     private void Awake()
     {
         dayNightCycle = FindObjectOfType<DayNightCycle>();
+        if (dayNightCycle != null)
+            dayNightCycle.StoreOpenChanged += HandleStoreOpenChanged;
 
         if (signText != null && signText.fontMaterial != null)
         {
@@ -58,6 +60,11 @@ public class StoreOpenCloseController : MonoBehaviour
         return true;
     }
 
+    private void HandleStoreOpenChanged(bool isOpen)
+    {
+        RefreshSign();
+    }
+
     private void RefreshSign()
     {
         bool isOpen = dayNightCycle != null && dayNightCycle.IsStoreOpen;
@@ -86,6 +93,9 @@ public class StoreOpenCloseController : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (dayNightCycle != null)
+            dayNightCycle.StoreOpenChanged -= HandleStoreOpenChanged;
+
         if (runtimeTextMaterial != null)
             Destroy(runtimeTextMaterial);
     }
