@@ -97,7 +97,7 @@ public class EndDayReportUI : MonoBehaviour
         text.fontSize = size;
         text.fontStyle = style;
         text.alignment = alignment;
-        text.enableWordWrapping = true;
+        text.textWrappingMode = TMPro.TextWrappingModes.Normal;
         return text;
     }
 
