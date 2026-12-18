@@ -221,6 +221,17 @@ undefined
             if (customer != null) customer.RefreshNavigationAfterNavMeshRebuild();
     }
 
+    public void RegisterCustomerNoPurchase()
+    {
+        int penalty = Mathf.Max(0, noPurchaseXP);
+        if (penalty == 0) return;
+
+        if (LevelProgressionManager.Instance != null)
+            LevelProgressionManager.Instance.LoseXP(penalty, "Customer left without a purchase");
+        else
+            Debug.LogWarning("[CustomerSystem] LevelProgressionManager is missing; no-purchase XP penalty was not applied.");
+    }
+
     public int GetRandomProductCount() { return Random.Range(1, 6); }
 
     public ShelfZone GetRandomStockedShelf()
