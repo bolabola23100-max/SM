@@ -377,6 +377,9 @@ public class CustomerAgent : MonoBehaviour
         }
         if (customerAnimator == null || !customerAnimator.enabled) return;
 
+        // Speed up only the shelf-pick animation; keep walking and idle at normal speed.
+        customerAnimator.speed = state == State.TakingProducts ? 1.6f : 1f;
+
         if (hasSpeedParameter)
         {
             float measuredSpeed = 0f;
