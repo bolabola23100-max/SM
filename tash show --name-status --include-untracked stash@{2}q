@@ -1,0 +1,71 @@
+M	.gitignore
+M	Assets/Scenes/GetStarted_Scene.unity
+M	Assets/UniversalRenderPipelineGlobalSettings.asset
+D	Assets/_Project/Models/Characters/Bodymat.mat
+D	Assets/_Project/Models/Characters/Bottommat.mat
+D	Assets/_Project/Models/Characters/Hairmat.mat
+D	Assets/_Project/Models/Characters/Hairmat.mat.meta
+D	Assets/_Project/Models/Characters/Remy.fbx
+D	Assets/_Project/Models/Characters/Remy.fbx.meta
+D	Assets/_Project/Models/Characters/Remy_Body_Diffuse.png
+D	Assets/_Project/Models/Characters/Remy_Body_Diffuse.png.meta
+D	Assets/_Project/Models/Characters/Remy_Body_Gloss.png
+D	Assets/_Project/Models/Characters/Remy_Body_Gloss.png.meta
+D	Assets/_Project/Models/Characters/Remy_Body_Normal.png
+D	Assets/_Project/Models/Characters/Remy_Body_Normal.png.meta
+D	Assets/_Project/Models/Characters/Remy_Body_Opacity.png
+D	Assets/_Project/Models/Characters/Remy_Body_Opacity.png.meta
+D	Assets/_Project/Models/Characters/Remy_Body_Specular.png
+D	Assets/_Project/Models/Characters/Remy_Body_Specular.png.meta
+D	Assets/_Project/Models/Characters/Remy_Bottom_Diffuse.png
+D	Assets/_Project/Models/Characters/Remy_Bottom_Diffuse.png.meta
+D	Assets/_Project/Models/Characters/Remy_Bottom_Gloss.png
+D	Assets/_Project/Models/Characters/Remy_Bottom_Gloss.png.meta
+D	Assets/_Project/Models/Characters/Remy_Bottom_Normal.png
+D	Assets/_Project/Models/Characters/Remy_Bottom_Normal.png.meta
+D	Assets/_Project/Models/Characters/Remy_Bottom_Specular.png
+D	Assets/_Project/Models/Characters/Remy_Bottom_Specular.png.meta
+D	Assets/_Project/Models/Characters/Remy_Hair_Diffuse.png
+D	Assets/_Project/Models/Characters/Remy_Hair_Diffuse.png.meta
+D	Assets/_Project/Models/Characters/Remy_Hair_Gloss.png
+D	Assets/_Project/Models/Characters/Remy_Hair_Gloss.png.meta
+D	Assets/_Project/Models/Characters/Remy_Hair_Normal.png
+D	Assets/_Project/Models/Characters/Remy_Hair_Normal.png.meta
+D	Assets/_Project/Models/Characters/Remy_Hair_Opacity.png
+D	Assets/_Project/Models/Characters/Remy_Hair_Opacity.png.meta
+D	Assets/_Project/Models/Characters/Remy_Hair_Specular.png
+D	Assets/_Project/Models/Characters/Remy_Hair_Specular.png.meta
+D	Assets/_Project/Models/Characters/Remy_Shoes_Diffuse.png
+D	Assets/_Project/Models/Characters/Remy_Shoes_Diffuse.png.meta
+D	Assets/_Project/Models/Characters/Remy_Shoes_Gloss.png
+D	Assets/_Project/Models/Characters/Remy_Shoes_Gloss.png.meta
+D	Assets/_Project/Models/Characters/Remy_Shoes_Normal.png
+D	Assets/_Project/Models/Characters/Remy_Shoes_Normal.png.meta
+D	Assets/_Project/Models/Characters/Remy_Shoes_Specular.png
+D	Assets/_Project/Models/Characters/Remy_Shoes_Specular.png.meta
+D	Assets/_Project/Models/Characters/Remy_Top_Diffuse.png
+D	Assets/_Project/Models/Characters/Remy_Top_Diffuse.png.meta
+D	Assets/_Project/Models/Characters/Remy_Top_Gloss.png
+D	Assets/_Project/Models/Characters/Remy_Top_Gloss.png.meta
+D	Assets/_Project/Models/Characters/Remy_Top_Normal.png
+D	Assets/_Project/Models/Characters/Remy_Top_Normal.png.meta
+D	Assets/_Project/Models/Characters/Remy_Top_Specular.png
+D	Assets/_Project/Models/Characters/Remy_Top_Specular.png.meta
+D	Assets/_Project/Models/Characters/Shoesmat.mat
+D	Assets/_Project/Models/Characters/Topmat.mat
+D	Assets/_Project/Models/Characters/Topmat.mat.meta
+A	Assets/_Project/Prefabs/Customers/Ch16_nonPBR.prefab
+R074	Assets/_Project/Prefabs/Customers/Customer.prefab.meta	Assets/_Project/Prefabs/Customers/Ch16_nonPBR.prefab.meta
+A	Assets/_Project/Prefabs/Customers/Ch31_nonPBR.prefab
+R052	Assets/_Project/Models/Characters/Bodymat.mat.meta	Assets/_Project/Prefabs/Customers/Ch31_nonPBR.prefab.meta
+A	Assets/_Project/Prefabs/Customers/Ch33_nonPBR.prefab
+R052	Assets/_Project/Models/Characters/Shoesmat.mat.meta	Assets/_Project/Prefabs/Customers/Ch33_nonPBR.prefab.meta
+A	Assets/_Project/Prefabs/Customers/Eve By J.Gonzales.prefab
+R052	Assets/_Project/Models/Characters/Bottommat.mat.meta	Assets/_Project/Prefabs/Customers/Eve By J.Gonzales.prefab.meta
+A	Assets/_Project/Prefabs/Customers/Lola B Styperek.prefab
+A	Assets/_Project/Prefabs/Customers/Lola B Styperek.prefab.meta
+R068	Assets/_Project/Prefabs/Customers/Customer.prefab	Assets/_Project/Prefabs/Customers/Remy.prefab
+A	Assets/_Project/Prefabs/Customers/Remy.prefab.meta
+M	Assets/_Project/Prefabs/Furniture/supermarket_shelf.prefab
+M	Assets/_Project/Scenes/MainScene.unity
+A	"tash push -u -m \357\200\242FINAL BACKUP before syncing gq"
