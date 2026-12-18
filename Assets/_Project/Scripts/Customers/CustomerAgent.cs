@@ -42,16 +42,9 @@ public class CustomerAgent : MonoBehaviour
     [Min(0f)] public float productTakeRandomDelay = 0.5f;
     private float takeProductTimer;
     private bool productTakenThisVisit;
-    private Transform animatedPickupTransform;
-    private Vector3 pickupStartPosition;
-    private Quaternion pickupStartRotation;
-    private Vector3 pickupWorldScale;
-    private Vector3 pickupTargetLocalPosition;
-    private float pickupAnimationTimer;
+    private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
-    [Tooltip("How long the product smoothly moves from the shelf into the customer's hand.")]
-    [Min(0.05f)] public float productMoveToHandDuration = 0.3f;
-    [Tooltip("Normalized point in Pick Fruit when the product starts moving to the hand.")]
+    [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
     [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
 
     public int QueueNumber { get; private set; }
@@ -192,8 +185,6 @@ public class CustomerAgent : MonoBehaviour
             return;
         }
 
-        UpdateAnimatedProductPickup();
-
         if (state == State.TakingProducts)
         {
             bool pickAnimationPlaying = IsPickFruitAnimationPlaying();
@@ -209,8 +200,7 @@ public class CustomerAgent : MonoBehaviour
 
                 // Let both the hand-reaching clip and the product movement finish before leaving.
                 if (pickState.normalizedTime >= 0.98f &&
-                    !customerAnimator.IsInTransition(0) &&
-                    animatedPickupTransform == null)
+                    !customerAnimator.IsInTransition(0))
                     CompleteShelfVisit(productTakenThisVisit);
             }
             else
@@ -509,7 +499,8 @@ public class CustomerAgent : MonoBehaviour
     {
         if (currentShelf == null || carryPoint == null) return false;
 
-        // Always take the newest product stocked in this ShelfZone.
+        // Remove the product from the shelf inventory, but keep its real object
+        // hidden on the customer until it is placed visibly at the checkout.
         while (true)
         {
             Transform productTransform = currentShelf.GetLastRegisteredProduct();
@@ -535,47 +526,27 @@ public class CustomerAgent : MonoBehaviour
                 body.angularVelocity = Vector3.zero;
             }
 
-            Collider[] colliders = item.GetComponentsInChildren<Collider>();
+            Collider[] colliders = item.GetComponentsInChildren<Collider>(true);
             foreach (Collider itemCollider in colliders) itemCollider.enabled = false;
 
-            int carryIndex = carriedProducts.Count;
-            animatedPickupTransform = item.transform;
-            pickupStartPosition = animatedPickupTransform.position;
-            pickupStartRotation = animatedPickupTransform.rotation;
-            pickupWorldScale = animatedPickupTransform.lossyScale;
-            pickupTargetLocalPosition = new Vector3((carryIndex % 2) * 0.12f, (carryIndex / 2) * 0.12f, 0.04f);
-            pickupAnimationTimer = 0f;
+            Renderer[] renderers = item.GetComponentsInChildren<Renderer>(true);
+            hiddenCarriedRenderers[item] = renderers;
+            foreach (Renderer itemRenderer in renderers)
+                itemRenderer.enabled = false;
+
+            // Keep the item attached to the hand as an invisible carried object.
+            Vector3 originalWorldScale = item.transform.lossyScale;
+            item.transform.SetParent(carryPoint, false);
+            Vector3 parentScale = carryPoint.lossyScale;
+            item.transform.localScale = new Vector3(
+                SafeScaleDivide(originalWorldScale.x, parentScale.x),
+                SafeScaleDivide(originalWorldScale.y, parentScale.y),
+                SafeScaleDivide(originalWorldScale.z, parentScale.z));
+            int carryIndex = carriedProducts.Count - 1;
+            item.transform.localPosition = new Vector3((carryIndex % 2) * 0.12f, (carryIndex / 2) * 0.12f, 0.04f);
+            item.transform.localRotation = Quaternion.identity;
             return true;
         }
-    }
-
-    private void UpdateAnimatedProductPickup()
-    {
-        if (animatedPickupTransform == null || carryPoint == null)
-            return;
-
-        pickupAnimationTimer += Time.deltaTime;
-        float duration = Mathf.Max(0.05f, productMoveToHandDuration);
-        float t = Mathf.Clamp01(pickupAnimationTimer / duration);
-        // Smooth, slightly arcing movement makes it look like the customer grabs the item.
-        Vector3 targetPosition = carryPoint.TransformPoint(pickupTargetLocalPosition);
-        Vector3 position = Vector3.Lerp(pickupStartPosition, targetPosition, Mathf.SmoothStep(0f, 1f, t));
-        position.y += Mathf.Sin(t * Mathf.PI) * 0.12f;
-        animatedPickupTransform.position = position;
-        animatedPickupTransform.rotation = Quaternion.Slerp(pickupStartRotation, carryPoint.rotation, t);
-
-        if (t < 1f) return;
-
-        animatedPickupTransform.SetParent(carryPoint, true);
-        animatedPickupTransform.localPosition = pickupTargetLocalPosition;
-        animatedPickupTransform.localRotation = Quaternion.identity;
-        Vector3 parentScale = carryPoint.lossyScale;
-        animatedPickupTransform.localScale = new Vector3(
-            SafeScaleDivide(pickupWorldScale.x, parentScale.x),
-            SafeScaleDivide(pickupWorldScale.y, parentScale.y),
-            SafeScaleDivide(pickupWorldScale.z, parentScale.z));
-
-        animatedPickupTransform = null;
     }
 
     private static float SafeScaleDivide(float value, float divisor)
@@ -673,6 +644,14 @@ public class CustomerAgent : MonoBehaviour
 
             Transform itemTransform = product.transform;
             itemTransform.SetParent(null, true);
+
+            // Products become visible only when the customer reaches checkout.
+            if (hiddenCarriedRenderers.TryGetValue(product, out Renderer[] hiddenRenderers))
+            {
+                foreach (Renderer itemRenderer in hiddenRenderers)
+                    if (itemRenderer != null) itemRenderer.enabled = true;
+                hiddenCarriedRenderers.Remove(product);
+            }
 
             Collider[] colliders = product.GetComponentsInChildren<Collider>(true);
             foreach (Collider itemCollider in colliders) itemCollider.enabled = true;
