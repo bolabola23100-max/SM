@@ -33,6 +33,10 @@ public class CustomerSystem : MonoBehaviour
     private Transform legacySpawnPoint;
     private Transform legacyExitPoint;
 
+    [Header("No-Purchase Penalty")]
+    [Tooltip("XP removed when a customer leaves without buying anything.")]
+    [Min(0)] public int noPurchaseXP = 1;
+
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
     [Range(3, 8)] public int maxCustomers = 6;
@@ -46,6 +50,14 @@ public class CustomerSystem : MonoBehaviour
     private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
     private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
+    private DayNightCycle dayNightCycle;
+        dayNightCycle = FindObjectOfType<DayNightCycle>();
+    private void Update()
+    {
+        customers.RemoveAll(customer => customer == null);
+        // Customers enter only while the shop is open. Existing customers continue shopping after closing.
+        if (dayNightCycle == null || !dayNightCycle.IsOpen()) return;
+        spawnTimer -= Time.deltaTime;
     private readonly Color[] customerColors =
     {
         new Color(0.16f, 0.42f, 0.78f),
@@ -111,10 +123,7 @@ public class CustomerSystem : MonoBehaviour
             if (list[i] == null) list.RemoveAt(i);
     }
 
-    private void Update()
-    {
-        customers.RemoveAll(customer => customer == null);
-        spawnTimer -= Time.deltaTime;
+undefined
         if (spawnTimer <= 0f && customers.Count < maxCustomers)
         {
             SpawnCustomer();
