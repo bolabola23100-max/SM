@@ -4970,7 +4970,7 @@ MonoBehaviour:
   endHour: 21
   dayLengthMinutes: 12
   timeScale: 1
-  startWithStoreOpen: 1
+  startWithStoreOpen: 0
   sun: {fileID: 1802840486}
   sunAzimuthStart: -70
   sunAzimuthEnd: 70
