@@ -10,13 +10,6 @@ using UnityEngine.Rendering;
 public class DayNightCycle : MonoBehaviour
 {
     [Serializable]
-    public class SaveData
-    {
-        public int day = 1;
-        public float time = 9f;
-    }
-
-    [Serializable]
     private class LightingKey
     {
         public float hour;
@@ -419,38 +412,4 @@ public class DayNightCycle : MonoBehaviour
         EmitClockChanges(true);
     }
 
-    public SaveData GetSaveData()
-    {
-        return new SaveData { day = Day, time = TimeOfDay };
-    }
-
-    public string GetSaveDataJson()
-    {
-        return JsonUtility.ToJson(GetSaveData());
-    }
-
-    public void LoadSaveData(SaveData data)
-    {
-        if (data == null)
-            return;
-
-        Day = Mathf.Max(1, data.day);
-        TimeOfDay = Mathf.Clamp(data.time, startHour, endHour);
-        lastMinute = -1;
-        lastHour = -1;
-        IsDayOver = TimeOfDay >= endHour;
-        running = !IsDayOver;
-        IsStoreOpen = false;
-        endDayReported = false;
-        ApplyLighting();
-        EmitClockChanges(true);
-    }
-
-    public void LoadSaveDataJson(string json)
-    {
-        if (string.IsNullOrEmpty(json))
-            return;
-
-        LoadSaveData(JsonUtility.FromJson<SaveData>(json));
-    }
 }
