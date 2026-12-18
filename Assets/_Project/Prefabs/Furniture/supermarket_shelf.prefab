@@ -426,6 +426,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -1394718701276245933, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.0741
+      objectReference: {fileID: 0}
+    - target: {fileID: -1394718701276245933, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
       propertyPath: m_LocalPosition.x
       value: -11.4621935
       objectReference: {fileID: 0}
@@ -474,7 +478,12 @@ PrefabInstance:
       value: Furniture
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: -3404768824991236053, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
+    - {fileID: 5923256235905243962, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
+    - {fileID: 6608006910942676176, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
+    - {fileID: -5815481329281659752, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
+    - {fileID: -8776984863309448733, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -1394718701276245933, guid: acd17343aa66b9340a6053713282b2d9, type: 3}
       insertIndex: 0
