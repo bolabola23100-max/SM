@@ -42,6 +42,7 @@ public class CustomerAgent : MonoBehaviour
     [Min(0f)] public float productTakeRandomDelay = 0.5f;
     private float takeProductTimer;
     private bool productTakenThisVisit;
+    private bool pickAnimationStartedThisVisit;
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
     [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
@@ -190,6 +191,7 @@ public class CustomerAgent : MonoBehaviour
             bool pickAnimationPlaying = IsPickFruitAnimationPlaying();
             if (pickAnimationPlaying)
             {
+                pickAnimationStartedThisVisit = true;
                 AnimatorStateInfo pickState = customerAnimator.GetCurrentAnimatorStateInfo(0);
                 if (customerAnimator.IsInTransition(0) &&
                     customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit"))
@@ -202,6 +204,12 @@ public class CustomerAgent : MonoBehaviour
                 if (pickState.normalizedTime >= 0.98f &&
                     !customerAnimator.IsInTransition(0))
                     CompleteShelfVisit(productTakenThisVisit);
+            }
+            else if (pickAnimationStartedThisVisit)
+            {
+                // The one-shot clip has exited to Idle. Finish this shelf visit instead
+                // of requesting Pick Fruit again and accidentally restarting the clip.
+                CompleteShelfVisit(productTakenThisVisit);
             }
             else
             {
@@ -285,6 +293,7 @@ public class CustomerAgent : MonoBehaviour
                 // from the real ShelfZone only when this timer finishes.
                 state = State.TakingProducts;
                 productTakenThisVisit = false;
+                pickAnimationStartedThisVisit = false;
                 takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
             }
             else if (state == State.GoingToQueue)
@@ -418,7 +427,7 @@ public class CustomerAgent : MonoBehaviour
         // the Animator starts entering that state, so the one-shot clip won't loop.
         if (hasPickingProductParameter)
         {
-            bool shouldPick = state == State.TakingProducts;
+            bool shouldPick = state == State.TakingProducts && !pickAnimationStartedThisVisit;
             if (shouldPick)
             {
                 AnimatorStateInfo currentState = customerAnimator.GetCurrentAnimatorStateInfo(0);
