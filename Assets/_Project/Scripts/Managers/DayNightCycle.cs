@@ -119,6 +119,8 @@ public class DayNightCycle : MonoBehaviour
 
         CreateMoon();
         CacheNightLights();
+        if (GetComponent<EndDayReportUI>() == null)
+            gameObject.AddComponent<EndDayReportUI>();
         SetupSkybox();
         IsStoreOpen = startWithStoreOpen;
         hasClockStarted = startWithStoreOpen;
@@ -375,6 +377,8 @@ public class DayNightCycle : MonoBehaviour
             return;
 
         Day++;
+        if (MoneyManager.Instance != null)
+            MoneyManager.Instance.BeginNewDay();
         TimeOfDay = startHour;
         lastMinute = -1;
         lastHour = -1;
