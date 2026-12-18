@@ -183,6 +183,7 @@ public class CustomerAgent : MonoBehaviour
             if (noStockWaitTimer <= 0f)
             {
                 Debug.Log("[CustomerAgent] No products found after browsing; customer is leaving.");
+                if (owner != null) owner.RegisterCustomerNoPurchase();
                 LeaveWithoutPurchase();
                 return;
             }

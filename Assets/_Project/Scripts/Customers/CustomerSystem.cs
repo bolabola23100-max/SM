@@ -33,6 +33,10 @@ public class CustomerSystem : MonoBehaviour
     private Transform legacySpawnPoint;
     private Transform legacyExitPoint;
 
+    [Header("No-Purchase Penalty")]
+    [Tooltip("XP removed when a customer leaves without buying anything.")]
+    [Min(0)] public int noPurchaseXP = 1;
+
     [Header("Automatic Customer Flow")]
     [Min(3f)] public float spawnInterval = 12f;
     [Range(3, 8)] public int maxCustomers = 6;
@@ -46,6 +50,7 @@ public class CustomerSystem : MonoBehaviour
     private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
     private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
+    private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
     {
         new Color(0.16f, 0.42f, 0.78f),
@@ -102,6 +107,10 @@ public class CustomerSystem : MonoBehaviour
         if (queuePoint == null)
             Debug.LogWarning("[CustomerSystem] CustomerQueuePoint not found; CheckoutPoint will be used if available.");
 
+        dayNightCycle = FindObjectOfType<DayNightCycle>();
+        if (dayNightCycle == null)
+            Debug.LogError("[CustomerSystem] DayNightCycle is required to control store hours.", this);
+
         spawnTimer = 2f;
     }
 
@@ -114,6 +123,11 @@ public class CustomerSystem : MonoBehaviour
     private void Update()
     {
         customers.RemoveAll(customer => customer == null);
+
+        // New customers enter only while the store is open. Existing customers can finish shopping after closing.
+        if (dayNightCycle == null || !dayNightCycle.IsOpen())
+            return;
+
         spawnTimer -= Time.deltaTime;
         if (spawnTimer <= 0f && customers.Count < maxCustomers)
         {
@@ -210,6 +224,17 @@ public class CustomerSystem : MonoBehaviour
         customers.RemoveAll(customer => customer == null);
         foreach (CustomerAgent customer in customers)
             if (customer != null) customer.RefreshNavigationAfterNavMeshRebuild();
+    }
+
+    public void RegisterCustomerNoPurchase()
+    {
+        int penalty = Mathf.Max(0, noPurchaseXP);
+        if (penalty == 0) return;
+
+        if (LevelProgressionManager.Instance != null)
+            LevelProgressionManager.Instance.LoseXP(penalty, "Customer left without a purchase");
+        else
+            Debug.LogWarning("[CustomerSystem] LevelProgressionManager is missing; no-purchase XP penalty was not applied.");
     }
 
     public int GetRandomProductCount() { return Random.Range(1, 6); }

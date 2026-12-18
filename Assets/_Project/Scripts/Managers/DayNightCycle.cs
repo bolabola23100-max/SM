@@ -78,6 +78,9 @@ public class DayNightCycle : MonoBehaviour
     public bool IsStoreOpen { get; private set; }
 
     private bool running = true;
+    // The clock is frozen only until the store is opened for the first time.
+    // After that, it continues even while the store is closed.
+    private bool hasClockStarted;
     private bool endDayReported;
     private int lastMinute = -1;
     private int lastHour = -1;
@@ -118,6 +121,7 @@ public class DayNightCycle : MonoBehaviour
         CacheNightLights();
         SetupSkybox();
         IsStoreOpen = startWithStoreOpen;
+        hasClockStarted = startWithStoreOpen;
         ApplyLighting();
     }
 
@@ -136,7 +140,7 @@ public class DayNightCycle : MonoBehaviour
 
     private void Update()
     {
-        if (!running || !IsStoreOpen)
+        if (!running || !hasClockStarted)
             return;
 
         float hoursPerSecond = (endHour - startHour) / (Mathf.Max(0.1f, dayLengthMinutes) * 60f);
@@ -330,10 +334,12 @@ public class DayNightCycle : MonoBehaviour
     /// <summary>Call this from the Open Store button. The clock starts advancing.</summary>
     public void OpenStore()
     {
+        if (!running || IsDayOver) return;
+        hasClockStarted = true;
         SetStoreOpen(true);
     }
 
-    /// <summary>Closing the store pauses the clock for the rest of the current session.</summary>
+    /// <summary>Closing the store stops new customers, but the day clock keeps running.</summary>
     public void CloseStore()
     {
         SetStoreOpen(false);
