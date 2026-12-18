@@ -200,11 +200,17 @@ public class CustomerAgent : MonoBehaviour
             if (pickAnimationPlaying)
             {
                 AnimatorStateInfo pickState = customerAnimator.GetCurrentAnimatorStateInfo(0);
+                if (customerAnimator.IsInTransition(0) &&
+                    customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit"))
+                    pickState = customerAnimator.GetNextAnimatorStateInfo(0);
+
                 if (!productTakenThisVisit && pickState.normalizedTime >= productPickupAnimationPoint)
                     productTakenThisVisit = TryTakeOneProduct();
 
-                // Let the full hand-reaching animation finish before the customer moves again.
-                if (pickState.normalizedTime >= 0.98f && !customerAnimator.IsInTransition(0))
+                // Let both the hand-reaching clip and the product movement finish before leaving.
+                if (pickState.normalizedTime >= 0.98f &&
+                    !customerAnimator.IsInTransition(0) &&
+                    animatedPickupTransform == null)
                     CompleteShelfVisit(productTakenThisVisit);
             }
             else
@@ -518,6 +524,7 @@ public class CustomerAgent : MonoBehaviour
             }
 
             currentShelf.UnregisterProduct(productTransform);
+            carriedProducts.Add(item);
 
             Rigidbody body = item.GetComponent<Rigidbody>();
             if (body != null)
@@ -568,7 +575,6 @@ public class CustomerAgent : MonoBehaviour
             SafeScaleDivide(pickupWorldScale.y, parentScale.y),
             SafeScaleDivide(pickupWorldScale.z, parentScale.z));
 
-        carriedProducts.Add(animatedPickupTransform.GetComponent<ProductItem>());
         animatedPickupTransform = null;
     }
 
