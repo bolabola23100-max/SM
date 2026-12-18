@@ -383,6 +383,7 @@ public class DayNightCycle : MonoBehaviour
         lastMinute = -1;
         lastHour = -1;
         running = true;
+        hasClockStarted = false;
         IsDayOver = false;
         endDayReported = false;
         IsStoreOpen = false;
