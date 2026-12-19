@@ -53,6 +53,8 @@ public class CustomerAgent : MonoBehaviour
     [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
     [Tooltip("How far the Pick Fruit animation progresses before the product disappears into the basket.")]
     [Range(0.5f, 0.98f)] public float productBasketHideAnimationPoint = 0.82f;
+    [Tooltip("How much faster the product moves from the shelf to the hand, independently of the pickup animation speed.")]
+    [Range(1f, 2f)] public float productLiftSpeedMultiplier = 1.25f;
 
     public int QueueNumber { get; private set; }
 
@@ -209,9 +211,9 @@ public class CustomerAgent : MonoBehaviour
 
                 if (productTakenThisVisit && animatedPickupProduct != null)
                 {
-                    float liftProgress = Mathf.InverseLerp(0f, productPickupAnimationPoint, pickState.normalizedTime);
+                    float liftProgress = Mathf.InverseLerp(0f, productPickupAnimationPoint, pickState.normalizedTime * productLiftSpeedMultiplier);
                     UpdateAnimatedPickupToHand(liftProgress);
-                    if (pickState.normalizedTime >= productPickupAnimationPoint)
+                    if (pickState.normalizedTime >= productPickupAnimationPoint / Mathf.Max(1f, productLiftSpeedMultiplier))
                         AttachPickupProductToHand();
                 }
 
@@ -412,7 +414,7 @@ public class CustomerAgent : MonoBehaviour
         if (customerAnimator == null || !customerAnimator.enabled) return;
 
         // Speed up only the shelf-pick animation; keep walking and idle at normal speed.
-        customerAnimator.speed = state == State.TakingProducts ? 0.7f : 1f;
+        customerAnimator.speed = 1f;
 
         if (hasSpeedParameter)
         {
