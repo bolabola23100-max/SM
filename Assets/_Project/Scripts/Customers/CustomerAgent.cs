@@ -328,6 +328,7 @@ public class CustomerAgent : MonoBehaviour
             {
                 // Reaching an in-store browsing destination confirms the customer entered.
                 hasEnteredStore = true;
+                SetShoppingBasketVisible(true);
                 WanderAroundStore();
             }
             return;
@@ -338,6 +339,7 @@ public class CustomerAgent : MonoBehaviour
             if (state == State.GoingToShelf)
             {
                 hasEnteredStore = true;
+                SetShoppingBasketVisible(true);
                 // Do not take anything until the customer is physically at the shelf-front point.
                 if (currentShelf == null || !currentShelf.CustomerAccessible)
                 {
@@ -387,6 +389,9 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.Leaving)
             {
+                // Hide the shopping basket only once the customer has actually reached the exit.
+                SetShoppingBasketVisible(false);
+
                 // Any customer who entered the store and reaches the exit without
                 // completing a purchase loses XP, regardless of why they are leaving.
                 if (hasEnteredStore && !hasPurchased && owner != null)
@@ -696,7 +701,6 @@ public class CustomerAgent : MonoBehaviour
     private void LeaveWithoutPurchase()
     {
         if (state == State.Leaving) return;
-        SetShoppingBasketVisible(false);
         state = State.Leaving;
         SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
@@ -873,7 +877,6 @@ public class CustomerAgent : MonoBehaviour
     public void LeaveAfterPayment()
     {
         if (state == State.Leaving) return;
-        SetShoppingBasketVisible(false);
         hasPurchased = true;
         state = State.Leaving;
         conveyorProducts.Clear();
