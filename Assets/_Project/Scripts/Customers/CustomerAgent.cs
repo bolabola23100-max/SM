@@ -20,6 +20,8 @@ public class CustomerAgent : MonoBehaviour
     private static readonly int HasBasketHash = Animator.StringToHash("HasBasket");
     private static readonly int IsPickingProductHash = Animator.StringToHash("IsPickingProduct");
     private Transform carryPoint;
+    private GameObject shoppingBasketObject;
+    private const string ShoppingBasketObjectName = "shopping_basket_reverse_grip";
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
     private readonly HashSet<ProductItem> scannedConveyorProducts = new HashSet<ProductItem>();
@@ -75,6 +77,16 @@ public class CustomerAgent : MonoBehaviour
         IgnorePlayerCollisions();
 
         customerAnimator = GetComponentInChildren<Animator>(true);
+        Transform basketTransform = FindChildRecursive(transform, ShoppingBasketObjectName);
+        if (basketTransform != null)
+        {
+            shoppingBasketObject = basketTransform.gameObject;
+            shoppingBasketObject.SetActive(false);
+        }
+        else
+        {
+            Debug.LogWarning("[CustomerAgent] Could not find child object named shopping_basket_reverse_grip. Check its spelling and make sure it is under LeftHand.");
+        }
         if (customerAnimator != null)
         {
             customerAnimator.applyRootMotion = false;
@@ -133,6 +145,23 @@ public class CustomerAgent : MonoBehaviour
     }
 
     // Customers should not physically block the player, or be pushed by the player.
+    private static Transform FindChildRecursive(Transform parent, string childName)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == childName) return child;
+            Transform result = FindChildRecursive(child, childName);
+            if (result != null) return result;
+        }
+        return null;
+    }
+
+    private void SetShoppingBasketVisible(bool visible)
+    {
+        if (shoppingBasketObject != null && shoppingBasketObject.activeSelf != visible)
+            shoppingBasketObject.SetActive(visible);
+    }
+
     private void IgnorePlayerCollisions()
     {
         GameObject player = GameObject.FindGameObjectWithTag("Player");
@@ -326,6 +355,7 @@ public class CustomerAgent : MonoBehaviour
                 // Pause at the shelf before taking a product; the actual product is still removed
                 // from the real ShelfZone only when this timer finishes.
                 state = State.TakingProducts;
+                SetShoppingBasketVisible(true);
                 productTakenThisVisit = false;
                 productHiddenInBasketThisVisit = false;
                 animatedPickupProduct = null;
@@ -662,6 +692,7 @@ public class CustomerAgent : MonoBehaviour
     private void LeaveWithoutPurchase()
     {
         if (state == State.Leaving) return;
+        SetShoppingBasketVisible(false);
         state = State.Leaving;
         SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
@@ -804,6 +835,7 @@ public class CustomerAgent : MonoBehaviour
     public void LeaveAfterPayment()
     {
         if (state == State.Leaving) return;
+        SetShoppingBasketVisible(false);
         hasPurchased = true;
         state = State.Leaving;
         conveyorProducts.Clear();
