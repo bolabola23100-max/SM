@@ -54,7 +54,7 @@ public class CustomerAgent : MonoBehaviour
     [Tooltip("How far the Pick Fruit animation progresses before the product disappears into the basket.")]
     [Range(0.5f, 0.98f)] public float productBasketHideAnimationPoint = 0.82f;
     [Tooltip("How much faster the product moves from the shelf to the hand, independently of the pickup animation speed.")]
-    [Range(1f, 2f)] public float productLiftSpeedMultiplier = 1.6f;
+    [Range(1f, 2f)] public float productLiftSpeedMultiplier = 3f;
 
     public int QueueNumber { get; private set; }
 
