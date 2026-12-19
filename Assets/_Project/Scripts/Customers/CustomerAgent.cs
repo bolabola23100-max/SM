@@ -43,6 +43,9 @@ public class CustomerAgent : MonoBehaviour
     private float takeProductTimer;
     private bool productTakenThisVisit;
     private bool productHiddenInBasketThisVisit;
+    private ProductItem animatedPickupProduct;
+    private Vector3 pickupStartPosition;
+    private Quaternion pickupStartRotation;
     private bool pickAnimationStartedThisVisit;
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
     [Header("Product Pickup Animation")]
@@ -200,8 +203,17 @@ public class CustomerAgent : MonoBehaviour
                     customerAnimator.GetNextAnimatorStateInfo(0).IsName("Pick Fruit"))
                     pickState = customerAnimator.GetNextAnimatorStateInfo(0);
 
-                if (!productTakenThisVisit && pickState.normalizedTime >= productPickupAnimationPoint)
+                // Lift the real product from the shelf as soon as Pick Fruit starts.
+                if (!productTakenThisVisit)
                     productTakenThisVisit = TryTakeOneProduct();
+
+                if (productTakenThisVisit && animatedPickupProduct != null)
+                {
+                    float liftProgress = Mathf.InverseLerp(0f, productPickupAnimationPoint, pickState.normalizedTime);
+                    UpdateAnimatedPickupToHand(liftProgress);
+                    if (pickState.normalizedTime >= productPickupAnimationPoint)
+                        AttachPickupProductToHand();
+                }
 
                 // Hide the item a little before the animation fully ends, making the
                 // hand-to-basket placement feel quicker while preserving the full clip.
@@ -216,6 +228,7 @@ public class CustomerAgent : MonoBehaviour
                 if (pickState.normalizedTime >= 0.98f &&
                     !customerAnimator.IsInTransition(0))
                 {
+                    AttachPickupProductToHand();
                     HideCarriedProductsInBasket();
                     CompleteShelfVisit(productTakenThisVisit);
                 }
@@ -224,6 +237,7 @@ public class CustomerAgent : MonoBehaviour
             {
                 // The one-shot clip has exited to Idle. Finish this shelf visit instead
                 // of requesting Pick Fruit again and accidentally restarting the clip.
+                AttachPickupProductToHand();
                 HideCarriedProductsInBasket();
                 CompleteShelfVisit(productTakenThisVisit);
             }
@@ -235,6 +249,7 @@ public class CustomerAgent : MonoBehaviour
                 {
                     if (!productTakenThisVisit)
                         productTakenThisVisit = TryTakeOneProduct();
+                    AttachPickupProductToHand();
                     HideCarriedProductsInBasket();
                     CompleteShelfVisit(productTakenThisVisit);
                 }
@@ -311,6 +326,7 @@ public class CustomerAgent : MonoBehaviour
                 state = State.TakingProducts;
                 productTakenThisVisit = false;
                 productHiddenInBasketThisVisit = false;
+                animatedPickupProduct = null;
                 pickAnimationStartedThisVisit = false;
                 takeProductTimer = productTakeDelay + Random.Range(0f, productTakeRandomDelay);
             }
@@ -529,8 +545,8 @@ public class CustomerAgent : MonoBehaviour
     {
         if (currentShelf == null || carryPoint == null) return false;
 
-        // Remove the product from the shelf inventory, but keep its real object
-        // hidden on the customer until it is placed visibly at the checkout.
+        // Remove the item from shelf inventory immediately, but leave it visible
+        // at its original shelf position so the pickup animation can lift it.
         while (true)
         {
             Transform productTransform = currentShelf.GetLastRegisteredProduct();
@@ -564,19 +580,31 @@ public class CustomerAgent : MonoBehaviour
             foreach (Renderer itemRenderer in renderers)
                 itemRenderer.enabled = true;
 
-            // Keep the item attached to the hand as an invisible carried object.
-            Vector3 originalWorldScale = item.transform.lossyScale;
-            item.transform.SetParent(carryPoint, false);
-            Vector3 parentScale = carryPoint.lossyScale;
-            item.transform.localScale = new Vector3(
-                SafeScaleDivide(originalWorldScale.x, parentScale.x),
-                SafeScaleDivide(originalWorldScale.y, parentScale.y),
-                SafeScaleDivide(originalWorldScale.z, parentScale.z));
-            int carryIndex = carriedProducts.Count - 1;
-            item.transform.localPosition = new Vector3((carryIndex % 2) * 0.12f, (carryIndex / 2) * 0.12f, 0.04f);
-            item.transform.localRotation = Quaternion.identity;
+            pickupStartPosition = item.transform.position;
+            pickupStartRotation = item.transform.rotation;
+            item.transform.SetParent(null, true);
+            animatedPickupProduct = item;
             return true;
         }
+    }
+
+    // Move the visible product from its shelf position toward the animated hand.
+    private void UpdateAnimatedPickupToHand(float progress)
+    {
+        if (animatedPickupProduct == null || carryPoint == null) return;
+        float easedProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress));
+        animatedPickupProduct.transform.position =
+            Vector3.Lerp(pickupStartPosition, carryPoint.position, easedProgress);
+        animatedPickupProduct.transform.rotation =
+            Quaternion.Slerp(pickupStartRotation, carryPoint.rotation, easedProgress);
+    }
+
+    // Once the item reaches the hand, parent it so it follows the hand naturally.
+    private void AttachPickupProductToHand()
+    {
+        if (animatedPickupProduct == null || carryPoint == null) return;
+        animatedPickupProduct.transform.SetParent(carryPoint, true);
+        animatedPickupProduct = null;
     }
 
     // The picked product is visible in the customer's hand during the reach animation,
