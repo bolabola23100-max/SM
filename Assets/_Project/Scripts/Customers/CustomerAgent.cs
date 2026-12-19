@@ -50,6 +50,10 @@ public class CustomerAgent : MonoBehaviour
     private Quaternion pickupStartRotation;
     private bool pickAnimationStartedThisVisit;
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
+    [Header("Checkout Conveyor")]
+    [Tooltip("Maximum number of unscanned products visible on the conveyor. Remaining products stay hidden in the shopping basket until a slot opens.")]
+    [Min(1)] public int maxVisibleConveyorProducts = 3;
+
     [Header("Product Pickup Animation")]
     [Tooltip("Normalized point in Pick Fruit when the customer takes the product from the shelf.")]
     [Range(0.1f, 0.95f)] public float productPickupAnimationPoint = 0.55f;
@@ -731,6 +735,46 @@ public class CustomerAgent : MonoBehaviour
         SetDestination(point.position);
     }
 
+    private Transform GetBasketStorageParent()
+    {
+        if (shoppingBasketObject != null) return shoppingBasketObject.transform;
+        return carryPoint != null ? carryPoint : transform;
+    }
+
+    private void SetProductRenderersVisible(ProductItem product, bool visible)
+    {
+        if (product == null) return;
+
+        if (!hiddenCarriedRenderers.TryGetValue(product, out Renderer[] renderers))
+        {
+            renderers = product.GetComponentsInChildren<Renderer>(true);
+            hiddenCarriedRenderers[product] = renderers;
+        }
+
+        foreach (Renderer itemRenderer in renderers)
+            if (itemRenderer != null) itemRenderer.enabled = visible;
+    }
+
+    private void SetProductCollidersEnabled(ProductItem product, bool enabled)
+    {
+        if (product == null) return;
+        Collider[] colliders = product.GetComponentsInChildren<Collider>(true);
+        foreach (Collider itemCollider in colliders)
+            if (itemCollider != null) itemCollider.enabled = enabled;
+    }
+
+    private void StoreProductHiddenInBasket(ProductItem product)
+    {
+        if (product == null) return;
+
+        Transform itemTransform = product.transform;
+        itemTransform.SetParent(GetBasketStorageParent(), false);
+        itemTransform.localPosition = Vector3.zero;
+        itemTransform.localRotation = Quaternion.identity;
+        SetProductRenderersVisible(product, false);
+        SetProductCollidersEnabled(product, false);
+    }
+
     private bool PlaceProductOnConveyor()
     {
         if (carriedProducts.Count == 0 || owner.ScannerPoint == null)
@@ -741,24 +785,11 @@ public class CustomerAgent : MonoBehaviour
 
         conveyorProducts.Clear();
         scannedConveyorProducts.Clear();
+
         for (int i = 0; i < carriedProducts.Count; i++)
         {
             ProductItem product = carriedProducts[i];
             if (product == null) continue;
-
-            Transform itemTransform = product.transform;
-            itemTransform.SetParent(null, true);
-
-            // Products become visible only when the customer reaches checkout.
-            if (hiddenCarriedRenderers.TryGetValue(product, out Renderer[] hiddenRenderers))
-            {
-                foreach (Renderer itemRenderer in hiddenRenderers)
-                    if (itemRenderer != null) itemRenderer.enabled = true;
-                hiddenCarriedRenderers.Remove(product);
-            }
-
-            Collider[] colliders = product.GetComponentsInChildren<Collider>(true);
-            foreach (Collider itemCollider in colliders) itemCollider.enabled = true;
 
             Rigidbody body = product.GetComponent<Rigidbody>();
             if (body != null)
@@ -769,21 +800,29 @@ public class CustomerAgent : MonoBehaviour
                 body.isKinematic = true;
             }
 
+            // Keep every item hidden inside the basket first. ArrangeConveyorProducts
+            // reveals only the first available belt slots.
+            StoreProductHiddenInBasket(product);
             conveyorProducts.Add(product);
         }
 
         carriedProducts.Clear();
         if (conveyorProducts.Count == 0) return false;
+
         ArrangeConveyorProducts();
-        Debug.Log("[CustomerAgent] Customer placed " + conveyorProducts.Count + " products in the checkout queue (max 3 visible on the belt).");
+        Debug.Log("[CustomerAgent] Customer brought " + conveyorProducts.Count +
+                  " products to checkout. Visible conveyor capacity: " + Mathf.Max(1, maxVisibleConveyorProducts) + ".");
         return true;
     }
 
-    /// <summary>Marks one item as scanned and advances the next waiting item onto the belt.</summary>
+    /// <summary>Marks one item as scanned, hides it, and reveals the next item from the basket.</summary>
     public void OnProductScanned(ProductItem product)
     {
-        if (product == null || !conveyorProducts.Contains(product)) return;
+        if (product == null || !conveyorProducts.Contains(product) || scannedConveyorProducts.Contains(product))
+            return;
+
         scannedConveyorProducts.Add(product);
+        StoreProductHiddenInBasket(product);
         ArrangeConveyorProducts();
     }
 
@@ -791,33 +830,32 @@ public class CustomerAgent : MonoBehaviour
     {
         if (owner == null || owner.ScannerPoint == null) return;
 
-        int beltIndex = 0;
-        int waitingIndex = 0;
+        int visibleBeltIndex = 0;
+        int visibleCapacity = Mathf.Max(1, maxVisibleConveyorProducts);
+
         for (int i = 0; i < conveyorProducts.Count; i++)
         {
             ProductItem product = conveyorProducts[i];
-            if (product == null || scannedConveyorProducts.Contains(product)) continue;
+            if (product == null) continue;
+
+            // Scanned items and items waiting for a free slot remain invisible in the basket.
+            if (scannedConveyorProducts.Contains(product) || visibleBeltIndex >= visibleCapacity)
+            {
+                StoreProductHiddenInBasket(product);
+                continue;
+            }
 
             Transform itemTransform = product.transform;
             itemTransform.SetParent(null, true);
-            Vector3 position;
 
-            if (beltIndex < 3)
-            {
-                // Three fixed positions: left, centre, right. A scan advances the queue.
-                float sideOffset = (beltIndex - 1) * 0.32f;
-                position = owner.ScannerPoint.position + owner.ScannerPoint.right * sideOffset;
-                beltIndex++;
-            }
-            else
-            {
-                // Extra products wait behind the belt and move forward as slots become free.
-                position = owner.ScannerPoint.position
-                    - owner.ScannerPoint.forward * (0.65f + waitingIndex * 0.32f);
-                waitingIndex++;
-            }
-
+            // Preserve the familiar left / centre / right layout for the default capacity of 3.
+            float sideOffset = (visibleBeltIndex - (visibleCapacity - 1) * 0.5f) * 0.32f;
+            Vector3 position = owner.ScannerPoint.position + owner.ScannerPoint.right * sideOffset;
             itemTransform.SetPositionAndRotation(position, owner.ScannerPoint.rotation);
+
+            SetProductRenderersVisible(product, true);
+            SetProductCollidersEnabled(product, true);
+            visibleBeltIndex++;
         }
     }
 
@@ -841,6 +879,7 @@ public class CustomerAgent : MonoBehaviour
         conveyorProducts.Clear();
         scannedConveyorProducts.Clear();
         carriedProducts.Clear();
+        hiddenCarriedRenderers.Clear();
         SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
 }
