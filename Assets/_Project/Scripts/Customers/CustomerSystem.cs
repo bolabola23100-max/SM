@@ -41,7 +41,11 @@ public class CustomerSystem : MonoBehaviour
     [Min(3f)] public float spawnInterval = 12f;
     [Range(3, 8)] public int maxCustomers = 6;
     [Min(1)] public int maxCheckoutQueue = 3;
-    [Min(0.4f)] public float queueSpacing = 0.85f;
+    [Min(0.8f)] public float queueSpacing = 1.15f;
+    [Tooltip("Runtime scanner fallback offset in front of CheckoutPoint.")]
+    [Min(0.1f)] public float fallbackScannerForwardOffset = 0.85f;
+    [Tooltip("Runtime queue anchor offset behind CheckoutPoint.")]
+    [Min(0.1f)] public float fallbackQueueBackOffset = 1.2f;
 
     private Transform queuePoint;
     public Transform ScannerPoint { get; private set; }
@@ -77,11 +81,38 @@ public class CustomerSystem : MonoBehaviour
         queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePint")?.transform;
-        if (queuePoint == null) queuePoint = GameObject.Find("CheckoutPoint")?.transform;
 
         ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
         if (ScannerPoint == null)
             ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
+
+        // This scene has no dedicated scanner/queue anchors. Build separate runtime
+        // positions from CheckoutPoint instead of sending customers to one location.
+        Transform checkoutPoint = GameObject.Find("CheckoutPoint")?.transform;
+        if (checkoutPoint == null && CheckoutManager.Instance != null)
+            checkoutPoint = CheckoutManager.Instance.cashierStandPoint;
+
+        if (checkoutPoint != null)
+        {
+            if (ScannerPoint == null)
+            {
+                GameObject scannerAnchor = new GameObject("Runtime_CustomerScannerPoint");
+                scannerAnchor.transform.SetPositionAndRotation(
+                    checkoutPoint.position + checkoutPoint.forward * fallbackScannerForwardOffset,
+                    checkoutPoint.rotation);
+                ScannerPoint = scannerAnchor.transform;
+                Debug.LogWarning("[CustomerSystem] ScannerPoint missing. Created runtime fallback in front of CheckoutPoint.");
+            }
+            if (queuePoint == null)
+            {
+                GameObject queueAnchor = new GameObject("Runtime_CustomerQueuePoint");
+                queueAnchor.transform.SetPositionAndRotation(
+                    checkoutPoint.position - checkoutPoint.forward * fallbackQueueBackOffset,
+                    checkoutPoint.rotation);
+                queuePoint = queueAnchor.transform;
+                Debug.LogWarning("[CustomerSystem] CustomerQueuePoint missing. Created runtime fallback behind CheckoutPoint.");
+            }
+        }
 
         RemoveNullEntries(customerPrefabs);
         RemoveNullEntries(customerSpawnPoints);
@@ -214,9 +245,29 @@ public class CustomerSystem : MonoBehaviour
             return;
         }
 
+        // Let customers pass through each other; the checkout order is maintained
+        // by assigned queue slots rather than physical collision.
+        IgnoreExistingCustomerCollisions(agent);
         customers.Add(agent);
         agent.Initialize(this, body.transform.position, customerColors[Random.Range(0, customerColors.Length)]);
         Debug.Log("[CustomerSystem] Spawned customer prefab: " + selectedPrefab.name);
+    }
+
+    private void IgnoreExistingCustomerCollisions(CustomerAgent newCustomer)
+    {
+        if (newCustomer == null) return;
+        Collider[] newColliders = newCustomer.GetComponentsInChildren<Collider>(true);
+        foreach (CustomerAgent other in customers)
+        {
+            if (other == null || other == newCustomer) continue;
+            Collider[] otherColliders = other.GetComponentsInChildren<Collider>(true);
+            foreach (Collider a in newColliders)
+            {
+                if (a == null) continue;
+                foreach (Collider b in otherColliders)
+                    if (b != null && a != b) Physics.IgnoreCollision(a, b, true);
+            }
+        }
     }
 
     public void RefreshCustomersAfterNavMeshRebuild()
