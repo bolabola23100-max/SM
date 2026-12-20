@@ -20,7 +20,7 @@ public class CustomerAgent : MonoBehaviour
     private static readonly int HasBasketHash = Animator.StringToHash("HasBasket");
     private static readonly int IsPickingProductHash = Animator.StringToHash("IsPickingProduct");
     private Transform carryPoint;
-    private GameObject shoppingBasketObject;
+    private readonly List<GameObject> shoppingBasketObjects = new List<GameObject>();
     private const string ShoppingBasketObjectName = "shopping_basket_reverse_grip";
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
@@ -68,12 +68,8 @@ public class CustomerAgent : MonoBehaviour
     // before CustomerSystem calls Initialize or the customer starts moving.
     private void Awake()
     {
-        Transform basketTransform = FindChildRecursive(transform, ShoppingBasketObjectName);
-        if (basketTransform != null)
-        {
-            shoppingBasketObject = basketTransform.gameObject;
-            shoppingBasketObject.SetActive(false);
-        }
+        CacheShoppingBasketObjects();
+        SetShoppingBasketVisible(false);
     }
 
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
@@ -94,16 +90,10 @@ public class CustomerAgent : MonoBehaviour
 
         customerAnimator = GetComponentInChildren<Animator>(true);
         // Re-acquire the reference in case the prefab hierarchy changed before initialization.
-        Transform basketTransform = FindChildRecursive(transform, ShoppingBasketObjectName);
-        if (basketTransform != null)
-        {
-            shoppingBasketObject = basketTransform.gameObject;
-            shoppingBasketObject.SetActive(false);
-        }
-        else
-        {
+        CacheShoppingBasketObjects();
+        SetShoppingBasketVisible(false);
+        if (shoppingBasketObjects.Count == 0)
             Debug.LogWarning("[CustomerAgent] Could not find child object named shopping_basket_reverse_grip. Check its spelling and make sure it is under LeftHand.");
-        }
         if (customerAnimator != null)
         {
             customerAnimator.applyRootMotion = false;
@@ -173,10 +163,24 @@ public class CustomerAgent : MonoBehaviour
         return null;
     }
 
+    private void CacheShoppingBasketObjects()
+    {
+        shoppingBasketObjects.Clear();
+        Transform[] allChildren = GetComponentsInChildren<Transform>(true);
+        foreach (Transform child in allChildren)
+            if (child != null && child.name == ShoppingBasketObjectName)
+                shoppingBasketObjects.Add(child.gameObject);
+    }
+
     private void SetShoppingBasketVisible(bool visible)
     {
-        if (shoppingBasketObject != null && shoppingBasketObject.activeSelf != visible)
-            shoppingBasketObject.SetActive(visible);
+        // Keep every matching copy in sync if the prefab contains duplicate basket meshes.
+        for (int i = 0; i < shoppingBasketObjects.Count; i++)
+        {
+            GameObject basket = shoppingBasketObjects[i];
+            if (basket != null && basket.activeSelf != visible)
+                basket.SetActive(visible);
+        }
     }
 
     private void IgnorePlayerCollisions()
@@ -758,7 +762,8 @@ public class CustomerAgent : MonoBehaviour
 
     private Transform GetBasketStorageParent()
     {
-        if (shoppingBasketObject != null) return shoppingBasketObject.transform;
+        if (shoppingBasketObjects.Count > 0 && shoppingBasketObjects[0] != null)
+            return shoppingBasketObjects[0].transform;
         return carryPoint != null ? carryPoint : transform;
     }
 
