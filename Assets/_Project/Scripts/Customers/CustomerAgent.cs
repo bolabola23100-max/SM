@@ -64,6 +64,18 @@ public class CustomerAgent : MonoBehaviour
 
     public int QueueNumber { get; private set; }
 
+    // Hide the basket immediately when the customer prefab is instantiated,
+    // before CustomerSystem calls Initialize or the customer starts moving.
+    private void Awake()
+    {
+        Transform basketTransform = FindChildRecursive(transform, ShoppingBasketObjectName);
+        if (basketTransform != null)
+        {
+            shoppingBasketObject = basketTransform.gameObject;
+            shoppingBasketObject.SetActive(false);
+        }
+    }
+
     public bool IsWaitingAtScanner => state == State.WaitingAtScanner;
     public bool IsWaitingInQueue => state == State.WaitingInQueue;
     public bool HasProducts => carriedProducts.Exists(product => product != null) || conveyorProducts.Exists(product => product != null);
@@ -81,6 +93,7 @@ public class CustomerAgent : MonoBehaviour
         IgnorePlayerCollisions();
 
         customerAnimator = GetComponentInChildren<Animator>(true);
+        // Re-acquire the reference in case the prefab hierarchy changed before initialization.
         Transform basketTransform = FindChildRecursive(transform, ShoppingBasketObjectName);
         if (basketTransform != null)
         {
