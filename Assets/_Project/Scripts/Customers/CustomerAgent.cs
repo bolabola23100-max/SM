@@ -230,6 +230,9 @@ public class CustomerAgent : MonoBehaviour
 
     private void Update()
     {
+        // Enforce basket visibility every frame so an Animator, prefab state,
+        // or another gameplay callback cannot leave it visible outside the store.
+        SetShoppingBasketVisible(hasEnteredStore);
         UpdateAnimation();
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
         {
