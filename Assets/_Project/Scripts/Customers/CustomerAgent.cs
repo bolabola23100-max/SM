@@ -135,7 +135,9 @@ public class CustomerAgent : MonoBehaviour
         navAgent.acceleration = 8f;
         navAgent.radius = 0.28f;
         navAgent.height = 1.8f;
-        navAgent.obstacleAvoidanceType = ObstacleAvoidanceType.MedQualityObstacleAvoidance;
+        // Customer spacing is controlled by the queue destinations, not agent avoidance.
+        // Disabling avoidance lets customers pass through each other instead of sidestepping or bunching up.
+        navAgent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
 
         NavMeshHit hit;
         if (NavMesh.SamplePosition(spawnPosition, out hit, 2f, NavMesh.AllAreas))
@@ -299,14 +301,28 @@ public class CustomerAgent : MonoBehaviour
             else
             {
                 takeProductTimer -= Time.deltaTime;
-                // Fallback for prefabs without a valid Pick Fruit state/controller.
+                // Start the pickup clip explicitly once the shelf pause is over.
+                // This avoids depending on a fragile Animator transition condition.
                 if (takeProductTimer <= 0f)
                 {
-                    if (!productTakenThisVisit)
-                        productTakenThisVisit = TryTakeOneProduct();
-                    AttachPickupProductToHand();
-                    HideCarriedProductsInBasket();
-                    CompleteShelfVisit(productTakenThisVisit);
+                    int pickStateHash = Animator.StringToHash("Base Layer.Pick Fruit");
+                    if (customerAnimator != null &&
+                        customerAnimator.enabled &&
+                        customerAnimator.HasState(0, pickStateHash))
+                    {
+                        pickAnimationStartedThisVisit = true;
+                        customerAnimator.SetBool(IsPickingProductHash, false);
+                        customerAnimator.Play(pickStateHash, 0, 0f);
+                    }
+                    else
+                    {
+                        // Fallback for customer prefabs whose controller has no Pick Fruit state.
+                        if (!productTakenThisVisit)
+                            productTakenThisVisit = TryTakeOneProduct();
+                        AttachPickupProductToHand();
+                        HideCarriedProductsInBasket();
+                        CompleteShelfVisit(productTakenThisVisit);
+                    }
                 }
             }
             return;
