@@ -397,6 +397,12 @@ public class CustomerAgent : MonoBehaviour
                 if (hasEnteredStore && !hasPurchased && owner != null)
                     owner.RegisterCustomerNoPurchase();
 
+                // The customer has now reached the outside exit area.
+                // Switch back to the normal walking state before cleanup.
+                hasEnteredStore = false;
+                if (hasBasketParameter && customerAnimator != null)
+                    customerAnimator.SetBool(HasBasketHash, false);
+
                 if (owner != null) owner.RemoveCustomer(this);
                 Destroy(gameObject);
             }
@@ -490,15 +496,10 @@ public class CustomerAgent : MonoBehaviour
         // While moving between shelves, keep the normal walking animation.
         if (hasBasketParameter)
         {
-            bool hasFinishedShopping =
-                state == State.GoingToQueue ||
-                state == State.WaitingInQueue ||
-                state == State.GoingToConveyor ||
-                state == State.WaitingAtScanner ||
-                state == State.Leaving;
-
-            bool hasPickedItems = carriedProducts.Exists(product => product != null);
-            customerAnimator.SetBool(HasBasketHash, hasFinishedShopping && hasPickedItems);
+            // Inside the supermarket, customers use the shopping-bag walk
+            // regardless of whether they have picked up products yet.
+            // Outside (before entering or after reaching the exit), use normal Walking.
+            customerAnimator.SetBool(HasBasketHash, hasEnteredStore);
         }
 
         // Request Pick Fruit while stopped at a shelf. Clear the bool as soon as
