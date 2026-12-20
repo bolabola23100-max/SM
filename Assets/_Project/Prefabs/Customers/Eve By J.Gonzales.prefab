@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: shopping_basket_reverse_grip_1
       objectReference: {fileID: 0}
+    - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

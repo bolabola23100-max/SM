@@ -68,6 +68,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: shopping_basket_reverse_grip_1
       objectReference: {fileID: 0}
+    - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -208,7 +212,7 @@ MonoBehaviour:
   maxVisibleConveyorProducts: 3
   productPickupAnimationPoint: 0.95
   productBasketHideAnimationPoint: 0.82
-  productLiftSpeedMultiplier: 3
+  productLiftSpeedMultiplier: 2
 --- !u!4 &7033787910191421624 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8255111157037086696, guid: c9b57ec3f3e994946b9e63305d98ddac, type: 3}

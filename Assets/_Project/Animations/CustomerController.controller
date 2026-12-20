@@ -65,6 +65,9 @@ AnimatorStateTransition:
   - m_ConditionMode: 1
     m_ConditionEvent: IsPickingProduct
     m_EventTreshold: 0
+  - m_ConditionMode: 1
+    m_ConditionEvent: HasBasket
+    m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: -8279715454744313665}
   m_Solo: 0
@@ -90,6 +93,9 @@ AnimatorStateTransition:
   - m_ConditionMode: 4
     m_ConditionEvent: Speed
     m_EventTreshold: 0.1
+  - m_ConditionMode: 2
+    m_ConditionEvent: HasBasket
+    m_EventTreshold: 0
   m_DstStateMachine: {fileID: 0}
   m_DstState: {fileID: 8095990067291872433}
   m_Solo: 0
