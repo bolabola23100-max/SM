@@ -265,8 +265,25 @@ public class CustomerSystem : MonoBehaviour
             {
                 if (a == null) continue;
                 foreach (Collider b in otherColliders)
-                    if (b != null && a != b) Physics.IgnoreCollision(a, b, true);
+                {
+                    if (b == null || a == b) continue;
+                    Physics.IgnoreCollision(a, b, true);
+                }
             }
+        }
+
+        // Also disable NavMeshAgent avoidance for the new customer and all active customers.
+        // Physics.IgnoreCollision alone does not stop NavMeshAgent avoidance from steering them apart.
+        NavMeshAgent newAgent = newCustomer.GetComponent<NavMeshAgent>();
+        if (newAgent != null)
+            newAgent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
+
+        foreach (CustomerAgent other in customers)
+        {
+            if (other == null) continue;
+            NavMeshAgent otherAgent = other.GetComponent<NavMeshAgent>();
+            if (otherAgent != null)
+                otherAgent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
         }
     }
 
