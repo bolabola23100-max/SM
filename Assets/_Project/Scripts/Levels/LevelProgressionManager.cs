@@ -232,7 +232,7 @@ public class LevelProgressionManager : MonoBehaviour
             }
 
             Reward reward = GetReward(levelNumber);
-            if (reward.type == RewardType.None) reward.type = RewardType.Expansion;
+            reward.type = RewardType.Expansion;
             if (reward.products.Count == 0) reward.rewardName = "Supermarket + Storage Expansion";
             reward.expansionObject = marketSections[index].objectsToDisable[0];
             reward.expansionObjects.Add(marketSections[index].objectsToDisable[0]);
@@ -345,7 +345,7 @@ public class LevelProgressionManager : MonoBehaviour
     public int GetRewardPurchasePrice(int level)
     {
         Reward reward = GetReward(level);
-        if (reward == null || reward.type != RewardType.Product || reward.products == null)
+        if (reward == null || reward.products == null)
             return 0;
 
         int totalPrice = 0;
@@ -438,7 +438,6 @@ public class LevelProgressionManager : MonoBehaviour
             ProductRewardUnlocked?.Invoke(level, reward);
         if (reward.expansionObject != null || (reward.expansionObjects != null && reward.expansionObjects.Count > 0))
             ExpansionRewardUnlocked?.Invoke(level, reward);
-        }
     }
 
     void Recalculate()

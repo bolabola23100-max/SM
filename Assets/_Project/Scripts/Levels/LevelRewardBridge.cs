@@ -136,8 +136,7 @@ public class LevelRewardBridge : MonoBehaviour
         for (int level = 1; level <= 100; level++)
         {
             LevelProgressionManager.Reward reward = progression.GetReward(level);
-            if (reward == null || reward.type != LevelProgressionManager.RewardType.Product ||
-                reward.products == null) continue;
+            if (reward == null || reward.products == null || reward.products.Count == 0) continue;
 
             foreach (LevelProgressionManager.ProductUnlock product in reward.products)
             {
@@ -200,8 +199,7 @@ public class LevelRewardBridge : MonoBehaviour
         for (int level = 1; level <= 100; level++)
         {
             LevelProgressionManager.Reward reward = progression.GetReward(level);
-            if (reward == null || reward.type != LevelProgressionManager.RewardType.Product ||
-                reward.products == null) continue;
+            if (reward == null || reward.products == null || reward.products.Count == 0) continue;
 
             foreach (LevelProgressionManager.ProductUnlock product in reward.products)
             {

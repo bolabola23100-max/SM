@@ -222,8 +222,8 @@ public class LevelsPageRuntime : MonoBehaviour
             if (statusText != null)
             {
                 LevelProgressionManager.Reward reward = manager.GetReward(level);
-                statusText.text = reward != null && reward.type == LevelProgressionManager.RewardType.Product
-                    ? "PRODUCT UNLOCK PURCHASED."
+                statusText.text = reward != null && reward.products != null && reward.products.Count > 0
+                    ? "PRODUCTS PURCHASED / REWARD UNLOCKED."
                     : "REWARD COLLECTED.";
             }
             Refresh(manager.TotalXP, manager.CurrentLevel);

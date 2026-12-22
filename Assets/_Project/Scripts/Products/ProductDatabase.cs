@@ -34,7 +34,7 @@ public class ProductDatabase : ScriptableObject
     private void OnEnable()
     {
         Instance = this;
-        ApplyBalancedDefaultPrices();
+        if (Application.isPlaying) ApplyBalancedDefaultPrices();
         RebuildLookups();
     }
 
