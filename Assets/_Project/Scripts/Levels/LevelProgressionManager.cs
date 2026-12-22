@@ -238,7 +238,9 @@ public class LevelProgressionManager : MonoBehaviour
 
             Reward reward = GetReward(levelNumber);
             reward.type = RewardType.Expansion;
-            if (reward.products.Count == 0) reward.rewardName = "Supermarket + Storage Expansion";
+            reward.rewardName = reward.products.Count == 0
+                ? "Supermarket + Storage Expansion"
+                : "Mixed Products + Supermarket & Storage Expansion";
             reward.expansionObject = marketSections[index].objectsToDisable[0];
             reward.expansionObjects.Add(marketSections[index].objectsToDisable[0]);
             reward.expansionObjects.Add(storageSections[index].objectsToDisable[0]);
