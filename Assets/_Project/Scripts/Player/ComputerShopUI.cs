@@ -123,6 +123,36 @@ public class ComputerShopUI : MonoBehaviour
             canvas.gameObject.SetActive(false);
     }
 
+    private void Start()
+    {
+        if (LevelRewardBridge.Instance != null)
+        {
+            LevelRewardBridge.Instance.PurchaseUnlockAdded += HandleProductUnlocked;
+        }
+    }
+
+    private void HandleProductUnlocked(string productId)
+    {
+        // Rebuild the visible product lists immediately when a level reward is purchased.
+        if (currentPage == "Store")
+            BuildStorePageRefresh();
+        else if (currentPage == "ManagePrices")
+        {
+            ClearContent();
+            BuildPriceManagementPage();
+        }
+    }
+
+    private bool IsProductUnlockedForComputer(ProductData data)
+    {
+        if (data == null || data.productPrefab == null)
+            return false;
+
+        // If the level system is not present, preserve the old catalog behavior.
+        LevelRewardBridge bridge = LevelRewardBridge.Instance;
+        return bridge == null || bridge.IsUnlocked(data.productPrefab.name);
+    }
+
     private void Update()
     {
         bool focused = computerInteraction != null && computerInteraction.IsFocused;
@@ -148,6 +178,9 @@ public class ComputerShopUI : MonoBehaviour
             wasFocused = false;
             OnFocusExit();
         }
+
+        if (LevelRewardBridge.Instance != null)
+            LevelRewardBridge.Instance.PurchaseUnlockAdded -= HandleProductUnlocked;
     }
 
     private void OnFocusEnter()
@@ -639,7 +672,7 @@ public class ComputerShopUI : MonoBehaviour
         int visible = 0;
         foreach (ProductData data in database.Products)
         {
-            if (data == null) continue;
+            if (data == null || !IsProductUnlockedForComputer(data)) continue;
             visible++;
             stockSnapshot.TryGetValue(data, out int stock);
             CreatePriceProductRow(content, data, database, stock);
@@ -979,7 +1012,7 @@ public class ComputerShopUI : MonoBehaviour
         int visibleProducts = 0;
         foreach (ProductData data in productDatabase.Products)
         {
-            if (data == null || data.productPrefab == null)
+            if (data == null || data.productPrefab == null || !IsProductUnlockedForComputer(data))
                 continue;
             if (!showAllCategories && data.category != selectedCategory)
                 continue;
