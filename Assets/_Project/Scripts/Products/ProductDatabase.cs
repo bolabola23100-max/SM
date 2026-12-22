@@ -57,12 +57,13 @@ public class ProductDatabase : ScriptableObject
             float supplierCost;
             switch (product.category)
             {
-                case ProductCategory.Vegetables: supplierCost = 0.65f; break;
-                case ProductCategory.Fridge: supplierCost = 1.25f; break;
-                case ProductCategory.Freezer: supplierCost = 1.75f; break;
-                case ProductCategory.Bakery: supplierCost = 0.95f; break;
-                case ProductCategory.Cakes: supplierCost = 2.25f; break;
-                default: supplierCost = 1.10f; break;
+                // Keep every supplier cost above $1 so retail prices never feel too cheap.
+                case ProductCategory.Vegetables: supplierCost = 1.25f; break;
+                case ProductCategory.Fridge: supplierCost = 1.75f; break;
+                case ProductCategory.Freezer: supplierCost = 2.25f; break;
+                case ProductCategory.Bakery: supplierCost = 1.50f; break;
+                case ProductCategory.Cakes: supplierCost = 3.00f; break;
+                default: supplierCost = 1.60f; break;
             }
 
             string id = (product.productId ?? product.name).ToLowerInvariant();
@@ -74,8 +75,9 @@ public class ProductDatabase : ScriptableObject
             else if (id.Contains("oil") || id.Contains("butter") || id.Contains("juice") ||
                      id.Contains("yogurt")) supplierCost *= 1.2f;
 
-            product.buyPrice = Mathf.Round(supplierCost * 20f) / 20f;
-            product.marketPrice = Mathf.Round(product.buyPrice * 1.30f * 20f) / 20f;
+            product.buyPrice = Mathf.Max(1.10f, Mathf.Round(supplierCost * 20f) / 20f);
+            // Suggested retail price is at least $1.50 for every product.
+            product.marketPrice = Mathf.Max(1.50f, Mathf.Round(product.buyPrice * 1.30f * 20f) / 20f);
         }
     }
 
