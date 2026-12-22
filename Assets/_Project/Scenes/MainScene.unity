@@ -3211,6 +3211,8 @@ MonoBehaviour:
   maxCustomers: 6
   maxCheckoutQueue: 3
   queueSpacing: 0.85
+  fallbackScannerForwardOffset: 0.85
+  fallbackQueueBackOffset: 1.2
 --- !u!114 &1729535240 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7644692483613164952, guid: d685c9cf22baa084f94820ff49eba934, type: 3}
