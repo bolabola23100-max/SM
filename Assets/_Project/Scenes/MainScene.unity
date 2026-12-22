@@ -4286,7 +4286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExpansionManager
   navMeshSurface: {fileID: 1787197156}
-  storageUnlockPrice: 800
+  storageUnlockPrice: 350
   leftDoorHingePivot: {fileID: 0}
   rightDoorHingePivot: {fileID: 0}
   doorAnimationDuration: 0.8

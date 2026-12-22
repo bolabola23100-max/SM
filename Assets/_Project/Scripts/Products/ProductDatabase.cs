@@ -27,6 +27,7 @@ public class ProductDatabase : ScriptableObject
     private Dictionary<string, ProductData> productsById;
     private Dictionary<string, float> sellPricesById;
     private Dictionary<string, float> discountsById;
+    private bool balancedPricesApplied;
 
     public static ProductDatabase Instance { get; private set; }
     public IReadOnlyList<ProductData> Products => products;
@@ -34,12 +35,19 @@ public class ProductDatabase : ScriptableObject
     private void OnEnable()
     {
         Instance = this;
-        if (Application.isPlaying) ApplyBalancedDefaultPrices();
+        if (Application.isPlaying) EnsureBalancedPrices();
         RebuildLookups();
     }
 
     // Supplier cost is per item; the suggested retail price is a realistic 25-35% markup.
     // Only replace the old placeholder pair ($1 buy / $5 retail), preserving manually tuned assets.
+    private void EnsureBalancedPrices()
+    {
+        if (balancedPricesApplied || !Application.isPlaying) return;
+        ApplyBalancedDefaultPrices();
+        balancedPricesApplied = true;
+    }
+
     private void ApplyBalancedDefaultPrices()
     {
         foreach (ProductData product in products)
@@ -216,6 +224,7 @@ public class ProductDatabase : ScriptableObject
 
     private void EnsureLookups()
     {
+        EnsureBalancedPrices();
         if (productsById == null || sellPricesById == null || discountsById == null)
             RebuildLookups();
     }
