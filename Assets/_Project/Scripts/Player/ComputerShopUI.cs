@@ -99,6 +99,7 @@ public class ComputerShopUI : MonoBehaviour
     private GameObject navigationRoot;
     private RectTransform productsNavRoot;
     private bool wasFocused;
+    private LevelRewardBridge subscribedRewardBridge;
     private bool hasMonitorSurface;
     private Transform monitorSurfaceTransform;
     private string currentPage = "Main";
@@ -125,9 +126,32 @@ public class ComputerShopUI : MonoBehaviour
 
     private void Start()
     {
-        if (LevelRewardBridge.Instance != null)
+        EnsureRewardBridgeSubscription();
+    }
+
+    private void EnsureRewardBridgeSubscription()
+    {
+        LevelRewardBridge currentBridge = LevelRewardBridge.Instance;
+        if (subscribedRewardBridge == currentBridge)
+            return;
+
+        if (subscribedRewardBridge != null)
+            subscribedRewardBridge.PurchaseUnlockAdded -= HandleProductUnlocked;
+
+        subscribedRewardBridge = currentBridge;
+        if (subscribedRewardBridge == null)
+            return;
+
+        subscribedRewardBridge.PurchaseUnlockAdded += HandleProductUnlocked;
+
+        // The bridge may initialize after this UI. Rebuild an open product page
+        // so starter products and already-claimed level rewards appear correctly.
+        if (currentPage == "Store")
+            BuildStorePageRefresh();
+        else if (currentPage == "ManagePrices")
         {
-            LevelRewardBridge.Instance.PurchaseUnlockAdded += HandleProductUnlocked;
+            ClearContent();
+            BuildPriceManagementPage();
         }
     }
 
@@ -148,13 +172,18 @@ public class ComputerShopUI : MonoBehaviour
         if (data == null || data.productPrefab == null)
             return false;
 
-        // If the level system is not present, preserve the old catalog behavior.
+        // Products stay out of every computer catalog until their level reward
+        // has been purchased/claimed. If the bridge is still initializing, hide
+        // them temporarily; EnsureRewardBridgeSubscription refreshes the page
+        // as soon as the bridge becomes available.
         LevelRewardBridge bridge = LevelRewardBridge.Instance;
-        return bridge == null || bridge.IsUnlocked(data.productPrefab.name);
+        return bridge != null && bridge.IsUnlocked(data.productPrefab.name);
     }
 
     private void Update()
     {
+        EnsureRewardBridgeSubscription();
+
         bool focused = computerInteraction != null && computerInteraction.IsFocused;
 
         if (focused != wasFocused)
@@ -179,8 +208,11 @@ public class ComputerShopUI : MonoBehaviour
             OnFocusExit();
         }
 
-        if (LevelRewardBridge.Instance != null)
-            LevelRewardBridge.Instance.PurchaseUnlockAdded -= HandleProductUnlocked;
+        if (subscribedRewardBridge != null)
+        {
+            subscribedRewardBridge.PurchaseUnlockAdded -= HandleProductUnlocked;
+            subscribedRewardBridge = null;
+        }
     }
 
     private void OnFocusEnter()
