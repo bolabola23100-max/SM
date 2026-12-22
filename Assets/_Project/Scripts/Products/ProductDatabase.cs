@@ -39,8 +39,8 @@ public class ProductDatabase : ScriptableObject
         RebuildLookups();
     }
 
-    // Supplier cost is per item; the suggested retail price is a realistic 25-35% markup.
-    // Rebalance every catalog item consistently at the start of each play session.
+    // Generate varied, repeatable supplier prices for each product instead of one flat price per category.
+    // The stable ID-based variation keeps prices consistent between play sessions and devices.
     private void EnsureBalancedPrices()
     {
         if (balancedPricesApplied || !Application.isPlaying) return;
@@ -54,30 +54,50 @@ public class ProductDatabase : ScriptableObject
         {
             if (product == null) continue;
 
-            float supplierCost;
+            float minCost;
+            float maxCost;
             switch (product.category)
             {
-                // Keep every supplier cost above $1 so retail prices never feel too cheap.
-                case ProductCategory.Vegetables: supplierCost = 1.25f; break;
-                case ProductCategory.Fridge: supplierCost = 1.75f; break;
-                case ProductCategory.Freezer: supplierCost = 2.25f; break;
-                case ProductCategory.Bakery: supplierCost = 1.50f; break;
-                case ProductCategory.Cakes: supplierCost = 3.00f; break;
-                default: supplierCost = 1.60f; break;
+                case ProductCategory.Vegetables: minCost = 1.10f; maxCost = 4.50f; break;
+                case ProductCategory.Fridge: minCost = 1.50f; maxCost = 9.00f; break;
+                case ProductCategory.Freezer: minCost = 2.50f; maxCost = 15.00f; break;
+                case ProductCategory.Bakery: minCost = 1.25f; maxCost = 7.50f; break;
+                case ProductCategory.Cakes: minCost = 3.00f; maxCost = 15.50f; break;
+                default: minCost = 1.25f; maxCost = 12.00f; break;
             }
 
             string id = (product.productId ?? product.name).ToLowerInvariant();
+            float variation = GetStablePriceVariation(id);
+            float supplierCost = Mathf.Lerp(minCost, maxCost, variation);
+
+            // Premium products can reach luxury grocery prices, including $20+ retail.
             if (id.Contains("beef") || id.Contains("salmon") || id.Contains("shrimp") ||
-                id.Contains("pistachio") || id.Contains("coffee")) supplierCost *= 1.8f;
-            else if (id.Contains("cheese") || id.Contains("chicken") || id.Contains("detergent") ||
-                     id.Contains("softener") || id.Contains("shampoo") || id.Contains("conditioner"))
+                id.Contains("pistachio") || id.Contains("coffee") || id.Contains("steak") ||
+                id.Contains("lobster") || id.Contains("premium"))
                 supplierCost *= 1.45f;
-            else if (id.Contains("oil") || id.Contains("butter") || id.Contains("juice") ||
-                     id.Contains("yogurt")) supplierCost *= 1.2f;
+            else if (id.Contains("cheese") || id.Contains("chicken") || id.Contains("detergent") ||
+                     id.Contains("softener") || id.Contains("shampoo") || id.Contains("conditioner") ||
+                     id.Contains("olive") || id.Contains("imported"))
+                supplierCost *= 1.20f;
 
             product.buyPrice = Mathf.Max(1.10f, Mathf.Round(supplierCost * 20f) / 20f);
-            // Suggested retail price is at least $1.50 for every product.
             product.marketPrice = Mathf.Max(1.50f, Mathf.Round(product.buyPrice * 1.30f * 20f) / 20f);
+        }
+    }
+
+    private float GetStablePriceVariation(string productId)
+    {
+        unchecked
+        {
+            uint hash = 2166136261;
+            for (int i = 0; i < productId.Length; i++)
+            {
+                hash ^= productId[i];
+                hash *= 16777619;
+            }
+
+            // Keep products away from identical category-wide prices while remaining deterministic.
+            return (hash % 1000) / 999f;
         }
     }
 
