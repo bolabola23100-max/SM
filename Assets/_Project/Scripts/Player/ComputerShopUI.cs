@@ -750,18 +750,17 @@ public class ComputerShopUI : MonoBehaviour
             ? database.GetBaseSellPrice(data.productId)
             : data.buyPrice;
         float discountPercent = database.GetDiscountPercent(data.productId);
-        float finalSellPrice = database.GetSellPrice(data.productId);
-        float profitPerUnit = finalSellPrice - data.buyPrice;
-        float totalProfit = profitPerUnit * stock;
-
         CreateText(rect, data.productName, 20, FontStyle.Bold,
             new Vector2(0.15f, 0.61f), new Vector2(0.34f, 0.94f), TextAnchor.MiddleLeft, Color.white);
         CreateText(rect, "IN STOCK: " + stock, 18, FontStyle.Bold,
             new Vector2(0.15f, 0.34f), new Vector2(0.34f, 0.60f), TextAnchor.MiddleLeft,
             new Color(0.45f, 1f, 0.68f));
-        CreateText(rect, "BUY COST: " + data.buyPrice.ToString("0.##") + "\nMARKET: " +
-            data.marketPrice.ToString("0.##"), 17, FontStyle.Normal,
-            new Vector2(0.35f, 0.30f), new Vector2(0.51f, 0.91f), TextAnchor.MiddleLeft, Color.white);
+        CreateText(rect,
+            "BUY / UNIT: " + data.buyPrice.ToString("0.##") +
+            "\nBUY / CARTON: " + data.PackCost.ToString("0.##") +
+            "\nMARKET / UNIT: " + data.marketPrice.ToString("0.##"),
+            15, FontStyle.Normal,
+            new Vector2(0.35f, 0.25f), new Vector2(0.54f, 0.94f), TextAnchor.MiddleLeft, Color.white);
 
         CreateText(rect, "YOUR SELL PRICE", 19, FontStyle.Bold,
             new Vector2(0.57f, 0.66f), new Vector2(0.72f, 0.92f), TextAnchor.MiddleCenter, Color.white);
