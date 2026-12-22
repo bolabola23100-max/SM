@@ -744,7 +744,11 @@ public class ComputerShopUI : MonoBehaviour
             placeholder.raycastTarget = false;
         }
 
-        float baseSellPrice = database.GetBaseSellPrice(data.productId);
+        // On first setup, start the editable selling price at the supplier's buy cost.
+        // Once the player has chosen a selling price, keep showing that custom value.
+        float baseSellPrice = database.HasCustomSellPrice(data.productId)
+            ? database.GetBaseSellPrice(data.productId)
+            : data.buyPrice;
         float discountPercent = database.GetDiscountPercent(data.productId);
         float finalSellPrice = database.GetSellPrice(data.productId);
         float profitPerUnit = finalSellPrice - data.buyPrice;
