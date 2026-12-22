@@ -192,6 +192,13 @@ public class ProductDatabase : ScriptableObject
             ? customPrice : product.marketPrice;
     }
 
+    public bool HasCustomSellPrice(string productId)
+    {
+        EnsureLookups();
+        ProductData product = GetProduct(productId);
+        return product != null && sellPricesById.ContainsKey(product.productId);
+    }
+
     public float GetDiscountPercent(string productId)
     {
         EnsureLookups();
