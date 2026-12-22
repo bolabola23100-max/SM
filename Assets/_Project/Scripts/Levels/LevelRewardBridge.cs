@@ -58,6 +58,17 @@ public class LevelRewardBridge : MonoBehaviour
         MoneyManager.Instance.AddRevenue(amount, "Level " + level + " reward", "Level Reward");
     }
 
+    public void SetStartingProducts(IEnumerable<ProductData> products)
+    {
+        if (products == null) return;
+        foreach (ProductData product in products)
+        {
+            if (product == null || product.productPrefab == null) continue;
+            string id = product.productPrefab.name.Trim();
+            if (purchaseUnlocks.Add(id)) PurchaseUnlockAdded?.Invoke(id);
+        }
+    }
+
     private void AddProductUnlocks(int level, LevelProgressionManager.Reward reward)
     {
         if (reward == null || reward.products == null || reward.products.Count == 0)
@@ -88,12 +99,7 @@ public class LevelRewardBridge : MonoBehaviour
 
     private void UnlockExpansion(int level, LevelProgressionManager.Reward reward)
     {
-        if (reward == null || reward.expansionObject == null)
-        {
-            Debug.LogWarning("[LevelRewardBridge] Level " + level +
-                             " has no Expansion Object assigned. Drag the expansion section from the Hierarchy into the reward.");
-            return;
-        }
+        if (reward == null) return;
 
         ExpansionManager expansionManager = FindObjectOfType<ExpansionManager>();
         if (expansionManager == null)
@@ -102,19 +108,23 @@ public class LevelRewardBridge : MonoBehaviour
             return;
         }
 
-        string expansionId = expansionManager.GetExpansionIdForObject(reward.expansionObject);
-        if (string.IsNullOrEmpty(expansionId))
+        List<GameObject> targets = new List<GameObject>();
+        if (reward.expansionObjects != null) targets.AddRange(reward.expansionObjects);
+        if (targets.Count == 0 && reward.expansionObject != null) targets.Add(reward.expansionObject);
+
+        foreach (GameObject target in targets)
         {
-            Debug.LogWarning("[LevelRewardBridge] The assigned object is not a registered expansion section: " +
-                             reward.expansionObject.name);
-            return;
+            if (target == null) continue;
+            string expansionId = expansionManager.GetExpansionIdForObject(target);
+            if (string.IsNullOrEmpty(expansionId))
+            {
+                Debug.LogWarning("[LevelRewardBridge] Unregistered expansion section: " + target.name);
+                continue;
+            }
+            if (unlockedExpansionIds.Add(expansionId))
+                ExpansionUnlocked?.Invoke(expansionId);
+            Debug.Log("[LevelRewardBridge] Level " + level + " unlocked expansion for purchase: " + expansionId);
         }
-
-        if (unlockedExpansionIds.Add(expansionId))
-            ExpansionUnlocked?.Invoke(expansionId);
-
-        Debug.Log("[LevelRewardBridge] Level " + level +
-                  " unlocked expansion for purchase: " + expansionId);
     }
 
     public int GetRequiredLevelForProduct(string productId)
@@ -151,14 +161,28 @@ public class LevelRewardBridge : MonoBehaviour
         for (int level = 1; level <= 100; level++)
         {
             LevelProgressionManager.Reward reward = progression.GetReward(level);
-            if (reward == null || reward.type != LevelProgressionManager.RewardType.Expansion ||
-                reward.expansionObject == null) continue;
-
-            string configuredId = expansionManager.GetExpansionIdForObject(reward.expansionObject);
-            if (string.Equals(configuredId, requestedId, StringComparison.OrdinalIgnoreCase))
-                return level;
+            if (reward == null || reward.type != LevelProgressionManager.RewardType.Expansion) continue;
+            if (MatchesExpansionReward(reward, expansionManager, requestedId)) return level;
         }
         return 0;
+    }
+
+    private bool MatchesExpansionReward(LevelProgressionManager.Reward reward, ExpansionManager manager, string requestedId)
+    {
+        if (reward.expansionObject != null)
+        {
+            string id = manager.GetExpansionIdForObject(reward.expansionObject);
+            if (string.Equals(id, requestedId, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        if (reward.expansionObjects != null)
+        {
+            foreach (GameObject target in reward.expansionObjects)
+            {
+                string id = manager.GetExpansionIdForObject(target);
+                if (string.Equals(id, requestedId, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+        }
+        return false;
     }
 
     public bool IsUnlocked(string productId) =>
@@ -187,7 +211,8 @@ public class LevelRewardBridge : MonoBehaviour
             }
         }
 
-        return false;
+        // Every catalog product is gated. Only the five starter items and purchased level unlocks are available.
+        return ProductDatabase.Instance != null && ProductDatabase.Instance.GetProduct(requestedId) != null;
     }
 
     public bool IsExpansionUnlockConfigured(string expansionId)
@@ -202,12 +227,8 @@ public class LevelRewardBridge : MonoBehaviour
         for (int level = 1; level <= 100; level++)
         {
             LevelProgressionManager.Reward reward = progression.GetReward(level);
-            if (reward == null || reward.type != LevelProgressionManager.RewardType.Expansion ||
-                reward.expansionObject == null) continue;
-
-            string configuredId = expansionManager.GetExpansionIdForObject(reward.expansionObject);
-            if (string.Equals(configuredId, requestedId, StringComparison.OrdinalIgnoreCase))
-                return true;
+            if (reward == null || reward.type != LevelProgressionManager.RewardType.Expansion) continue;
+            if (MatchesExpansionReward(reward, expansionManager, requestedId)) return true;
         }
 
         return false;

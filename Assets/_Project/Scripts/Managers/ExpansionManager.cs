@@ -12,7 +12,7 @@ public class ExpansionManager : MonoBehaviour
     private bool navMeshRebuildQueued;
 
     [Header("Storage Unlock & Door")]
-    [SerializeField, Min(0)] private float storageUnlockPrice = 800f;
+    [SerializeField, Min(0)] private float storageUnlockPrice = 350f;
     [SerializeField] private Transform leftDoorHingePivot;
     [SerializeField] private Transform rightDoorHingePivot;
     [SerializeField, Min(0.1f)] private float doorAnimationDuration = 0.8f;
@@ -72,7 +72,7 @@ public class ExpansionManager : MonoBehaviour
     {
         expansions.Clear();
         int supermarketLinked = LinkSections(GameObject.Find("Supermarket_Main")?.transform, 60, ExpansionType.Supermarket, "", "Expansion ", 250f);
-        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 23, ExpansionType.Storage, "Storage_", "Storage Expansion ", 400f, true);
+        int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 23, ExpansionType.Storage, "Storage_", "Storage Expansion ", 300f, true);
         Debug.Log($"[ExpansionManager] Linked {supermarketLinked}/60 supermarket sections and {storageLinked}/21 storage sections.");
     }
 
@@ -96,7 +96,7 @@ public class ExpansionManager : MonoBehaviour
             }
 
             string expansionId = idPrefix + sectionName;
-            float price = basePrice + (i * 200f) + (i * i * 25f);
+            float price = basePrice + ((i - 1) * 125f);
             expansions.Add(new Expansion
             {
                 id = expansionId,

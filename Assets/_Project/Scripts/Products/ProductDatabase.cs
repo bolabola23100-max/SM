@@ -34,7 +34,41 @@ public class ProductDatabase : ScriptableObject
     private void OnEnable()
     {
         Instance = this;
+        ApplyBalancedDefaultPrices();
         RebuildLookups();
+    }
+
+    // Supplier cost is per item; the suggested retail price is a realistic 25-35% markup.
+    // Only replace the old placeholder pair ($1 buy / $5 retail), preserving manually tuned assets.
+    private void ApplyBalancedDefaultPrices()
+    {
+        foreach (ProductData product in products)
+        {
+            if (product == null || product.buyPrice > 1.01f || product.marketPrice < 4.9f) continue;
+
+            float supplierCost;
+            switch (product.category)
+            {
+                case ProductCategory.Vegetables: supplierCost = 0.65f; break;
+                case ProductCategory.Fridge: supplierCost = 1.25f; break;
+                case ProductCategory.Freezer: supplierCost = 1.75f; break;
+                case ProductCategory.Bakery: supplierCost = 0.95f; break;
+                case ProductCategory.Cakes: supplierCost = 2.25f; break;
+                default: supplierCost = 1.10f; break;
+            }
+
+            string id = (product.productId ?? product.name).ToLowerInvariant();
+            if (id.Contains("beef") || id.Contains("salmon") || id.Contains("shrimp") ||
+                id.Contains("pistachio") || id.Contains("coffee")) supplierCost *= 1.8f;
+            else if (id.Contains("cheese") || id.Contains("chicken") || id.Contains("detergent") ||
+                     id.Contains("softener") || id.Contains("shampoo") || id.Contains("conditioner"))
+                supplierCost *= 1.45f;
+            else if (id.Contains("oil") || id.Contains("butter") || id.Contains("juice") ||
+                     id.Contains("yogurt")) supplierCost *= 1.2f;
+
+            product.buyPrice = Mathf.Round(supplierCost * 20f) / 20f;
+            product.marketPrice = Mathf.Round(product.buyPrice * 1.30f * 20f) / 20f;
+        }
     }
 
     private void OnDisable()
@@ -118,14 +152,14 @@ public class ProductDatabase : ScriptableObject
         return product != null ? product.PackCost : 0f;
     }
 
-    // The editable price starts at the supplier purchase cost, not the market price.
+    // Default shelf price is the suggested retail price; buyPrice remains the supplier cost.
     public float GetBaseSellPrice(string productId)
     {
         EnsureLookups();
         ProductData product = GetProduct(productId);
         if (product == null) return 0f;
         return sellPricesById.TryGetValue(product.productId, out float customPrice)
-            ? customPrice : product.buyPrice;
+            ? customPrice : product.marketPrice;
     }
 
     public float GetDiscountPercent(string productId)

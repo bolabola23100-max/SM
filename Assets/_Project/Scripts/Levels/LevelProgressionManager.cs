@@ -8,7 +8,7 @@ public class LevelProgressionManager : MonoBehaviour
     public static LevelProgressionManager Instance { get; private set; }
 
     public enum RewardType { None, Money, Product, Expansion }
-    public enum ProductCategory { Shelf, Fridge, Freezer, Vegetables, Other }
+    public enum ProductCategory { Shelf, Fridge, Freezer, Vegetables, Other, Bakery, Cakes }
 
     [Serializable]
     public class ProductUnlock
@@ -34,8 +34,10 @@ public class LevelProgressionManager : MonoBehaviour
         public List<ProductUnlock> products = new List<ProductUnlock>();
 
         [Header("Expansion reward")]
-        [Tooltip("Drag the expansion section GameObject from the Hierarchy (for example 1_1 or Storage_1_1). It will be unlocked for purchase; its price remains in ExpansionManager.")]
+        [Tooltip("Legacy single expansion reference, retained for existing Inspector assignments.")]
         public GameObject expansionObject;
+        [Tooltip("Multiple expansion sections unlocked together at this level.")]
+        public List<GameObject> expansionObjects = new List<GameObject>();
     }
 
     [Serializable]
@@ -109,6 +111,184 @@ public class LevelProgressionManager : MonoBehaviour
     }
 
     void OnValidate() => EnsureEntries();
+
+    private System.Collections.IEnumerator Start()
+    {
+        // ExpansionManager builds its section list in Awake. Wait one frame so both managers are ready.
+        yield return null;
+        ConfigureProgression();
+    }
+
+    private void ConfigureProgression()
+    {
+        ProductDatabase database = ProductDatabase.Instance;
+        ExpansionManager expansionManager = FindObjectOfType<ExpansionManager>();
+        if (database == null || expansionManager == null)
+        {
+            Debug.LogError("[LevelProgressionManager] Progression setup aborted: ProductDatabase or ExpansionManager is missing.", this);
+            return;
+        }
+
+        EnsureEntries();
+        for (int i = 0; i < levels.Length; i++)
+        {
+            Reward reward = levels[i].reward;
+            reward.type = RewardType.None;
+            reward.rewardName = "";
+            reward.amount = 0;
+            reward.products.Clear();
+            reward.expansionObject = null;
+            if (reward.expansionObjects == null) reward.expansionObjects = new List<GameObject>();
+            else reward.expansionObjects.Clear();
+        }
+
+        string[] starterIds = { "pasta_package", "rice_bag", "canned_beans", "carrot", "potato" };
+        List<ProductData> starters = new List<ProductData>();
+        foreach (string id in starterIds)
+        {
+            ProductData product = database.GetProduct(id);
+            if (product == null || product.productPrefab == null)
+                Debug.LogError("[LevelProgressionManager] Missing starter product in ProductDatabase: " + id, this);
+            else
+                starters.Add(product);
+        }
+
+        if (starters.Count != 5 ||
+            starters.FindAll(p => p.category == global::ProductCategory.Shelf).Count != 3 ||
+            starters.FindAll(p => p.category == global::ProductCategory.Vegetables).Count != 2)
+            Debug.LogError("[LevelProgressionManager] Starter setup must be exactly 3 Shelf + 2 Vegetables products.", this);
+
+        if (LevelRewardBridge.Instance != null)
+            LevelRewardBridge.Instance.SetStartingProducts(starters);
+
+        HashSet<string> starterSet = new HashSet<string>(starterIds, StringComparer.OrdinalIgnoreCase);
+        List<ProductData> remaining = new List<ProductData>();
+        foreach (ProductData product in database.Products)
+        {
+            if (product == null || product.productPrefab == null ||
+                string.IsNullOrWhiteSpace(product.productId) || starterSet.Contains(product.productId))
+                continue;
+            remaining.Add(product);
+        }
+
+        remaining.Sort((a, b) =>
+        {
+            int categoryCompare = ((int)a.category).CompareTo((int)b.category);
+            return categoryCompare != 0 ? categoryCompare :
+                string.Compare(a.productName, b.productName, StringComparison.OrdinalIgnoreCase);
+        });
+
+        int productIndex = 0;
+        int normalUnlockCount = 0;
+        for (int levelNumber = 3; levelNumber <= 99; levelNumber += 3)
+        {
+            Reward reward = GetReward(levelNumber);
+            if (reward.type == RewardType.None)
+            {
+                reward.type = RewardType.Product;
+                reward.rewardName = "3 New Products";
+            }
+            else
+            {
+                reward.rewardName = "Products + Supermarket & Storage Expansion";
+            }
+
+            for (int n = 0; n < 3 && productIndex < remaining.Count; n++, productIndex++)
+            {
+                ProductData product = remaining[productIndex];
+                reward.products.Add(CreateProductUnlock(product, productIndex));
+                normalUnlockCount++;
+            }
+        }
+
+        // Level 100 is the final catch-up milestone when the catalog has more products than
+        // the 33 regular three-product milestones can hold.
+        Reward finalReward = GetReward(100);
+        if (productIndex < remaining.Count)
+        {
+            finalReward.rewardName = "Final Product Unlocks + Supermarket & Storage Expansion";
+            while (productIndex < remaining.Count)
+                finalReward.products.Add(CreateProductUnlock(remaining[productIndex], productIndex++));
+        }
+
+        List<ExpansionManager.Expansion> marketSections = new List<ExpansionManager.Expansion>();
+        List<ExpansionManager.Expansion> storageSections = new List<ExpansionManager.Expansion>();
+        foreach (ExpansionManager.Expansion expansion in expansionManager.Expansions)
+        {
+            if (expansion == null || expansion.objectsToDisable == null || expansion.objectsToDisable.Length == 0)
+                continue;
+            if (expansion.type == ExpansionManager.ExpansionType.Supermarket) marketSections.Add(expansion);
+            else if (expansion.type == ExpansionManager.ExpansionType.Storage) storageSections.Add(expansion);
+        }
+
+        int pairedExpansionCount = 0;
+        for (int levelNumber = 5; levelNumber <= 100; levelNumber += 5)
+        {
+            int index = levelNumber / 5 - 1;
+            if (index >= marketSections.Count || index >= storageSections.Count)
+            {
+                Debug.LogError("[LevelProgressionManager] Missing supermarket/storage section for expansion milestone Level " + levelNumber, this);
+                continue;
+            }
+
+            Reward reward = GetReward(levelNumber);
+            if (reward.type == RewardType.None) reward.type = RewardType.Expansion;
+            if (reward.products.Count == 0) reward.rewardName = "Supermarket + Storage Expansion";
+            reward.expansionObject = marketSections[index].objectsToDisable[0];
+            reward.expansionObjects.Add(marketSections[index].objectsToDisable[0]);
+            reward.expansionObjects.Add(storageSections[index].objectsToDisable[0]);
+            pairedExpansionCount++;
+        }
+
+        bool previousWasMoney = false;
+        for (int levelNumber = 2; levelNumber <= 100; levelNumber++)
+        {
+            Reward reward = GetReward(levelNumber);
+            bool isMilestone = reward.type != RewardType.None ||
+                reward.products.Count > 0 || reward.expansionObjects.Count > 0;
+            if (isMilestone || previousWasMoney)
+            {
+                previousWasMoney = false;
+                continue;
+            }
+
+            reward.type = RewardType.Money;
+            reward.amount = (levelNumber % 2 == 0) ? 5 : 10;
+            reward.rewardName = "$" + reward.amount + " Cash Bonus";
+            previousWasMoney = true;
+        }
+
+        Debug.Log("[LevelProgressionManager] Configured " + starters.Count +
+            " starter products, " + normalUnlockCount + " regular product unlocks, " +
+            (remaining.Count - normalUnlockCount) + " final-level product unlocks, and " +
+            pairedExpansionCount + " paired expansion milestones.", this);
+    }
+
+    private ProductUnlock CreateProductUnlock(ProductData product, int index)
+    {
+        int price = Mathf.Clamp(Mathf.CeilToInt(product.buyPrice * 4f), 5, 30);
+        return new ProductUnlock
+        {
+            category = ToRewardCategory(product.category),
+            productPrefab = product.productPrefab,
+            productCount = 1,
+            purchasePrice = price
+        };
+    }
+
+    private static ProductCategory ToRewardCategory(global::ProductCategory category)
+    {
+        switch (category)
+        {
+            case global::ProductCategory.Shelf: return ProductCategory.Shelf;
+            case global::ProductCategory.Fridge: return ProductCategory.Fridge;
+            case global::ProductCategory.Freezer: return ProductCategory.Freezer;
+            case global::ProductCategory.Vegetables: return ProductCategory.Vegetables;
+            case global::ProductCategory.Bakery: return ProductCategory.Bakery;
+            case global::ProductCategory.Cakes: return ProductCategory.Cakes;
+            default: return ProductCategory.Other;
+        }
+    }
 
     void EnsureEntries()
     {
@@ -184,7 +364,7 @@ public class LevelProgressionManager : MonoBehaviour
         Reward reward = GetReward(level);
 
         // Product rewards are paid unlocks. Money and expansion rewards remain free to collect.
-        if (reward.type == RewardType.Product)
+        if (reward.products != null && reward.products.Count > 0)
         {
             int price = GetRewardPurchasePrice(level);
             if (MoneyManager.Instance == null)
@@ -217,7 +397,10 @@ public class LevelProgressionManager : MonoBehaviour
                     foreach (ProductUnlock product in r.products)
                         if (product != null) count += Mathf.Max(1, product.productCount);
                 return r.rewardName + " (Unlock " + count + " product(s) for purchase)";
-            case RewardType.Expansion: return r.rewardName + " (Unlock " + (r.expansionObject != null ? r.expansionObject.name : "unassigned expansion") + " for purchase)";
+            case RewardType.Expansion:
+                int expansionCount = r.expansionObjects != null && r.expansionObjects.Count > 0 ? r.expansionObjects.Count : (r.expansionObject != null ? 1 : 0);
+                int productCount = r.products != null ? r.products.Count : 0;
+                return r.rewardName + " (Unlock " + expansionCount + " expansions for purchase" + (productCount > 0 ? " + " + productCount + " products" : "") + ")";
             default: return "No reward configured";
         }
     }
@@ -249,11 +432,12 @@ public class LevelProgressionManager : MonoBehaviour
         switch (reward.type)
         {
             case RewardType.Money: MoneyRewardEarned?.Invoke(level, Mathf.Max(0, reward.amount)); break;
-            case RewardType.Product:
-                if (reward.products != null && reward.products.Count > 0)
-                    ProductRewardUnlocked?.Invoke(level, reward);
-                break;
-            case RewardType.Expansion: ExpansionRewardUnlocked?.Invoke(level, reward); break;
+            case RewardType.Product: break;
+        }
+        if (reward.products != null && reward.products.Count > 0)
+            ProductRewardUnlocked?.Invoke(level, reward);
+        if (reward.expansionObject != null || (reward.expansionObjects != null && reward.expansionObjects.Count > 0))
+            ExpansionRewardUnlocked?.Invoke(level, reward);
         }
     }
 

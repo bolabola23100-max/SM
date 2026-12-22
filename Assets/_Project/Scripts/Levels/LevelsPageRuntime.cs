@@ -232,7 +232,7 @@ public class LevelsPageRuntime : MonoBehaviour
 
         LevelProgressionManager.Reward failedReward = manager.GetReward(level);
         if (statusText != null && failedReward != null &&
-            failedReward.type == LevelProgressionManager.RewardType.Product &&
+            failedReward.products != null && failedReward.products.Count > 0 &&
             manager.CanClaimReward(level))
         {
             int price = manager.GetRewardPurchasePrice(level);
@@ -257,7 +257,10 @@ public class LevelsPageRuntime : MonoBehaviour
             bool reached = i <= manager.CurrentLevel;
             bool current = i == manager.CurrentLevel;
             LevelProgressionManager.Reward reward = manager.GetReward(i);
-            bool hasReward = reward != null && reward.type != LevelProgressionManager.RewardType.None;
+            bool hasReward = reward != null && (reward.type != LevelProgressionManager.RewardType.None ||
+                (reward.products != null && reward.products.Count > 0) ||
+                reward.expansionObject != null ||
+                (reward.expansionObjects != null && reward.expansionObjects.Count > 0));
             bool claimed = manager.IsRewardClaimed(i);
             int nextRewardLevel = manager.GetNextRewardLevelToClaim();
             bool waitingForEarlierReward = reached && hasReward && !claimed &&
@@ -289,8 +292,8 @@ public class LevelsPageRuntime : MonoBehaviour
                     }
                     else if (claimed)
                     {
-                        buttonText.text = reward.type == LevelProgressionManager.RewardType.Product
-                            ? "PURCHASED"
+                        buttonText.text = reward.products != null && reward.products.Count > 0
+                            ? "PURCHASED / UNLOCKED"
                             : "CLAIMED";
                     }
                     else if (!reached)
@@ -301,7 +304,7 @@ public class LevelsPageRuntime : MonoBehaviour
                     {
                         buttonText.text = "COLLECT LEVEL " + nextRewardLevel + " FIRST";
                     }
-                    else if (reward.type == LevelProgressionManager.RewardType.Product)
+                    else if (reward.products != null && reward.products.Count > 0)
                     {
                         int price = manager.GetRewardPurchasePrice(i);
                         buttonText.text = "BUY  $" + price.ToString("N0");
