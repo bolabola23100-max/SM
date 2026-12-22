@@ -40,7 +40,7 @@ public class ProductDatabase : ScriptableObject
     }
 
     // Supplier cost is per item; the suggested retail price is a realistic 25-35% markup.
-    // Only replace the old placeholder pair ($1 buy / $5 retail), preserving manually tuned assets.
+    // Rebalance every catalog item consistently at the start of each play session.
     private void EnsureBalancedPrices()
     {
         if (balancedPricesApplied || !Application.isPlaying) return;
@@ -52,7 +52,7 @@ public class ProductDatabase : ScriptableObject
     {
         foreach (ProductData product in products)
         {
-            if (product == null || product.buyPrice > 1.01f || product.marketPrice < 4.9f) continue;
+            if (product == null) continue;
 
             float supplierCost;
             switch (product.category)
