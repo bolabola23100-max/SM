@@ -73,7 +73,7 @@ public class ExpansionManager : MonoBehaviour
         expansions.Clear();
         int supermarketLinked = LinkSections(GameObject.Find("Supermarket_Main")?.transform, 60, ExpansionType.Supermarket, "", "Expansion ", 250f);
         int storageLinked = LinkSections(GameObject.Find("Storage")?.transform, 23, ExpansionType.Storage, "Storage_", "Storage Expansion ", 300f, true);
-        Debug.Log($"[ExpansionManager] Linked {supermarketLinked}/60 supermarket sections and {storageLinked}/21 storage sections.");
+        Debug.Log($"[ExpansionManager] Linked {supermarketLinked}/60 supermarket sections and {storageLinked}/23 storage sections.");
     }
 
     private int LinkSections(Transform root, int count, ExpansionType type, string idPrefix, string displayPrefix, float basePrice, bool usePlainNumberNames = false)
