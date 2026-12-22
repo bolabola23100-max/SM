@@ -182,14 +182,15 @@ public class ProductDatabase : ScriptableObject
         return product != null ? product.PackCost : 0f;
     }
 
-    // Default shelf price is the suggested retail price; buyPrice remains the supplier cost.
+    // Selling price is configured per individual unit.
+    // Until the player chooses a price, start at the supplier's per-unit buy cost.
     public float GetBaseSellPrice(string productId)
     {
         EnsureLookups();
         ProductData product = GetProduct(productId);
         if (product == null) return 0f;
         return sellPricesById.TryGetValue(product.productId, out float customPrice)
-            ? customPrice : product.marketPrice;
+            ? customPrice : product.buyPrice;
     }
 
     public bool HasCustomSellPrice(string productId)
