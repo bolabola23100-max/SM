@@ -171,38 +171,43 @@ public class LevelProgressionManager : MonoBehaviour
             remaining.Add(product);
         }
 
-        remaining.Sort((a, b) =>
-        {
-            int categoryCompare = ((int)a.category).CompareTo((int)b.category);
-            return categoryCompare != 0 ? categoryCompare :
-                string.Compare(a.productName, b.productName, StringComparison.OrdinalIgnoreCase);
-        });
+        // Interleave categories before assigning rewards so freezer/fridge/bakery/etc.
+        // products are spread throughout progression instead of appearing in category blocks.
+        remaining = BuildMixedProductOrder(remaining);
 
+        const int productMilestoneCount = 33; // Levels 3, 6, 9 ... 99.
         int productIndex = 0;
         int normalUnlockCount = 0;
-        for (int levelNumber = 3; levelNumber <= 99; levelNumber += 3)
+        for (int milestoneIndex = 0; milestoneIndex < productMilestoneCount; milestoneIndex++)
         {
+            int levelNumber = 3 + milestoneIndex * 3;
             Reward reward = GetReward(levelNumber);
-            if (reward.type == RewardType.None)
-            {
-                reward.type = RewardType.Product;
-                reward.rewardName = "3 New Products";
-            }
-            else
-            {
-                reward.rewardName = "Products + Supermarket & Storage Expansion";
-            }
 
-            for (int n = 0; n < 3 && productIndex < remaining.Count; n++, productIndex++)
+            // Distribute the complete catalog as evenly as possible over all product milestones.
+            // The number per level is based on the actual catalog size, not a fixed three.
+            int productsForThisLevel = remaining.Count / productMilestoneCount;
+            if (milestoneIndex < remaining.Count % productMilestoneCount)
+                productsForThisLevel++;
+
+            for (int n = 0; n < productsForThisLevel && productIndex < remaining.Count; n++, productIndex++)
             {
                 ProductData product = remaining[productIndex];
                 reward.products.Add(CreateProductUnlock(product, productIndex));
                 normalUnlockCount++;
             }
+
+            if (reward.products.Count > 0)
+            {
+                if (reward.type == RewardType.None)
+                    reward.type = RewardType.Product;
+
+                reward.rewardName = reward.expansionObjects != null && reward.expansionObjects.Count > 0
+                    ? "Mixed Products + Supermarket & Storage Expansion"
+                    : "New Mixed Product Unlocks";
+            }
         }
 
-        // Level 100 is the final catch-up milestone when the catalog has more products than
-        // the 33 regular three-product milestones can hold.
+        // Safety catch-up only if the catalog changes while this setup is being built.
         Reward finalReward = GetReward(100);
         if (productIndex < remaining.Count)
         {
@@ -262,6 +267,63 @@ public class LevelProgressionManager : MonoBehaviour
             " starter products, " + normalUnlockCount + " regular product unlocks, " +
             (remaining.Count - normalUnlockCount) + " final-level product unlocks, and " +
             pairedExpansionCount + " paired expansion milestones.", this);
+    }
+
+    private List<ProductData> BuildMixedProductOrder(List<ProductData> source)
+    {
+        var buckets = new Dictionary<global::ProductCategory, List<ProductData>>();
+        foreach (ProductData product in source)
+        {
+            if (product == null) continue;
+            if (!buckets.TryGetValue(product.category, out List<ProductData> bucket))
+            {
+                bucket = new List<ProductData>();
+                buckets.Add(product.category, bucket);
+            }
+            bucket.Add(product);
+        }
+
+        // Stable shuffle: the order is mixed but remains identical between play sessions.
+        var rng = new System.Random(73129);
+        var categories = new List<global::ProductCategory>(buckets.Keys);
+        for (int i = categories.Count - 1; i > 0; i--)
+        {
+            int swapIndex = rng.Next(i + 1);
+            global::ProductCategory temp = categories[i];
+            categories[i] = categories[swapIndex];
+            categories[swapIndex] = temp;
+        }
+
+        foreach (List<ProductData> bucket in buckets.Values)
+        {
+            bucket.Sort((a, b) => string.Compare(a.productName, b.productName, StringComparison.OrdinalIgnoreCase));
+            for (int i = bucket.Count - 1; i > 0; i--)
+            {
+                int swapIndex = rng.Next(i + 1);
+                ProductData temp = bucket[i];
+                bucket[i] = bucket[swapIndex];
+                bucket[swapIndex] = temp;
+            }
+        }
+
+        var mixed = new List<ProductData>(source.Count);
+        var positions = new Dictionary<global::ProductCategory, int>();
+        bool added;
+        do
+        {
+            added = false;
+            foreach (global::ProductCategory category in categories)
+            {
+                List<ProductData> bucket = buckets[category];
+                int position = positions.TryGetValue(category, out int current) ? current : 0;
+                if (position >= bucket.Count) continue;
+                mixed.Add(bucket[position]);
+                positions[category] = position + 1;
+                added = true;
+            }
+        } while (added);
+
+        return mixed;
     }
 
     private ProductUnlock CreateProductUnlock(ProductData product, int index)
