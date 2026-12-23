@@ -195,6 +195,80 @@ public class ShelfZone : MonoBehaviour
         return item != null && CanAcceptData(item.Data);
     }
 
+    /// <summary>
+    /// Finds a free position inside this product shelf trigger for an employee-stocked item.
+    /// Products are checked against existing colliders so staff do not stack them on top of each other.
+    /// </summary>
+    public bool TryGetEmployeeStockingPosition(ProductData data, out Vector3 position)
+    {
+        position = Vector3.zero;
+        if (!CanAcceptData(data) || IsFull) return false;
+
+        BoxCollider area = GetComponent<BoxCollider>();
+        if (area == null || data.productPrefab == null) return false;
+
+        Bounds localBounds = new Bounds(Vector3.zero, Vector3.one * 0.22f);
+        bool foundBounds = false;
+        Collider prefabCollider = data.productPrefab.GetComponentInChildren<Collider>();
+        if (prefabCollider != null)
+        {
+            localBounds = new Bounds(prefabCollider.bounds.center, prefabCollider.bounds.size);
+            foundBounds = true;
+        }
+        if (!foundBounds)
+        {
+            Renderer prefabRenderer = data.productPrefab.GetComponentInChildren<Renderer>();
+            if (prefabRenderer != null)
+            {
+                localBounds = prefabRenderer.localBounds;
+                foundBounds = true;
+            }
+        }
+
+        Vector3 extents = Vector3.Max(localBounds.extents, Vector3.one * 0.04f);
+        Bounds zoneBounds = area.bounds;
+        float stepX = Mathf.Max(0.12f, extents.x * 2f + 0.025f);
+        float stepZ = Mathf.Max(0.12f, extents.z * 2f + 0.025f);
+        float minX = zoneBounds.min.x + extents.x;
+        float maxX = zoneBounds.max.x - extents.x;
+        float minZ = zoneBounds.min.z + extents.z;
+        float maxZ = zoneBounds.max.z - extents.z;
+
+        if (minX > maxX || minZ > maxZ) return false;
+
+        int columns = Mathf.Max(1, Mathf.FloorToInt((maxX - minX) / stepX) + 1);
+        int rows = Mathf.Max(1, Mathf.FloorToInt((maxZ - minZ) / stepZ) + 1);
+        int startIndex = Mathf.Max(0, ProductCount);
+
+        for (int offset = 0; offset < columns * rows; offset++)
+        {
+            int index = (startIndex + offset) % (columns * rows);
+            int column = index % columns;
+            int row = index / columns;
+            Vector3 candidate = new Vector3(minX + column * stepX, zoneBounds.center.y, minZ + row * stepZ);
+            Collider[] overlaps = Physics.OverlapBox(candidate, extents * 0.92f, transform.rotation,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+
+            bool blocked = false;
+            for (int i = 0; i < overlaps.Length; i++)
+            {
+                Collider overlap = overlaps[i];
+                if (overlap == null || overlap == area) continue;
+                if (overlap.GetComponentInParent<ShelfZone>() == this && overlap.isTrigger) continue;
+                blocked = true;
+                break;
+            }
+
+            if (!blocked)
+            {
+                position = candidate - data.productPrefab.transform.TransformVector(localBounds.center);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public void SetMaxProducts(int amount)
     {
         maxProducts = Mathf.Max(0, amount);
