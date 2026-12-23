@@ -9,17 +9,42 @@ public class EmployeeAgent : MonoBehaviour
     [SerializeField] private Transform handPoint;
     [SerializeField, Min(0.1f)] private float arrivalDistance = 0.7f;
     private NavMeshAgent agent;
+    private Animator animator;
+    private int speedHash;
+    private int moveSpeedHash;
+    private int movingHash;
+    private bool hasSpeed, hasMoveSpeed, hasMoving;
     public Transform HandPoint => handPoint != null ? handPoint : transform;
     public bool IsNavigationReady => agent != null && agent.enabled && agent.isOnNavMesh;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>();
+        if (animator != null)
+        {
+            animator.applyRootMotion = false;
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.name == "Speed" && parameter.type == AnimatorControllerParameterType.Float) { speedHash = Animator.StringToHash(parameter.name); hasSpeed = true; }
+                else if (parameter.name == "MoveSpeed" && parameter.type == AnimatorControllerParameterType.Float) { moveSpeedHash = Animator.StringToHash(parameter.name); hasMoveSpeed = true; }
+                else if ((parameter.name == "IsWalking" || parameter.name == "Moving") && parameter.type == AnimatorControllerParameterType.Bool) { movingHash = Animator.StringToHash(parameter.name); hasMoving = true; }
+            }
+        }
         if (handPoint == null)
         {
             Transform found = transform.Find("HandPoint");
             if (found != null) handPoint = found;
         }
+    }
+
+    private void Update()
+    {
+        if (animator == null || agent == null) return;
+        float speed = agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : 0f;
+        if (hasSpeed) animator.SetFloat(speedHash, speed);
+        if (hasMoveSpeed) animator.SetFloat(moveSpeedHash, speed);
+        if (hasMoving) animator.SetBool(movingHash, speed > 0.08f);
     }
 
     public bool IsAt(Vector3 position)
