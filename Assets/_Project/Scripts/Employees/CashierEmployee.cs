@@ -1,0 +1,86 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+[RequireComponent(typeof(EmployeeAgent))]
+public class CashierEmployee : MonoBehaviour
+{
+    [SerializeField, Min(0.1f)] private float secondsPerProduct = 0.65f;
+    [SerializeField, Min(0.1f)] private float retryDelay = 0.5f;
+    private EmployeeAgent employee;
+    private CheckoutManager checkout;
+    private bool processing;
+
+    private void Awake()
+    {
+        employee = GetComponent<EmployeeAgent>();
+    }
+
+    private void Start()
+    {
+        checkout = CheckoutManager.Instance;
+        if (checkout == null)
+            Debug.LogError("[CashierEmployee] CheckoutManager was not found.", this);
+    }
+
+    private void Update()
+    {
+        if (processing || checkout == null) return;
+        if (DayNightCycleIsClosed()) return;
+        StartCoroutine(ProcessQueue());
+    }
+
+    private bool DayNightCycleIsClosed()
+    {
+        DayNightCycle cycle = FindFirstObjectByType<DayNightCycle>();
+        return cycle != null && !cycle.IsOpen();
+    }
+
+    private IEnumerator ProcessQueue()
+    {
+        processing = true;
+        CustomerAgent customer = null;
+        CustomerSystem customers = CustomerSystem.Instance;
+        if (customers == null || !customers.TryGetFrontCustomerForEmployee(out customer) || customer == null)
+        {
+            yield return new WaitForSeconds(retryDelay);
+            processing = false;
+            yield break;
+        }
+
+        if (!customer.IsWaitingAtScanner)
+        {
+            yield return new WaitForSeconds(retryDelay);
+            processing = false;
+            yield break;
+        }
+
+        IReadOnlyList<ProductItem> products = customer.ConveyorProducts;
+        List<ProductItem> toScan = new List<ProductItem>();
+        for (int i = 0; i < products.Count; i++)
+            if (products[i] != null) toScan.Add(products[i]);
+
+        if (toScan.Count == 0)
+        {
+            yield return new WaitForSeconds(retryDelay);
+            processing = false;
+            yield break;
+        }
+
+        for (int i = 0; i < toScan.Count; i++)
+        {
+            if (customer == null || !customer.IsWaitingAtScanner) break;
+            ProductItem product = toScan[i];
+            if (product != null)
+                checkout.TryScanProductForEmployee(product);
+            yield return new WaitForSeconds(secondsPerProduct);
+        }
+
+        if (customer != null && customer.IsWaitingAtScanner)
+            checkout.CompleteEmployeeSale();
+
+        yield return new WaitForSeconds(retryDelay);
+        processing = false;
+    }
+}
