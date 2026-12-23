@@ -40,6 +40,7 @@ public class EmployeeSystem : MonoBehaviour
     [SerializeField] private List<HiredEmployee> hiredEmployees = new List<HiredEmployee>();
 
     public IReadOnlyList<HiredEmployee> HiredEmployees => hiredEmployees;
+    public IReadOnlyList<EmployeeSetup> AvailableJobs => availableJobs;
 
     private void Awake()
     {
