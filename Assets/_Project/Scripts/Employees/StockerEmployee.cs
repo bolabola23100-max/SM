@@ -20,7 +20,7 @@ public class StockerEmployee : MonoBehaviour
 
     private void Update()
     {
-        if (working) return;
+        if (working || (employee != null && employee.IsMovingToWorkPoint)) return;
         StartCoroutine(FindAndStock());
     }
 
