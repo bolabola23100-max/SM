@@ -10,10 +10,14 @@ public class EmployeeAgent : MonoBehaviour
     [SerializeField, Min(0.1f)] private float arrivalDistance = 0.7f;
     private NavMeshAgent agent;
     private Animator animator;
+    private BoxCollider workArea;
+    private Vector3 workCenter;
+    private float fallbackWorkRadius = 12f;
     private int speedHash;
     private int moveSpeedHash;
     private int movingHash;
     private bool hasSpeed, hasMoveSpeed, hasMoving;
+
     public Transform HandPoint => handPoint != null ? handPoint : transform;
     public bool IsNavigationReady => agent != null && agent.enabled && agent.isOnNavMesh;
 
@@ -45,6 +49,23 @@ public class EmployeeAgent : MonoBehaviour
         }
     }
 
+    public void ConfigureWorkArea(BoxCollider area, Vector3 center, float fallbackRadius)
+    {
+        workArea = area;
+        workCenter = center;
+        fallbackWorkRadius = Mathf.Max(1f, fallbackRadius);
+    }
+
+    public bool IsPositionAllowed(Vector3 position)
+    {
+        if (workArea != null)
+        {
+            Vector3 closest = workArea.ClosestPoint(position);
+            return (closest - position).sqrMagnitude <= 0.04f;
+        }
+        return (position - workCenter).sqrMagnitude <= fallbackWorkRadius * fallbackWorkRadius;
+    }
+
     private void Update()
     {
         if (animator == null || agent == null) return;
@@ -63,19 +84,43 @@ public class EmployeeAgent : MonoBehaviour
     public IEnumerator MoveTo(Vector3 position)
     {
         if (agent == null) agent = GetComponent<NavMeshAgent>();
-        if (agent == null || !agent.isOnNavMesh) yield break;
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh || !IsPositionAllowed(position))
+        {
+            StopMoving();
+            yield break;
+        }
+
+        NavMeshHit hit;
+        if (!NavMesh.SamplePosition(position, out hit, 1.5f, agent.areaMask) || !IsPositionAllowed(hit.position))
+        {
+            StopMoving();
+            yield break;
+        }
+
+        NavMeshPath path = new NavMeshPath();
+        if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
+        {
+            StopMoving();
+            yield break;
+        }
+
         agent.isStopped = false;
-        agent.SetDestination(position);
+        if (!agent.SetPath(path))
+        {
+            StopMoving();
+            yield break;
+        }
+
         float timeout = 0f;
         while (agent != null && agent.enabled && agent.isOnNavMesh &&
                (agent.pathPending || agent.remainingDistance > Mathf.Max(arrivalDistance, agent.stoppingDistance)))
         {
-            if (!agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathInvalid) break;
+            if (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete) break;
             timeout += Time.deltaTime;
             if (timeout >= 30f) break;
             yield return null;
         }
-        if (agent != null && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
+        StopMoving();
     }
 
     public void SetCarrying(GameObject carried)
