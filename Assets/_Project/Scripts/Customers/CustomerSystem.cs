@@ -422,8 +422,18 @@ public class CustomerSystem : MonoBehaviour
                 return hit.position;
         }
 
-        Debug.LogWarning("[CustomerSystem] No valid exit point found; customer will move toward the system position.");
-        return transform.position;
+        // Never use the CustomerSystem object as an exit: it may be placed at the
+        // centre of the field, causing customers to walk there and disappear.
+        Transform safeFallback = legacySpawnPoint;
+        if (safeFallback == null)
+            foreach (Transform spawn in customerSpawnPoints)
+                if (spawn != null) { safeFallback = spawn; break; }
+
+        if (safeFallback != null && NavMesh.SamplePosition(safeFallback.position, out NavMeshHit safeHit, 3f, NavMesh.AllAreas))
+            return safeHit.position;
+
+        Debug.LogError("[CustomerSystem] No valid Customer Exit Point or safe spawn-point fallback. Assign an Exit Point on the NavMesh.");
+        return customers.Count > 0 && customers[0] != null ? customers[0].transform.position : Vector3.zero;
     }
 
     public bool TryJoinQueue(CustomerAgent customer)
