@@ -104,6 +104,17 @@ public class EmployeeAgent : MonoBehaviour
             yield break;
         }
 
+        // Reject routes that would leave the employee's assigned work area.
+        Vector3[] corners = path.corners;
+        for (int i = 0; i < corners.Length; i++)
+        {
+            if (!IsPositionAllowed(corners[i]))
+            {
+                StopMoving();
+                yield break;
+            }
+        }
+
         agent.isStopped = false;
         if (!agent.SetPath(path))
         {
