@@ -35,6 +35,13 @@ public class EmployeeAgent : MonoBehaviour
         {
             Transform found = transform.Find("HandPoint");
             if (found != null) handPoint = found;
+            else
+            {
+                GameObject point = new GameObject("HandPoint");
+                handPoint = point.transform;
+                handPoint.SetParent(transform, false);
+                handPoint.localPosition = new Vector3(0f, 1.05f, 0.28f);
+            }
         }
     }
 
