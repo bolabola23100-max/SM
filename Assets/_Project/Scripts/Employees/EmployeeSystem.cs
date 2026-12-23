@@ -20,6 +20,8 @@ public class EmployeeSystem : MonoBehaviour
         public EmployeeRole role;
         public GameObject characterPrefab;
         public Transform workPoint;
+        [Tooltip("Optional random employee spawn locations. The employee spawns at one of these points, then walks to Work Point.")]
+        public List<Transform> spawnPoints = new List<Transform>();
         [Tooltip("Optional BoxCollider defining the exact area this employee may work inside. For a stocker, include the carton, shelf and warehouse locations they should serve.")]
         public BoxCollider workArea;
         [Min(0f)] public float dailyWage = 20f;
@@ -74,14 +76,20 @@ public class EmployeeSystem : MonoBehaviour
             return false;
         }
 
-        NavMeshHit hit;
-        if (!NavMesh.SamplePosition(setup.workPoint.position, out hit, 2f, NavMesh.AllAreas) ||
-            (setup.workArea != null && (setup.workArea.ClosestPoint(hit.position) - hit.position).sqrMagnitude > 0.04f))
+        NavMeshHit workHit;
+        if (!NavMesh.SamplePosition(setup.workPoint.position, out workHit, 2f, NavMesh.AllAreas) ||
+            (setup.workArea != null && (setup.workArea.ClosestPoint(workHit.position) - workHit.position).sqrMagnitude > 0.04f))
         {
             message = "Work point is not on the NavMesh inside the assigned work area.";
             return false;
         }
-        Vector3 spawnPosition = hit.position;
+
+        Vector3 spawnPosition;
+        if (!TryGetEmployeeSpawnPosition(setup, workHit.position, out spawnPosition))
+        {
+            message = "No valid employee Spawn Point has a complete NavMesh path to the Work Point. Check the points and baked NavMesh.";
+            return false;
+        }
 
         GameObject instance = Instantiate(setup.characterPrefab, spawnPosition, setup.workPoint.rotation);
         instance.name = role + " Employee " + (count + 1);
@@ -99,7 +107,7 @@ public class EmployeeSystem : MonoBehaviour
         EmployeeAgent employeeAgent = instance.GetComponent<EmployeeAgent>();
         if (employeeAgent == null) employeeAgent = instance.AddComponent<EmployeeAgent>();
         employeeAgent.ConfigureWorkArea(setup.workArea, setup.workPoint.position, setup.fallbackWorkRadius);
-        agent.isStopped = true;
+        agent.isStopped = false;
 
         if (role == EmployeeRole.Cashier)
         {
@@ -107,6 +115,8 @@ public class EmployeeSystem : MonoBehaviour
         }
         else if (instance.GetComponent<StockerEmployee>() == null)
             instance.AddComponent<StockerEmployee>();
+
+        StartCoroutine(employeeAgent.MoveToWorkPoint(setup.workPoint.position, setup.workPoint.rotation));
 
         hiredEmployees.Add(new HiredEmployee
         {
@@ -118,6 +128,36 @@ public class EmployeeSystem : MonoBehaviour
 
         message = instance.name + " hired successfully.";
         return true;
+    }
+
+    private bool TryGetEmployeeSpawnPosition(EmployeeSetup setup, Vector3 workPosition, out Vector3 spawnPosition)
+    {
+        spawnPosition = Vector3.zero;
+        List<Transform> candidates = new List<Transform>();
+        if (setup.spawnPoints != null)
+            foreach (Transform point in setup.spawnPoints)
+                if (point != null) candidates.Add(point);
+        if (candidates.Count == 0) candidates.Add(setup.workPoint);
+
+        for (int i = candidates.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            Transform temp = candidates[i]; candidates[i] = candidates[j]; candidates[j] = temp;
+        }
+
+        foreach (Transform point in candidates)
+        {
+            if (point == null) continue;
+            NavMeshHit spawnHit;
+            if (!NavMesh.SamplePosition(point.position, out spawnHit, 1.5f, NavMesh.AllAreas)) continue;
+            if (setup.workArea != null && (setup.workArea.ClosestPoint(spawnHit.position) - spawnHit.position).sqrMagnitude > 0.04f) continue;
+
+            NavMeshPath path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(spawnHit.position, workPosition, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            spawnPosition = spawnHit.position;
+            return true;
+        }
+        return false;
     }
 
     public bool Fire(GameObject employeeObject, out string message)
