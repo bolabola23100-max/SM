@@ -45,6 +45,7 @@ public class ComputerShopUI : MonoBehaviour
     [SerializeField] private Button manualFurnitureButton;
     [SerializeField] private Button manualExpansionButton;
     [SerializeField] private Button manualMarketPricesButton;
+    [SerializeField] private Button manualEmployeesButton;
     [SerializeField] private Button manualExitButton;
     [SerializeField] private TMP_Text manualCartCountLabel;
     [SerializeField] private TMP_Text manualStorageCountLabel;
@@ -378,6 +379,7 @@ public class ComputerShopUI : MonoBehaviour
         if (manualFurnitureButton != null) manualFurnitureButton.onClick.AddListener(() => ShowPage("Furniture"));
         if (manualExpansionButton != null) { manualExpansionButton.onClick.RemoveAllListeners(); manualExpansionButton.onClick.AddListener(() => ShowPage("Expansions")); }
         if (manualMarketPricesButton != null) manualMarketPricesButton.onClick.AddListener(() => ShowPage("ManagePrices"));
+        if (manualEmployeesButton != null) { manualEmployeesButton.onClick.RemoveAllListeners(); manualEmployeesButton.onClick.AddListener(() => ShowPage("Employees")); }
         if (manualExitButton != null) manualExitButton.onClick.AddListener(() => { if (computerInteraction != null) computerInteraction.ExitComputer(); });
         RefreshHeader();
         ShowPage("Main");
@@ -457,8 +459,10 @@ public class ComputerShopUI : MonoBehaviour
             new Color(1f, 0.82f, 0.12f), new Color(0.04f, 0.10f, 0.20f), () => ShowPage("Store"), 20);
         CreateButton(productsNavRoot, "CART", new Vector2(0.27f, 0f), new Vector2(0.50f, 1f),
             new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Cart"), 20);
-        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.52f, 0f), new Vector2(0.78f, 1f),
+        CreateButton(productsNavRoot, "MY ORDERS", new Vector2(0.52f, 0f), new Vector2(0.75f, 1f),
             new Color(0.85f, 0.89f, 0.92f), ink, () => ShowPage("Orders"), 17);
+        CreateButton(productsNavRoot, "EMPLOYEES", new Vector2(0.77f, 0f), new Vector2(1f, 1f),
+            new Color(0.12f, 0.48f, 0.34f), Color.white, () => ShowPage("Employees"), 17);
         cartCountLabel = CreateText(pageRoot, "0 / 50", 22, FontStyle.Bold,
             new Vector2(0.205f, 0.775f), new Vector2(0.36f, 0.83f), TextAnchor.MiddleCenter, green);
         storageCountLabel = CreateText(pageRoot, "", 22, FontStyle.Bold,
@@ -485,7 +489,7 @@ public class ComputerShopUI : MonoBehaviour
         if (manualBackToMainButton != null) manualBackToMainButton.gameObject.SetActive(!isMainNavigation);
         if (backToMainButton != null)
             backToMainButton.gameObject.SetActive(page != "Main");
-        bool showingProducts = !isMainNavigation && (page == "Store" || page == "Furniture" || page == "Cart" || page == "Orders");
+        bool showingProducts = !isMainNavigation && (page == "Store" || page == "Furniture" || page == "Cart" || page == "Orders" || page == "Employees");
         if (productsNavRoot != null)
             productsNavRoot.gameObject.SetActive(showingProducts);
         if (cartCountLabel != null)
@@ -504,6 +508,8 @@ public class ComputerShopUI : MonoBehaviour
             BuildFurniturePage();
         else if (page == "Expansions")
             BuildExpansionPage();
+        else if (page == "Employees")
+            BuildEmployeesPage();
         else if (page == "Cart")
             BuildCartPage();
         else if (page == "Orders")
@@ -514,6 +520,80 @@ public class ComputerShopUI : MonoBehaviour
 
     private void BuildMainPage() { }
 
+    private void BuildEmployeesPage()
+    {
+        CreateText(contentArea, "EMPLOYEE MANAGEMENT", 30, FontStyle.Bold,
+            new Vector2(0.025f, 0.90f), new Vector2(0.72f, 0.99f), TextAnchor.MiddleLeft, ink);
+        CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f),
+            new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
+
+        EmployeeSystem employees = EmployeeSystem.Instance;
+        if (employees == null)
+        {
+            CreateText(contentArea, "Add EmployeeSystem to the CheckoutManager object and configure its job prefabs and work points.",
+                22, FontStyle.Bold, new Vector2(0.04f, 0.55f), new Vector2(0.96f, 0.78f),
+                TextAnchor.MiddleCenter, new Color(0.65f, 0.12f, 0.10f));
+            return;
+        }
+
+        CreateText(contentArea, "DAILY WAGES: $" + employees.GetDailyWageTotal().ToString("0.00"),
+            22, FontStyle.Bold, new Vector2(0.04f, 0.81f), new Vector2(0.55f, 0.88f),
+            TextAnchor.MiddleLeft, green);
+
+        IReadOnlyList<EmployeeSystem.EmployeeSetup> jobs = employees.AvailableJobs;
+        float jobY = 0.69f;
+        for (int i = 0; i < jobs.Count && i < 2; i++)
+        {
+            EmployeeSystem.EmployeeSetup job = jobs[i];
+            if (job == null) continue;
+            string label = job.role.ToString().ToUpperInvariant() + "  |  $" + job.dailyWage.ToString("0.00") + " / DAY";
+            CreateText(contentArea, label, 20, FontStyle.Bold,
+                new Vector2(0.04f, jobY), new Vector2(0.68f, jobY + 0.075f), TextAnchor.MiddleLeft, ink);
+            EmployeeRole role = job.role;
+            CreateButton(contentArea, "HIRE", new Vector2(0.72f, jobY), new Vector2(0.94f, jobY + 0.075f),
+                green, Color.white, () => HireEmployeeFromPage(role), 18);
+            jobY -= 0.095f;
+        }
+
+        IReadOnlyList<EmployeeSystem.HiredEmployee> hired = employees.HiredEmployees;
+        float hiredY = 0.43f;
+        CreateText(contentArea, "YOUR EMPLOYEES", 23, FontStyle.Bold,
+            new Vector2(0.04f, 0.46f), new Vector2(0.60f, 0.53f), TextAnchor.MiddleLeft, ink);
+        for (int i = 0; i < hired.Count && i < 5; i++)
+        {
+            EmployeeSystem.HiredEmployee employee = hired[i];
+            if (employee == null || employee.instance == null) continue;
+            string label = employee.employeeName + "  |  " + employee.role + "  |  $" + employee.dailyWage.ToString("0.00");
+            CreateText(contentArea, label, 17, FontStyle.Normal,
+                new Vector2(0.04f, hiredY), new Vector2(0.72f, hiredY + 0.065f), TextAnchor.MiddleLeft, muted);
+            GameObject target = employee.instance;
+            CreateButton(contentArea, "FIRE", new Vector2(0.76f, hiredY), new Vector2(0.94f, hiredY + 0.065f),
+                new Color(0.70f, 0.16f, 0.13f), Color.white, () => FireEmployeeFromPage(target), 16);
+            hiredY -= 0.075f;
+        }
+    }
+
+    private void HireEmployeeFromPage(EmployeeRole role)
+    {
+        EmployeeSystem employees = EmployeeSystem.Instance;
+        if (employees == null) return;
+        string message;
+        employees.Hire(role, out message);
+        SetStatus(message);
+        ClearContent();
+        BuildEmployeesPage();
+    }
+
+    private void FireEmployeeFromPage(GameObject employee)
+    {
+        EmployeeSystem employees = EmployeeSystem.Instance;
+        if (employees == null) return;
+        string message;
+        employees.Fire(employee, out message);
+        SetStatus(message);
+        ClearContent();
+        BuildEmployeesPage();
+    }
     private void BuildExpansionPage()
     {
         CreateText(contentArea, "EXPANSIONS", 30, FontStyle.Bold,
