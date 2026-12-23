@@ -113,10 +113,10 @@ public class CustomerAgent : MonoBehaviour
             if (bodyPropertyBlock == null)
                 bodyPropertyBlock = new MaterialPropertyBlock();
 
-            bodyRenderer.GetPropertyBlock(bodyPropertyBlock);
+            bodyRenderer.GetPropertyBlock(bodyPropertyBlock, 0);
             bodyPropertyBlock.SetColor("_BaseColor", outfitColor);
             bodyPropertyBlock.SetColor("_Color", outfitColor);
-            bodyRenderer.SetPropertyBlock(bodyPropertyBlock);
+            bodyRenderer.SetPropertyBlock(bodyPropertyBlock, 0);
             bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
