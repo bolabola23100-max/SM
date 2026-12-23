@@ -42,7 +42,9 @@ public class StockerEmployee : MonoBehaviour
         }
 
         yield return employee.MoveTo(assignedBox.transform.position);
-        if (assignedBox == null || !IsAvailableGroundCarton(assignedBox) || Vector3.Distance(transform.position, assignedBox.transform.position) > 2f)
+        if (assignedBox == null || !IsAvailableGroundCarton(assignedBox) ||
+            !employee.IsPositionAllowed(assignedBox.transform.position) ||
+            Vector3.Distance(transform.position, assignedBox.transform.position) > 2f)
         {
             assignedBox = null;
             working = false;
@@ -70,35 +72,26 @@ public class StockerEmployee : MonoBehaviour
             if (destination == null)
             {
                 employee.ReleaseCarried(cartonObject);
-                if (TryStoreInWarehouse(assignedBox))
-                    assignedBox = null;
-                else
-                {
-                    MarkCartonForRetry(assignedBox);
-                    RestoreCartonToGround(cartonObject);
-                }
+                if (TryStoreInWarehouse(assignedBox)) assignedBox = null;
+                else { MarkCartonForRetry(assignedBox); RestoreCartonToGround(cartonObject); }
                 break;
             }
 
             Vector3 placePosition;
-            if (!destination.TryGetEmployeeStockingPosition(assignedBox.Data, out placePosition))
+            if (!destination.TryGetEmployeeStockingPosition(assignedBox.Data, out placePosition) ||
+                !employee.IsPositionAllowed(placePosition))
             {
                 employee.ReleaseCarried(cartonObject);
-                if (TryStoreInWarehouse(assignedBox))
-                    assignedBox = null;
-                else
-                {
-                    MarkCartonForRetry(assignedBox);
-                    RestoreCartonToGround(cartonObject);
-                }
+                if (TryStoreInWarehouse(assignedBox)) assignedBox = null;
+                else { MarkCartonForRetry(assignedBox); RestoreCartonToGround(cartonObject); }
                 break;
             }
 
             GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, assignedBox.Data.productPrefab.transform.rotation);
             if (productObject == null) break;
             employee.ReleaseCarried(productObject);
-
             productObject.transform.SetPositionAndRotation(placePosition, destination.transform.rotation);
+
             Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
             foreach (Rigidbody body in bodies)
             {
@@ -114,7 +107,6 @@ public class StockerEmployee : MonoBehaviour
                 yield return new WaitForSeconds(0.2f);
                 continue;
             }
-
             yield return new WaitForSeconds(secondsPerProduct);
         }
 
@@ -136,7 +128,7 @@ public class StockerEmployee : MonoBehaviour
         float bestDistance = float.MaxValue;
         foreach (ProductBox box in boxes)
         {
-            if (box == null || !IsAvailableGroundCarton(box)) continue;
+            if (box == null || !IsAvailableGroundCarton(box) || !employee.IsPositionAllowed(box.transform.position)) continue;
             if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) continue;
             retryAfter.Remove(box);
             float distance = Vector3.Distance(transform.position, box.transform.position);
@@ -149,7 +141,7 @@ public class StockerEmployee : MonoBehaviour
     {
         if (box == null || box.IsEmpty || box.Data == null) return false;
         if (box.GetComponentInParent<StorageCartonZone>() != null) return false;
-        if (box.transform.IsChildOf(employee.HandPoint)) return false;
+        if (employee != null && box.transform.IsChildOf(employee.HandPoint)) return false;
         Rigidbody body = box.GetComponent<Rigidbody>();
         return body == null || !body.isKinematic;
     }
@@ -162,9 +154,9 @@ public class StockerEmployee : MonoBehaviour
         foreach (ShelfZone zone in zones)
         {
             if (zone == null || zone.ZoneCategory != ShelfZoneCategory.ProductShelf ||
-                zone.IsFull || !zone.CanAcceptData(data)) continue;
-            Vector3 ignored;
-            if (!zone.TryGetEmployeeStockingPosition(data, out ignored)) continue;
+                zone.IsFull || !zone.CanAcceptData(data) || !employee.IsPositionAllowed(zone.transform.position)) continue;
+            Vector3 position;
+            if (!zone.TryGetEmployeeStockingPosition(data, out position) || !employee.IsPositionAllowed(position)) continue;
             float distance = Vector3.Distance(transform.position, zone.transform.position);
             if (distance < bestDistance) { best = zone; bestDistance = distance; }
         }
@@ -175,12 +167,11 @@ public class StockerEmployee : MonoBehaviour
     {
         if (!useWarehouseWhenStoreIsFull || box == null) return false;
         ExpansionManager expansion = FindFirstObjectByType<ExpansionManager>();
-        if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen)
-            return false;
+        if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen) return false;
 
         StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
         for (int i = 0; i < zones.Length; i++)
-            if (zones[i] != null && zones[i].TryStore(box))
+            if (zones[i] != null && employee.IsPositionAllowed(zones[i].transform.position) && zones[i].TryStore(box))
                 return true;
         return false;
     }
