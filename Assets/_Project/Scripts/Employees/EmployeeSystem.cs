@@ -65,9 +65,12 @@ public class EmployeeSystem : MonoBehaviour
         }
 
         NavMeshHit hit;
-        Vector3 spawnPosition = setup.workPoint.position;
-        if (NavMesh.SamplePosition(spawnPosition, out hit, 2f, NavMesh.AllAreas))
-            spawnPosition = hit.position;
+        if (!NavMesh.SamplePosition(setup.workPoint.position, out hit, 2f, NavMesh.AllAreas))
+        {
+            message = "Work point is not close to a baked NavMesh.";
+            return false;
+        }
+        Vector3 spawnPosition = hit.position;
 
         GameObject instance = Instantiate(setup.characterPrefab, spawnPosition, setup.workPoint.rotation);
         instance.name = role + " Employee " + (count + 1);
@@ -75,8 +78,12 @@ public class EmployeeSystem : MonoBehaviour
         NavMeshAgent agent = instance.GetComponent<NavMeshAgent>();
         if (agent == null) agent = instance.AddComponent<NavMeshAgent>();
         agent.speed = setup.movementSpeed;
-        if (!agent.isOnNavMesh && NavMesh.SamplePosition(instance.transform.position, out hit, 2f, NavMesh.AllAreas))
-            agent.Warp(hit.position);
+        if (!agent.isOnNavMesh && !agent.Warp(spawnPosition))
+        {
+            Destroy(instance);
+            message = "Employee could not be placed on the NavMesh.";
+            return false;
+        }
 
         EmployeeAgent employeeAgent = instance.GetComponent<EmployeeAgent>();
         if (employeeAgent == null) employeeAgent = instance.AddComponent<EmployeeAgent>();
