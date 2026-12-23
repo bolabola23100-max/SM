@@ -20,6 +20,7 @@ public class EmployeeAgent : MonoBehaviour
 
     public Transform HandPoint => handPoint != null ? handPoint : transform;
     public bool IsNavigationReady => agent != null && agent.enabled && agent.isOnNavMesh;
+    public bool IsMovingToWorkPoint { get; private set; }
 
     private void Awake()
     {
@@ -132,6 +133,18 @@ public class EmployeeAgent : MonoBehaviour
             yield return null;
         }
         StopMoving();
+    }
+
+    public IEnumerator MoveToWorkPoint(Vector3 position, Quaternion rotation)
+    {
+        IsMovingToWorkPoint = true;
+        yield return MoveTo(position);
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            transform.rotation = rotation;
+        }
+        IsMovingToWorkPoint = false;
     }
 
     public void SetCarrying(GameObject carried)
