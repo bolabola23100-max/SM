@@ -960,16 +960,16 @@ RectTransform:
   m_GameObject: {fileID: 319897730}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.33, y: 1.22, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1641874900}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 777.9, y: -2.5}
+  m_AnchoredPosition: {x: 15808, y: -0.67}
   m_SizeDelta: {x: 337.8, y: 18}
-  m_Pivot: {x: 2.82, y: 0.5}
+  m_Pivot: {x: 35.68, y: 0.5}
 --- !u!114 &319897732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -990,7 +990,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 7278404652563424014, guid: fa41491811232c840b2415b49b5cea5e, type: 3}
   m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -999,7 +999,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 0.01
 --- !u!222 &319897733
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1563,6 +1563,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 568788364}
   m_CullTransparentMesh: 1
+--- !u!1 &614023045
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 614023046}
+  m_Layer: 0
+  m_Name: m
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &614023046
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 614023045}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -18.04, y: 0.4999828, z: -13.374}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &651531367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2229,6 +2260,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!4 &1048739268 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2314055112399592966, guid: 587903c9f46f3614f87518bbb0e9309c, type: 3}
+  m_PrefabInstance: {fileID: 651531367}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1117320849
 GameObject:
   m_ObjectHideFlags: 0
@@ -2544,6 +2580,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1167659516}
   m_CullTransparentMesh: 1
+--- !u!114 &1221083639 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7251790016920510271, guid: d685c9cf22baa084f94820ff49eba934, type: 3}
+  m_PrefabInstance: {fileID: 2034020217}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &1286048425
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3129,6 +3176,7 @@ GameObject:
   - component: {fileID: 1728801475}
   - component: {fileID: 1728801476}
   - component: {fileID: 1728801477}
+  - component: {fileID: 1728801478}
   m_Layer: 0
   m_Name: CheckoutManager
   m_TagString: Untagged
@@ -3213,6 +3261,32 @@ MonoBehaviour:
   queueSpacing: 0.85
   fallbackScannerForwardOffset: 0.85
   fallbackQueueBackOffset: 1.2
+--- !u!114 &1728801478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1728801474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d6c9e84b2742f8a5c7d3e9012b4c6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmployeeSystem
+  availableJobs:
+  - role: 0
+    characterPrefab: {fileID: 651800410792414904, guid: 39041a946089079468f2d931e7193e81, type: 3}
+    workPoint: {fileID: 1048739268}
+    dailyWage: 20
+    maximumEmployees: 1
+    movementSpeed: 2
+  - role: 1
+    characterPrefab: {fileID: 7101653055279162825, guid: 5a123cb7445a3cd40af2dbd14976828d, type: 3}
+    workPoint: {fileID: 614023046}
+    dailyWage: 20
+    maximumEmployees: 2
+    movementSpeed: 2
+  hiredEmployees: []
 --- !u!114 &1729535240 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7644692483613164952, guid: d685c9cf22baa084f94820ff49eba934, type: 3}
@@ -4808,6 +4882,7 @@ MonoBehaviour:
   manualFurnitureButton: {fileID: 1729535241}
   manualExpansionButton: {fileID: 1006159875}
   manualMarketPricesButton: {fileID: 1729535240}
+  manualEmployeesButton: {fileID: 1221083639}
   manualExitButton: {fileID: 2034020225}
   manualCartCountLabel: {fileID: 2089153958}
   manualStorageCountLabel: {fileID: 2089153957}
@@ -5630,6 +5705,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 2
     cumulativeXP: 20
     title: Starter
@@ -5644,6 +5720,7 @@ MonoBehaviour:
         productCount: 1
         purchasePrice: 30
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 3
     cumulativeXP: 67
     title: Starter
@@ -5654,6 +5731,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 158146823}
+      expansionObjects: []
   - level: 4
     cumulativeXP: 134
     title: Starter
@@ -5664,6 +5742,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 457248998}
+      expansionObjects: []
   - level: 5
     cumulativeXP: 221
     title: Starter
@@ -5674,6 +5753,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 6
     cumulativeXP: 324
     title: Starter
@@ -5684,6 +5764,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 7
     cumulativeXP: 443
     title: Starter
@@ -5694,6 +5775,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 8
     cumulativeXP: 577
     title: Starter
@@ -5704,6 +5786,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 9
     cumulativeXP: 726
     title: Starter
@@ -5714,6 +5797,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 10
     cumulativeXP: 890
     title: Starter
@@ -5724,6 +5808,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 11
     cumulativeXP: 1066
     title: Starter
@@ -5734,6 +5819,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 12
     cumulativeXP: 1256
     title: Starter
@@ -5744,6 +5830,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 13
     cumulativeXP: 1459
     title: Starter
@@ -5754,6 +5841,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 14
     cumulativeXP: 1674
     title: Starter
@@ -5764,6 +5852,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 15
     cumulativeXP: 1902
     title: Starter
@@ -5774,6 +5863,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 16
     cumulativeXP: 2142
     title: Starter
@@ -5784,6 +5874,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 17
     cumulativeXP: 2393
     title: Starter
@@ -5794,6 +5885,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 18
     cumulativeXP: 2656
     title: Starter
@@ -5804,6 +5896,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 19
     cumulativeXP: 2930
     title: Starter
@@ -5814,6 +5907,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 20
     cumulativeXP: 3216
     title: Starter
@@ -5824,6 +5918,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 21
     cumulativeXP: 3513
     title: Starter
@@ -5834,6 +5929,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 22
     cumulativeXP: 3820
     title: Starter
@@ -5844,6 +5940,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 23
     cumulativeXP: 4138
     title: Starter
@@ -5854,6 +5951,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 24
     cumulativeXP: 4467
     title: Starter
@@ -5864,6 +5962,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 25
     cumulativeXP: 4807
     title: Starter
@@ -5874,6 +5973,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 26
     cumulativeXP: 5156
     title: Starter
@@ -5884,6 +5984,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 27
     cumulativeXP: 5516
     title: Starter
@@ -5894,6 +5995,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 28
     cumulativeXP: 5886
     title: Starter
@@ -5904,6 +6006,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 29
     cumulativeXP: 6266
     title: Starter
@@ -5914,6 +6017,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 30
     cumulativeXP: 6656
     title: Starter
@@ -5924,6 +6028,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 31
     cumulativeXP: 7055
     title: Starter
@@ -5934,6 +6039,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 32
     cumulativeXP: 7465
     title: Starter
@@ -5944,6 +6050,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 33
     cumulativeXP: 7884
     title: Starter
@@ -5954,6 +6061,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 34
     cumulativeXP: 8312
     title: Starter
@@ -5964,6 +6072,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 35
     cumulativeXP: 8750
     title: Starter
@@ -5974,6 +6083,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 36
     cumulativeXP: 9197
     title: Starter
@@ -5984,6 +6094,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 37
     cumulativeXP: 9654
     title: Starter
@@ -5994,6 +6105,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 38
     cumulativeXP: 10120
     title: Starter
@@ -6004,6 +6116,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 39
     cumulativeXP: 10595
     title: Starter
@@ -6014,6 +6127,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 40
     cumulativeXP: 11079
     title: Starter
@@ -6024,6 +6138,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 41
     cumulativeXP: 11572
     title: Starter
@@ -6034,6 +6149,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 42
     cumulativeXP: 12074
     title: Starter
@@ -6044,6 +6160,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 43
     cumulativeXP: 12585
     title: Starter
@@ -6054,6 +6171,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 44
     cumulativeXP: 13105
     title: Starter
@@ -6064,6 +6182,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 45
     cumulativeXP: 13634
     title: Starter
@@ -6074,6 +6193,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 46
     cumulativeXP: 14171
     title: Starter
@@ -6084,6 +6204,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 47
     cumulativeXP: 14717
     title: Starter
@@ -6094,6 +6215,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 48
     cumulativeXP: 15271
     title: Starter
@@ -6104,6 +6226,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 49
     cumulativeXP: 15835
     title: Starter
@@ -6114,6 +6237,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 50
     cumulativeXP: 16406
     title: Starter
@@ -6124,6 +6248,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 51
     cumulativeXP: 16986
     title: Starter
@@ -6134,6 +6259,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 52
     cumulativeXP: 17575
     title: Starter
@@ -6144,6 +6270,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 53
     cumulativeXP: 18172
     title: Starter
@@ -6154,6 +6281,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 54
     cumulativeXP: 18777
     title: Starter
@@ -6164,6 +6292,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 55
     cumulativeXP: 19390
     title: Starter
@@ -6174,6 +6303,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 56
     cumulativeXP: 20012
     title: Starter
@@ -6184,6 +6314,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 57
     cumulativeXP: 20642
     title: Starter
@@ -6194,6 +6325,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 58
     cumulativeXP: 21280
     title: Starter
@@ -6204,6 +6336,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 59
     cumulativeXP: 21926
     title: Starter
@@ -6214,6 +6347,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 60
     cumulativeXP: 22581
     title: Starter
@@ -6224,6 +6358,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 61
     cumulativeXP: 23243
     title: Starter
@@ -6234,6 +6369,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 62
     cumulativeXP: 23913
     title: Starter
@@ -6244,6 +6380,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 63
     cumulativeXP: 24591
     title: Starter
@@ -6254,6 +6391,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 64
     cumulativeXP: 25278
     title: Starter
@@ -6264,6 +6402,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 65
     cumulativeXP: 25972
     title: Starter
@@ -6274,6 +6413,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 66
     cumulativeXP: 26674
     title: Starter
@@ -6284,6 +6424,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 67
     cumulativeXP: 27383
     title: Starter
@@ -6294,6 +6435,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 68
     cumulativeXP: 28101
     title: Starter
@@ -6304,6 +6446,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 69
     cumulativeXP: 28826
     title: Starter
@@ -6314,6 +6457,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 70
     cumulativeXP: 29559
     title: Starter
@@ -6324,6 +6468,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 71
     cumulativeXP: 30300
     title: Starter
@@ -6334,6 +6479,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 72
     cumulativeXP: 31048
     title: Starter
@@ -6344,6 +6490,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 73
     cumulativeXP: 31804
     title: Starter
@@ -6354,6 +6501,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 74
     cumulativeXP: 32568
     title: Starter
@@ -6364,6 +6512,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 75
     cumulativeXP: 33339
     title: Starter
@@ -6374,6 +6523,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 76
     cumulativeXP: 34117
     title: Starter
@@ -6384,6 +6534,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 77
     cumulativeXP: 34904
     title: Starter
@@ -6394,6 +6545,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 78
     cumulativeXP: 35697
     title: Starter
@@ -6404,6 +6556,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 79
     cumulativeXP: 36498
     title: Starter
@@ -6414,6 +6567,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 80
     cumulativeXP: 37307
     title: Starter
@@ -6424,6 +6578,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 81
     cumulativeXP: 38123
     title: Starter
@@ -6434,6 +6589,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 82
     cumulativeXP: 38946
     title: Starter
@@ -6444,6 +6600,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 83
     cumulativeXP: 39777
     title: Starter
@@ -6454,6 +6611,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 84
     cumulativeXP: 40615
     title: Starter
@@ -6464,6 +6622,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 85
     cumulativeXP: 41460
     title: Starter
@@ -6474,6 +6633,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 86
     cumulativeXP: 42313
     title: Starter
@@ -6484,6 +6644,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 87
     cumulativeXP: 43173
     title: Starter
@@ -6494,6 +6655,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 88
     cumulativeXP: 44040
     title: Starter
@@ -6504,6 +6666,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 89
     cumulativeXP: 44914
     title: Starter
@@ -6514,6 +6677,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 90
     cumulativeXP: 45795
     title: Starter
@@ -6524,6 +6688,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 91
     cumulativeXP: 46684
     title: Starter
@@ -6534,6 +6699,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 92
     cumulativeXP: 47580
     title: Starter
@@ -6544,6 +6710,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 93
     cumulativeXP: 48483
     title: Starter
@@ -6554,6 +6721,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 94
     cumulativeXP: 49392
     title: Starter
@@ -6564,6 +6732,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 95
     cumulativeXP: 50310
     title: Starter
@@ -6574,6 +6743,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 96
     cumulativeXP: 51234
     title: Starter
@@ -6584,6 +6754,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 97
     cumulativeXP: 52165
     title: Starter
@@ -6594,6 +6765,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 98
     cumulativeXP: 53103
     title: Starter
@@ -6604,6 +6776,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 99
     cumulativeXP: 54048
     title: Starter
@@ -6614,6 +6787,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
   - level: 100
     cumulativeXP: 55000
     title: Starter
@@ -6624,6 +6798,7 @@ MonoBehaviour:
       amount: 0
       products: []
       expansionObject: {fileID: 0}
+      expansionObjects: []
 --- !u!114 &8800000000004
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6813,4 +6988,5 @@ SceneRoots:
   - {fileID: 1920800352}
   - {fileID: 2134411770}
   - {fileID: 815816867}
+  - {fileID: 614023046}
   - {fileID: 1836915927}
