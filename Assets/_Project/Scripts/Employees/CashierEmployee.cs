@@ -54,7 +54,7 @@ public class CashierEmployee : MonoBehaviour
         if (!customer.IsWaitingAtScanner)
         {
             yield return new WaitForSeconds(retryDelay);
-            processing = false;
+            ReleaseCashierLock();
             yield break;
         }
 
@@ -66,7 +66,7 @@ public class CashierEmployee : MonoBehaviour
         if (toScan.Count == 0)
         {
             yield return new WaitForSeconds(retryDelay);
-            processing = false;
+            ReleaseCashierLock();
             yield break;
         }
 
