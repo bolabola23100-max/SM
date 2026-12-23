@@ -468,6 +468,14 @@ public class CustomerSystem : MonoBehaviour
             front.GoToConveyor(ScannerPoint);
     }
 
+    /// <summary>Returns the current checkout customer for an employee-operated register.</summary>
+    public bool TryGetFrontCustomerForEmployee(out CustomerAgent customer)
+    {
+        checkoutQueue.RemoveAll(entry => entry == null);
+        customer = checkoutQueue.Count > 0 ? checkoutQueue[0] : null;
+        return customer != null;
+    }
+
     public bool IsFrontCustomerProduct(ProductItem item)
     {
         checkoutQueue.RemoveAll(customer => customer == null);
