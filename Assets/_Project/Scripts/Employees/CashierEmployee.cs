@@ -11,6 +11,7 @@ public class CashierEmployee : MonoBehaviour
     private EmployeeAgent employee;
     private CheckoutManager checkout;
     private bool processing;
+    private static CashierEmployee activeCashier;
 
     private void Awake()
     {
@@ -26,7 +27,7 @@ public class CashierEmployee : MonoBehaviour
 
     private void Update()
     {
-        if (processing || checkout == null) return;
+        if (processing || checkout == null || (activeCashier != null && activeCashier != this)) return;
         if (DayNightCycleIsClosed()) return;
         StartCoroutine(ProcessQueue());
     }
@@ -40,12 +41,13 @@ public class CashierEmployee : MonoBehaviour
     private IEnumerator ProcessQueue()
     {
         processing = true;
+        activeCashier = this;
         CustomerAgent customer = null;
         CustomerSystem customers = CustomerSystem.Instance;
         if (customers == null || !customers.TryGetFrontCustomerForEmployee(out customer) || customer == null)
         {
             yield return new WaitForSeconds(retryDelay);
-            processing = false;
+            ReleaseCashierLock();
             yield break;
         }
 
@@ -81,6 +83,14 @@ public class CashierEmployee : MonoBehaviour
             checkout.CompleteEmployeeSale();
 
         yield return new WaitForSeconds(retryDelay);
-        processing = false;
+        ReleaseCashierLock();
     }
+
+    private void ReleaseCashierLock()
+    {
+        processing = false;
+        if (activeCashier == this) activeCashier = null;
+    }
+
+    private void OnDisable() { ReleaseCashierLock(); }
 }
