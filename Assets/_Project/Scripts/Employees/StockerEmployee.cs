@@ -70,7 +70,14 @@ public class StockerEmployee : MonoBehaviour
 
             Vector3 placePosition;
             if (!destination.TryGetEmployeeStockingPosition(assignedBox.Data, out placePosition))
-                continue;
+            {
+                employee.ReleaseCarried(cartonObject);
+                if (TryStoreInWarehouse(assignedBox))
+                    assignedBox = null;
+                else
+                    RestoreCartonToGround(cartonObject);
+                break;
+            }
 
             GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, Quaternion.identity);
             if (productObject == null) break;
