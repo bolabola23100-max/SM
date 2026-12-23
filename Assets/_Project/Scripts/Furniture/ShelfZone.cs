@@ -212,7 +212,7 @@ public class ShelfZone : MonoBehaviour
         Collider prefabCollider = data.productPrefab.GetComponentInChildren<Collider>();
         if (prefabCollider != null)
         {
-            localBounds = new Bounds(prefabCollider.bounds.center, prefabCollider.bounds.size);
+            localBounds = new Bounds(transform.root == null ? prefabCollider.bounds.center : data.productPrefab.transform.InverseTransformPoint(prefabCollider.bounds.center), prefabCollider.bounds.size);
             foundBounds = true;
         }
         if (!foundBounds)
@@ -220,7 +220,9 @@ public class ShelfZone : MonoBehaviour
             Renderer prefabRenderer = data.productPrefab.GetComponentInChildren<Renderer>();
             if (prefabRenderer != null)
             {
-                localBounds = prefabRenderer.localBounds;
+                Vector3 localCenter = data.productPrefab.transform.InverseTransformPoint(
+                    prefabRenderer.transform.TransformPoint(prefabRenderer.localBounds.center));
+                localBounds = new Bounds(localCenter, prefabRenderer.bounds.size);
                 foundBounds = true;
             }
         }
