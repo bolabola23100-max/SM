@@ -20,6 +20,7 @@ public class CustomerAgent : MonoBehaviour
     private static readonly int HasBasketHash = Animator.StringToHash("HasBasket");
     private static readonly int IsPickingProductHash = Animator.StringToHash("IsPickingProduct");
     private Transform carryPoint;
+    private MaterialPropertyBlock bodyPropertyBlock;
     private readonly List<GameObject> shoppingBasketObjects = new List<GameObject>();
     private const string ShoppingBasketObjectName = "shopping_basket_reverse_grip";
     private readonly List<ProductItem> carriedProducts = new List<ProductItem>();
@@ -107,7 +108,15 @@ public class CustomerAgent : MonoBehaviour
         Renderer bodyRenderer = GetComponent<Renderer>();
         if (bodyRenderer != null)
         {
-            bodyRenderer.material.color = outfitColor;
+            // Use a property block instead of Renderer.material so spawning customers
+            // does not instantiate a separate Material for every character.
+            if (bodyPropertyBlock == null)
+                bodyPropertyBlock = new MaterialPropertyBlock();
+
+            bodyRenderer.GetPropertyBlock(bodyPropertyBlock);
+            bodyPropertyBlock.SetColor("_BaseColor", outfitColor);
+            bodyPropertyBlock.SetColor("_Color", outfitColor);
+            bodyRenderer.SetPropertyBlock(bodyPropertyBlock);
             bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
