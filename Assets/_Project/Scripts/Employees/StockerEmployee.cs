@@ -79,11 +79,11 @@ public class StockerEmployee : MonoBehaviour
                 break;
             }
 
-            GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, Quaternion.identity);
+            GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, assignedBox.Data.productPrefab.transform.rotation);
             if (productObject == null) break;
             employee.ReleaseCarried(productObject);
 
-            productObject.transform.SetPositionAndRotation(placePosition, Quaternion.identity);
+            productObject.transform.SetPositionAndRotation(placePosition, destination.transform.rotation);
             Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
             foreach (Rigidbody body in bodies)
             {
