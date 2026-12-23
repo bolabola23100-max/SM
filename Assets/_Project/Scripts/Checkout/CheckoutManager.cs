@@ -35,6 +35,7 @@ public class CheckoutManager : MonoBehaviour
     private int baggedProductCount;
     // Prevents a second payment call from committing the same scanned cart twice.
     private bool saleProcessing;
+    private bool employeeCheckout;
 
     private readonly Dictionary<ProductItem, ScannedProduct> scannedProducts = new Dictionary<ProductItem, ScannedProduct>();
     private GameObject salesCanvas;
@@ -303,6 +304,38 @@ public class CheckoutManager : MonoBehaviour
     }
 
 
+    /// <summary>Scans a specific conveyor product for an employee-operated register.</summary>
+    public bool TryScanProductForEmployee(ProductItem product)
+    {
+        if (product == null || product.Data == null || scannedProducts.ContainsKey(product))
+            return false;
+
+        if (scannedProducts.Count == 0)
+            saleProcessing = false;
+
+        ProductDatabase database = ProductDatabase.Instance;
+        float configuredSellPrice = database != null
+            ? database.GetSellPrice(product.ProductId)
+            : product.MarketPrice;
+        scannedProducts.Add(product, new ScannedProduct
+        {
+            item = product,
+            price = Mathf.Max(0f, configuredSellPrice)
+        });
+
+        CustomerSystem.Instance?.NotifyProductScanned(product);
+        MoveScannedProductToBaggingPoint(product);
+        RefreshSalesUI();
+        return true;
+    }
+
+    public void CompleteEmployeeSale()
+    {
+        employeeCheckout = true;
+        CompleteSale();
+        employeeCheckout = false;
+    }
+
     private void MoveScannedProductToBaggingPoint(ProductItem product)
     {
         if (product == null) return;
@@ -365,7 +398,7 @@ public class CheckoutManager : MonoBehaviour
             return;
         }
 
-        if (!active || scannedProducts.Count == 0)
+        if ((!active && !employeeCheckout) || scannedProducts.Count == 0)
         {
             SetStatus("Scan at least one product before payment.");
             return;
