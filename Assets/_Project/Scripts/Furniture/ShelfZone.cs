@@ -212,7 +212,7 @@ public class ShelfZone : MonoBehaviour
         Collider prefabCollider = data.productPrefab.GetComponentInChildren<Collider>();
         if (prefabCollider != null)
         {
-            localBounds = new Bounds(transform.root == null ? prefabCollider.bounds.center : data.productPrefab.transform.InverseTransformPoint(prefabCollider.bounds.center), prefabCollider.bounds.size);
+            localBounds = new Bounds(data.productPrefab.transform.InverseTransformPoint(prefabCollider.bounds.center), prefabCollider.bounds.size);
             foundBounds = true;
         }
         if (!foundBounds)
