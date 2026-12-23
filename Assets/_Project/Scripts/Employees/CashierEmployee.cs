@@ -27,7 +27,7 @@ public class CashierEmployee : MonoBehaviour
 
     private void Update()
     {
-        if (processing || checkout == null || (activeCashier != null && activeCashier != this)) return;
+        if (processing || checkout == null || checkout.IsActive || (activeCashier != null && activeCashier != this)) return;
         if (DayNightCycleIsClosed()) return;
         StartCoroutine(ProcessQueue());
     }
@@ -72,14 +72,14 @@ public class CashierEmployee : MonoBehaviour
 
         for (int i = 0; i < toScan.Count; i++)
         {
-            if (customer == null || !customer.IsWaitingAtScanner) break;
+            if (customer == null || !customer.IsWaitingAtScanner || checkout.IsActive) break;
             ProductItem product = toScan[i];
             if (product != null)
                 checkout.TryScanProductForEmployee(product);
             yield return new WaitForSeconds(secondsPerProduct);
         }
 
-        if (customer != null && customer.IsWaitingAtScanner)
+        if (!checkout.IsActive && customer != null && customer.IsWaitingAtScanner)
             checkout.CompleteEmployeeSale();
 
         yield return new WaitForSeconds(retryDelay);
