@@ -26,6 +26,12 @@ public class StockerEmployee : MonoBehaviour
     private IEnumerator FindAndStock()
     {
         working = true;
+        if (employee == null || !employee.IsNavigationReady)
+        {
+            yield return new WaitForSeconds(idleRetryDelay);
+            working = false;
+            yield break;
+        }
         assignedBox = FindGroundCarton();
         if (assignedBox == null)
         {
