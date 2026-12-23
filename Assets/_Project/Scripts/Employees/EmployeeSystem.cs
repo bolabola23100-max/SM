@@ -20,9 +20,12 @@ public class EmployeeSystem : MonoBehaviour
         public EmployeeRole role;
         public GameObject characterPrefab;
         public Transform workPoint;
+        [Tooltip("Optional BoxCollider defining the exact area this employee may work inside. For a stocker, include the carton, shelf and warehouse locations they should serve.")]
+        public BoxCollider workArea;
         [Min(0f)] public float dailyWage = 20f;
         [Min(1)] public int maximumEmployees = 3;
         [Min(0.1f)] public float movementSpeed = 3.5f;
+        [Min(1f)] public float fallbackWorkRadius = 12f;
     }
 
     [Serializable]
@@ -65,10 +68,17 @@ public class EmployeeSystem : MonoBehaviour
             return false;
         }
 
-        NavMeshHit hit;
-        if (!NavMesh.SamplePosition(setup.workPoint.position, out hit, 2f, NavMesh.AllAreas))
+        if (setup.workArea != null && !setup.workArea.bounds.Contains(setup.workPoint.position))
         {
-            message = "Work point is not close to a baked NavMesh.";
+            message = "The " + role + " Work Point must be inside its Work Area.";
+            return false;
+        }
+
+        NavMeshHit hit;
+        if (!NavMesh.SamplePosition(setup.workPoint.position, out hit, 2f, NavMesh.AllAreas) ||
+            (setup.workArea != null && (setup.workArea.ClosestPoint(hit.position) - hit.position).sqrMagnitude > 0.04f))
+        {
+            message = "Work point is not on the NavMesh inside the assigned work area.";
             return false;
         }
         Vector3 spawnPosition = hit.position;
@@ -79,7 +89,7 @@ public class EmployeeSystem : MonoBehaviour
         NavMeshAgent agent = instance.GetComponent<NavMeshAgent>();
         if (agent == null) agent = instance.AddComponent<NavMeshAgent>();
         agent.speed = setup.movementSpeed;
-        if (!agent.isOnNavMesh && !agent.Warp(spawnPosition))
+        if (!agent.enabled || !agent.Warp(spawnPosition))
         {
             Destroy(instance);
             message = "Employee could not be placed on the NavMesh.";
@@ -88,6 +98,8 @@ public class EmployeeSystem : MonoBehaviour
 
         EmployeeAgent employeeAgent = instance.GetComponent<EmployeeAgent>();
         if (employeeAgent == null) employeeAgent = instance.AddComponent<EmployeeAgent>();
+        employeeAgent.ConfigureWorkArea(setup.workArea, setup.workPoint.position, setup.fallbackWorkRadius);
+        agent.isStopped = true;
 
         if (role == EmployeeRole.Cashier)
         {
