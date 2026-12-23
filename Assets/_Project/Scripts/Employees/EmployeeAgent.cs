@@ -10,6 +10,7 @@ public class EmployeeAgent : MonoBehaviour
     [SerializeField, Min(0.1f)] private float arrivalDistance = 0.7f;
     private NavMeshAgent agent;
     public Transform HandPoint => handPoint != null ? handPoint : transform;
+    public bool IsNavigationReady => agent != null && agent.enabled && agent.isOnNavMesh;
 
     private void Awake()
     {
@@ -33,9 +34,15 @@ public class EmployeeAgent : MonoBehaviour
         if (agent == null || !agent.isOnNavMesh) yield break;
         agent.isStopped = false;
         agent.SetDestination(position);
+        float timeout = 0f;
         while (agent != null && agent.enabled && agent.isOnNavMesh &&
                (agent.pathPending || agent.remainingDistance > Mathf.Max(arrivalDistance, agent.stoppingDistance)))
+        {
+            if (!agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathInvalid) break;
+            timeout += Time.deltaTime;
+            if (timeout >= 30f) break;
             yield return null;
+        }
         if (agent != null && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
     }
 
