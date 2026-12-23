@@ -58,7 +58,8 @@ public class EmployeeSystem : MonoBehaviour
         }
 
         int count = hiredEmployees.FindAll(x => x != null && x.role == role && x.instance != null).Count;
-        if (count >= setup.maximumEmployees)
+        int employeeLimit = role == EmployeeRole.Cashier ? Mathf.Min(1, setup.maximumEmployees) : setup.maximumEmployees;
+        if (count >= employeeLimit)
         {
             message = "Maximum employees reached for " + role + ".";
             return false;
