@@ -14,6 +14,7 @@ public class StockerEmployee : MonoBehaviour
     private EmployeeAgent employee;
     private bool working;
     private ProductBox assignedBox;
+    private readonly Dictionary<ProductBox, float> retryAfter = new Dictionary<ProductBox, float>();
 
     private void Awake() { employee = GetComponent<EmployeeAgent>(); }
 
@@ -70,7 +71,10 @@ public class StockerEmployee : MonoBehaviour
                 if (TryStoreInWarehouse(assignedBox))
                     assignedBox = null;
                 else
+                {
+                    MarkCartonForRetry(assignedBox);
                     RestoreCartonToGround(cartonObject);
+                }
                 break;
             }
 
@@ -128,6 +132,8 @@ public class StockerEmployee : MonoBehaviour
         foreach (ProductBox box in boxes)
         {
             if (box == null || !IsAvailableGroundCarton(box)) continue;
+            if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) continue;
+            retryAfter.Remove(box);
             float distance = Vector3.Distance(transform.position, box.transform.position);
             if (distance < bestDistance) { best = box; bestDistance = distance; }
         }
@@ -172,6 +178,11 @@ public class StockerEmployee : MonoBehaviour
             if (zones[i] != null && zones[i].TryStore(box))
                 return true;
         return false;
+    }
+
+    private void MarkCartonForRetry(ProductBox box)
+    {
+        if (box != null) retryAfter[box] = Time.time + 15f;
     }
 
     private void RestoreCartonToGround(GameObject carton)
