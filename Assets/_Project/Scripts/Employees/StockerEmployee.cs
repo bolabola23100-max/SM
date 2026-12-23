@@ -42,7 +42,7 @@ public class StockerEmployee : MonoBehaviour
         }
 
         yield return employee.MoveTo(assignedBox.transform.position);
-        if (assignedBox == null || !IsAvailableGroundCarton(assignedBox))
+        if (assignedBox == null || !IsAvailableGroundCarton(assignedBox) || Vector3.Distance(transform.position, assignedBox.transform.position) > 2f)
         {
             assignedBox = null;
             working = false;
@@ -57,6 +57,8 @@ public class StockerEmployee : MonoBehaviour
         if (!assignedBox.IsOpen && !assignedBox.Open())
         {
             employee.ReleaseCarried(cartonObject);
+            MarkCartonForRetry(assignedBox);
+            RestoreCartonToGround(cartonObject);
             assignedBox = null;
             working = false;
             yield break;
@@ -85,7 +87,10 @@ public class StockerEmployee : MonoBehaviour
                 if (TryStoreInWarehouse(assignedBox))
                     assignedBox = null;
                 else
+                {
+                    MarkCartonForRetry(assignedBox);
                     RestoreCartonToGround(cartonObject);
+                }
                 break;
             }
 
