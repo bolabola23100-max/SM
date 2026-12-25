@@ -145,6 +145,9 @@ public class WorkerManagementSystem : MonoBehaviour
             return false;
         }
 
+        Animator animator = instance.GetComponentInChildren<Animator>();
+        if (animator != null) animator.applyRootMotion = false;
+
         hiredWorkers.Add(new HiredWorker
         {
             workerName = job.displayName + " " + (count + 1),
@@ -153,12 +156,12 @@ public class WorkerManagementSystem : MonoBehaviour
             instance = instance
         });
 
-        StartCoroutine(MoveWorkerToStandingPoint(agent, instance.transform, standHit.position, job.standingPoint.rotation));
+        StartCoroutine(MoveWorkerToStandingPoint(agent, instance.transform, animator, standHit.position, job.standingPoint.rotation));
         message = job.displayName + " hired. The worker is walking to the assigned standing point.";
         return true;
     }
 
-    private IEnumerator MoveWorkerToStandingPoint(NavMeshAgent agent, Transform worker, Vector3 destination, Quaternion finalRotation)
+    private IEnumerator MoveWorkerToStandingPoint(NavMeshAgent agent, Transform worker, Animator animator, Vector3 destination, Quaternion finalRotation)
     {
         if (agent == null || worker == null || !agent.enabled || !agent.isOnNavMesh)
             yield break;
@@ -181,6 +184,7 @@ public class WorkerManagementSystem : MonoBehaviour
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.05f)
                 break;
 
+            UpdateWorkerAnimation(animator, agent.velocity.magnitude);
             timeout += Time.deltaTime;
             if (timeout >= 60f)
             {
@@ -195,7 +199,22 @@ public class WorkerManagementSystem : MonoBehaviour
 
         agent.isStopped = true;
         agent.ResetPath();
+        UpdateWorkerAnimation(animator, 0f);
         worker.SetPositionAndRotation(destination, finalRotation);
+    }
+
+    private static void UpdateWorkerAnimation(Animator animator, float speed)
+    {
+        if (animator == null) return;
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Float &&
+                (parameter.name == "Speed" || parameter.name == "MoveSpeed"))
+                animator.SetFloat(parameter.name, speed);
+            else if (parameter.type == AnimatorControllerParameterType.Bool &&
+                (parameter.name == "IsWalking" || parameter.name == "Moving"))
+                animator.SetBool(parameter.name, speed > 0.08f);
+        }
     }
 
     public bool Fire(GameObject workerObject, out string message)
