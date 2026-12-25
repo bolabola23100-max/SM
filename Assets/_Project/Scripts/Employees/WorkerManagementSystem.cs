@@ -165,6 +165,25 @@ public class WorkerManagementSystem : MonoBehaviour
         foreach (Animator workerAnimator in animators)
             if (workerAnimator != null) workerAnimator.applyRootMotion = false;
 
+        WorkerController workerController = instance.GetComponent<WorkerController>();
+        if (workerController == null) workerController = instance.AddComponent<WorkerController>();
+        workerController.Initialize();
+
+        // Attach only the selected job behaviour. These are new worker scripts;
+        // no legacy EmployeeAgent/StockerEmployee/CashierEmployee is used.
+        if (job.role == WorkerRole.Cashier)
+        {
+            WorkerCashierAI cashier = instance.GetComponent<WorkerCashierAI>();
+            if (cashier == null) cashier = instance.AddComponent<WorkerCashierAI>();
+            cashier.Configure(workerController);
+        }
+        else if (job.role == WorkerRole.Stocker)
+        {
+            WorkerStockerAI stocker = instance.GetComponent<WorkerStockerAI>();
+            if (stocker == null) stocker = instance.AddComponent<WorkerStockerAI>();
+            stocker.Configure(workerController);
+        }
+
         hiredWorkers.Add(new HiredWorker
         {
             workerName = job.displayName + " " + (count + 1),
@@ -235,6 +254,15 @@ public class WorkerManagementSystem : MonoBehaviour
         agent.ResetPath();
         UpdateWorkerAnimation(animator, 0f);
         worker.SetPositionAndRotation(destination, finalRotation);
+
+        WorkerController controller = worker.GetComponent<WorkerController>();
+        if (controller != null) controller.SetMoving(false);
+
+        WorkerCashierAI cashierJob = worker.GetComponent<WorkerCashierAI>();
+        if (cashierJob != null) cashierJob.BeginWork();
+
+        WorkerStockerAI stockerJob = worker.GetComponent<WorkerStockerAI>();
+        if (stockerJob != null) stockerJob.BeginWork();
     }
 
     private static void UpdateWorkerAnimation(Animator animator, float speed)
