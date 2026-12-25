@@ -527,73 +527,102 @@ public class ComputerShopUI : MonoBehaviour
         CreateButton(contentArea, "BACK TO MAIN", new Vector2(0.77f, 0.90f), new Vector2(0.975f, 0.99f),
             new Color(0.14f, 0.30f, 0.40f), Color.white, () => ShowPage("Main"));
 
-        EmployeeSystem employees = EmployeeSystem.Instance;
-        if (employees == null)
+        WorkerManagementSystem workers = WorkerManagementSystem.Instance;
+        if (workers == null)
         {
-            CreateText(contentArea, "Add EmployeeSystem to the CheckoutManager object and configure its job prefabs and work points.",
-                22, FontStyle.Bold, new Vector2(0.04f, 0.55f), new Vector2(0.96f, 0.78f),
+            CreateText(contentArea, "WORKER MANAGEMENT SYSTEM IS NOT ASSIGNED IN THE SCENE.",
+                22, FontStyle.Bold, new Vector2(0.04f, 0.48f), new Vector2(0.96f, 0.75f),
                 TextAnchor.MiddleCenter, new Color(0.65f, 0.12f, 0.10f));
             return;
         }
 
-        CreateText(contentArea, "DAILY WAGES: $" + employees.GetDailyWageTotal().ToString("0.00"),
+        CreateText(contentArea, "DAILY WAGES: $" + workers.GetDailyWageTotal().ToString("0.00"),
             22, FontStyle.Bold, new Vector2(0.04f, 0.81f), new Vector2(0.55f, 0.88f),
             TextAnchor.MiddleLeft, green);
 
-        IReadOnlyList<EmployeeSystem.EmployeeSetup> jobs = employees.AvailableJobs;
-        float jobY = 0.69f;
-        for (int i = 0; i < jobs.Count && i < 2; i++)
+        IReadOnlyList<WorkerManagementSystem.WorkerJob> jobs = workers.AvailableWorkers;
+        float jobY = 0.70f;
+        int shownJobs = 0;
+        for (int i = 0; i < jobs.Count && shownJobs < 3; i++)
         {
-            EmployeeSystem.EmployeeSetup job = jobs[i];
+            WorkerManagementSystem.WorkerJob job = jobs[i];
             if (job == null) continue;
-            string label = job.role.ToString().ToUpperInvariant() + "  |  $" + job.dailyWage.ToString("0.00") + " / DAY";
-            CreateText(contentArea, label, 20, FontStyle.Bold,
-                new Vector2(0.04f, jobY), new Vector2(0.68f, jobY + 0.075f), TextAnchor.MiddleLeft, ink);
-            EmployeeRole role = job.role;
-            CreateButton(contentArea, "HIRE", new Vector2(0.72f, jobY), new Vector2(0.94f, jobY + 0.075f),
-                green, Color.white, () => HireEmployeeFromPage(role), 18);
-            jobY -= 0.095f;
+            shownJobs++;
+            int hiredCount = workers.GetHiredCount(job);
+            string label = job.displayName.ToUpperInvariant() + "  |  $" +
+                job.purchasePrice.ToString("0.00") + "  |  $" + job.dailyWage.ToString("0.00") +
+                "/DAY  (" + hiredCount + "/" + job.maximumEmployees + ")";
+            CreateText(contentArea, label, 18, FontStyle.Bold,
+                new Vector2(0.04f, jobY), new Vector2(0.70f, jobY + 0.075f), TextAnchor.MiddleLeft, ink);
+
+            Button hireButton = CreateButton(contentArea, "BUY", new Vector2(0.75f, jobY),
+                new Vector2(0.94f, jobY + 0.075f), green, Color.white,
+                () => HireWorkerFromPage(job), 18);
+            hireButton.interactable = hiredCount < job.maximumEmployees &&
+                job.characterPrefab != null && job.spawnPoint != null && job.standingPoint != null;
+            jobY -= 0.09f;
         }
 
-        IReadOnlyList<EmployeeSystem.HiredEmployee> hired = employees.HiredEmployees;
-        float hiredY = 0.43f;
-        CreateText(contentArea, "YOUR EMPLOYEES", 23, FontStyle.Bold,
-            new Vector2(0.04f, 0.46f), new Vector2(0.60f, 0.53f), TextAnchor.MiddleLeft, ink);
-        for (int i = 0; i < hired.Count && i < 5; i++)
+        if (shownJobs == 0)
         {
-            EmployeeSystem.HiredEmployee employee = hired[i];
-            if (employee == null || employee.instance == null) continue;
-            string label = employee.employeeName + "  |  " + employee.role + "  |  $" + employee.dailyWage.ToString("0.00");
-            CreateText(contentArea, label, 17, FontStyle.Normal,
-                new Vector2(0.04f, hiredY), new Vector2(0.72f, hiredY + 0.065f), TextAnchor.MiddleLeft, muted);
-            GameObject target = employee.instance;
-            CreateButton(contentArea, "FIRE", new Vector2(0.76f, hiredY), new Vector2(0.94f, hiredY + 0.065f),
-                new Color(0.70f, 0.16f, 0.13f), Color.white, () => FireEmployeeFromPage(target), 16);
-            hiredY -= 0.075f;
+            CreateText(contentArea, "ADD WORKER TYPES TO WORKER MANAGEMENT SYSTEM IN THE INSPECTOR.",
+                18, FontStyle.Bold, new Vector2(0.04f, 0.62f), new Vector2(0.96f, 0.75f),
+                TextAnchor.MiddleCenter, muted);
+        }
+
+        CreateText(contentArea, "YOUR EMPLOYEES", 22, FontStyle.Bold,
+            new Vector2(0.04f, 0.40f), new Vector2(0.60f, 0.47f), TextAnchor.MiddleLeft, ink);
+
+        IReadOnlyList<WorkerManagementSystem.HiredWorker> hired = workers.HiredWorkers;
+        float hiredY = 0.31f;
+        int shownWorkers = 0;
+        for (int i = 0; i < hired.Count && shownWorkers < 4; i++)
+        {
+            WorkerManagementSystem.HiredWorker worker = hired[i];
+            if (worker == null || worker.instance == null) continue;
+            shownWorkers++;
+            string label = worker.workerName + "  |  " + worker.role + "  |  $" +
+                worker.dailyWage.ToString("0.00") + "/DAY";
+            CreateText(contentArea, label, 16, FontStyle.Normal,
+                new Vector2(0.04f, hiredY), new Vector2(0.72f, hiredY + 0.06f),
+                TextAnchor.MiddleLeft, muted);
+            GameObject target = worker.instance;
+            CreateButton(contentArea, "FIRE", new Vector2(0.76f, hiredY),
+                new Vector2(0.94f, hiredY + 0.06f), new Color(0.70f, 0.16f, 0.13f),
+                Color.white, () => FireWorkerFromPage(target), 15);
+            hiredY -= 0.065f;
+        }
+
+        if (shownWorkers == 0)
+        {
+            CreateText(contentArea, "NO WORKERS HIRED YET.",
+                17, FontStyle.Normal, new Vector2(0.04f, 0.20f), new Vector2(0.70f, 0.28f),
+                TextAnchor.MiddleLeft, muted);
         }
     }
 
-    private void HireEmployeeFromPage(EmployeeRole role)
+    private void HireWorkerFromPage(WorkerManagementSystem.WorkerJob job)
     {
-        EmployeeSystem employees = EmployeeSystem.Instance;
-        if (employees == null) return;
+        WorkerManagementSystem workers = WorkerManagementSystem.Instance;
+        if (workers == null) return;
         string message;
-        employees.Hire(role, out message);
+        workers.Hire(job, out message);
         SetStatus(message);
         ClearContent();
         BuildEmployeesPage();
     }
 
-    private void FireEmployeeFromPage(GameObject employee)
+    private void FireWorkerFromPage(GameObject worker)
     {
-        EmployeeSystem employees = EmployeeSystem.Instance;
-        if (employees == null) return;
+        WorkerManagementSystem workers = WorkerManagementSystem.Instance;
+        if (workers == null) return;
         string message;
-        employees.Fire(employee, out message);
+        workers.Fire(worker, out message);
         SetStatus(message);
         ClearContent();
         BuildEmployeesPage();
     }
+
     private void BuildExpansionPage()
     {
         CreateText(contentArea, "EXPANSIONS", 30, FontStyle.Bold,
