@@ -99,6 +99,11 @@ public class WorkerStockerAI : MonoBehaviour
 
                 yield return MoveTo(shelfHit.position);
                 if (!working || carton == null) break;
+                if (Vector3.Distance(transform.position, shelfHit.position) > interactionDistance + 0.5f)
+                {
+                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    break;
+                }
 
                 if (!shelf.TryGetEmployeeStockingPosition(carton.Data, out Vector3 placePosition))
                 {
