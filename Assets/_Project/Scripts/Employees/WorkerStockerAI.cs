@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,11 +14,26 @@ public class WorkerStockerAI : MonoBehaviour
     [SerializeField, Min(0.5f)] private float interactionDistance = 1.6f;
     [SerializeField] private bool useWarehouseWhenStoreIsFull = true;
 
+    [Header("Carrying")]
+    [SerializeField] private Vector3 cartonHandOffset = Vector3.zero;
+    [SerializeField] private Vector3 cartonHandRotation = Vector3.zero;
+    [SerializeField, Min(0.05f)] private float productPlaceDuration = 0.22f;
+    [SerializeField, Min(0.1f)] private float movementTimeout = 45f;
+
     private NavMeshAgent agent;
     private WorkerController workerController;
     private bool working;
     private readonly Dictionary<ProductBox, float> retryAfter = new Dictionary<ProductBox, float>();
     private static readonly HashSet<ProductBox> reservedCartons = new HashSet<ProductBox>();
+
+    private ProductBox heldCarton;
+    private Transform originalParent;
+    private Vector3 originalLocalPosition;
+    private Quaternion originalLocalRotation;
+    private Vector3 originalLocalScale;
+    private bool originalWasKinematic;
+    private bool originalUseGravity;
+    private bool originalDetectCollisions;
 
     public void Configure(WorkerController controller) { workerController = controller; }
 
@@ -48,40 +64,38 @@ public class WorkerStockerAI : MonoBehaviour
             }
 
             reservedCartons.Add(carton);
-            Vector3 originalPosition = carton.transform.position;
-            if (!NavMesh.SamplePosition(originalPosition, out NavMeshHit cartonHit, 2f, agent.areaMask))
+            Vector3 cartonPosition = carton.transform.position;
+            if (!NavMesh.SamplePosition(cartonPosition, out NavMeshHit cartonHit, 2f, agent.areaMask))
             {
-                reservedCartons.Remove(carton);
+                ReleaseReservation(carton);
                 retryAfter[carton] = Time.time + 10f;
                 yield return new WaitForSeconds(retryDelay);
                 continue;
             }
 
-            yield return MoveTo(cartonHit.position);
-            if (!working || carton == null || Vector3.Distance(transform.position, carton.transform.position) > interactionDistance)
+            bool reachedCarton = false;
+            yield return MoveTo(cartonHit.position, result => reachedCarton = result);
+            if (!working || carton == null || !reachedCarton ||
+                Vector3.Distance(transform.position, carton.transform.position) > interactionDistance)
             {
-                reservedCartons.Remove(carton);
+                ReleaseReservation(carton);
                 if (carton != null) retryAfter[carton] = Time.time + 10f;
+                yield return new WaitForSeconds(0.2f);
                 continue;
             }
 
-            Transform hand = workerController != null ? workerController.HandPoint : transform;
-            Rigidbody boxBody = carton.GetComponent<Rigidbody>();
-            if (boxBody != null)
+            if (!PickUpCarton(carton))
             {
-                boxBody.linearVelocity = Vector3.zero;
-                boxBody.angularVelocity = Vector3.zero;
-                boxBody.isKinematic = true;
-                boxBody.useGravity = false;
+                ReleaseReservation(carton);
+                retryAfter[carton] = Time.time + 10f;
+                yield return new WaitForSeconds(retryDelay);
+                continue;
             }
-            carton.transform.SetParent(hand, false);
-            carton.transform.localPosition = Vector3.zero;
-            carton.transform.localRotation = Quaternion.identity;
 
             if (!carton.IsOpen && !carton.Open())
             {
-                RestoreCarton(carton, originalPosition);
-                reservedCartons.Remove(carton);
+                RestoreCarton();
+                ReleaseReservation(carton);
                 retryAfter[carton] = Time.time + 10f;
                 continue;
             }
@@ -102,25 +116,35 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                yield return MoveTo(shelfHit.position);
+                bool reachedShelf = false;
+                yield return MoveTo(shelfHit.position, result => reachedShelf = result);
                 if (!working || carton == null) break;
-                if (Vector3.Distance(transform.position, shelfHit.position) > interactionDistance + 0.5f)
+                if (!reachedShelf || Vector3.Distance(transform.position, shelfHit.position) > interactionDistance + 0.5f)
                 {
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
 
-                if (!shelf.TryGetEmployeeStockingPosition(carton.Data, out Vector3 placePosition))
+                // Re-check capacity after the worker arrives; another worker may have filled the shelf.
+                if (shelf == null || shelf.IsFull || !shelf.CanAcceptData(carton.Data) ||
+                    !shelf.TryGetEmployeeStockingPosition(carton.Data, out Vector3 placePosition))
                 {
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
 
-                GameObject productObject = carton.TakeOne(hand.position, carton.transform.rotation);
+                Transform hand = GetHandPoint();
+                GameObject productObject = carton.TakeOne(hand.position, hand.rotation);
+                if (productObject == null)
+                {
+                    Debug.LogWarning("[WorkerStockerAI] ProductBox.TakeOne returned null. Carton was kept by the worker.", carton);
+                    break;
+                }
+
+                productObject.transform.SetPositionAndRotation(hand.position, shelf.transform.rotation);
+                yield return MoveProductToShelf(productObject.transform, placePosition, shelf.transform.rotation);
+
                 if (productObject == null) break;
-                productObject.transform.SetPositionAndRotation(placePosition, shelf.transform.rotation);
-                productObject.transform.SetParent(null, true);
-
                 Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
                 foreach (Rigidbody body in bodies)
                 {
@@ -130,51 +154,158 @@ public class WorkerStockerAI : MonoBehaviour
                     body.useGravity = false;
                 }
 
-                if (!shelf.RegisterProduct(productObject.transform))
+                if (shelf == null || !shelf.RegisterProduct(productObject.transform))
                 {
-                    carton.GiveBack(productObject);
+                    if (carton != null) carton.GiveBack(productObject);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
+
                 yield return new WaitForSeconds(secondsPerProduct);
             }
 
             if (carton != null && carton.IsEmpty)
+            {
+                heldCarton = null;
                 Destroy(carton.gameObject);
+            }
             else if (carton != null && !storedInWarehouse)
             {
-                RestoreCarton(carton, originalPosition);
+                RestoreCarton();
                 retryAfter[carton] = Time.time + 15f;
             }
-            reservedCartons.Remove(carton);
+
+            ReleaseReservation(carton);
             yield return new WaitForSeconds(0.35f);
         }
     }
 
-    private IEnumerator MoveTo(Vector3 destination)
+    private bool PickUpCarton(ProductBox carton)
     {
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh) yield break;
-        NavMeshPath path = new NavMeshPath();
-        if (!agent.CalculatePath(destination, path) || path.status != NavMeshPathStatus.PathComplete) yield break;
+        if (carton == null) return false;
 
-        agent.isStopped = false;
-        if (!agent.SetPath(path)) yield break;
-        float timer = 0f;
-        while (working && agent != null && agent.enabled && agent.isOnNavMesh &&
-               (agent.pathPending || agent.remainingDistance > Mathf.Max(agent.stoppingDistance + 0.1f, 0.35f)))
+        Transform hand = GetHandPoint();
+        Rigidbody body = carton.GetComponent<Rigidbody>();
+
+        originalParent = carton.transform.parent;
+        originalLocalPosition = carton.transform.localPosition;
+        originalLocalRotation = carton.transform.localRotation;
+        originalLocalScale = carton.transform.localScale;
+
+        if (body != null)
         {
-            if (!agent.pathPending && agent.pathStatus != NavMeshPathStatus.PathComplete) break;
-            if (workerController != null) workerController.SetMoving(agent.velocity.sqrMagnitude > 0.01f);
-            timer += Time.deltaTime;
-            if (timer > 45f) break;
+            originalWasKinematic = body.isKinematic;
+            originalUseGravity = body.useGravity;
+            originalDetectCollisions = body.detectCollisions;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+            body.useGravity = false;
+            body.detectCollisions = false;
+        }
+
+        // Keep the carton at its original world size. SetParent(hand, false) inherited
+        // the worker/hand scale and made the carton shrink or grow.
+        Vector3 worldScale = carton.transform.lossyScale;
+        carton.transform.SetParent(hand, true);
+        carton.transform.localScale = DivideScale(worldScale, hand.lossyScale);
+        carton.transform.position = hand.TransformPoint(cartonHandOffset);
+        carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
+
+        heldCarton = carton;
+        return true;
+    }
+
+    private Transform GetHandPoint()
+    {
+        if (workerController != null && workerController.HandPoint != null)
+            return workerController.HandPoint;
+        return transform;
+    }
+
+    private static Vector3 DivideScale(Vector3 value, Vector3 divisor)
+    {
+        return new Vector3(
+            Mathf.Abs(divisor.x) > 0.0001f ? value.x / divisor.x : value.x,
+            Mathf.Abs(divisor.y) > 0.0001f ? value.y / divisor.y : value.y,
+            Mathf.Abs(divisor.z) > 0.0001f ? value.z / divisor.z : value.z);
+    }
+
+    private IEnumerator MoveProductToShelf(Transform product, Vector3 targetPosition, Quaternion targetRotation)
+    {
+        if (product == null) yield break;
+
+        Vector3 startPosition = product.position;
+        Quaternion startRotation = product.rotation;
+        float duration = Mathf.Max(0.05f, productPlaceDuration);
+        float elapsed = 0f;
+
+        while (working && product != null && elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            product.SetPositionAndRotation(
+                Vector3.Lerp(startPosition, targetPosition, t),
+                Quaternion.Slerp(startRotation, targetRotation, t));
             yield return null;
         }
+
+        if (product != null)
+            product.SetPositionAndRotation(targetPosition, targetRotation);
+    }
+
+    private IEnumerator MoveTo(Vector3 destination, Action<bool> completed)
+    {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        NavMeshPath path = new NavMeshPath();
+        if (!agent.CalculatePath(destination, path) || path.status != NavMeshPathStatus.PathComplete)
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        agent.isStopped = false;
+        if (!agent.SetPath(path))
+        {
+            agent.isStopped = true;
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        float timer = 0f;
+        while (working && agent != null && agent.enabled && agent.isOnNavMesh)
+        {
+            if (!agent.pathPending)
+            {
+                if (agent.pathStatus != NavMeshPathStatus.PathComplete) break;
+                if (agent.remainingDistance <= Mathf.Max(agent.stoppingDistance + 0.1f, 0.35f))
+                    break;
+            }
+
+            if (workerController != null)
+                workerController.SetMoving(agent.velocity.sqrMagnitude > 0.01f);
+
+            timer += Time.deltaTime;
+            if (timer >= movementTimeout) break;
+            yield return null;
+        }
+
+        bool arrived = working && agent != null && agent.enabled && agent.isOnNavMesh &&
+                       !agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathComplete &&
+                       Vector3.Distance(transform.position, destination) <= Mathf.Max(interactionDistance, agent.stoppingDistance + 0.5f);
+
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = true;
             agent.ResetPath();
         }
         if (workerController != null) workerController.SetMoving(false);
+        completed?.Invoke(arrived);
     }
 
     private ProductBox FindGroundCarton()
@@ -182,69 +313,149 @@ public class WorkerStockerAI : MonoBehaviour
         ProductBox[] boxes = FindObjectsByType<ProductBox>(FindObjectsSortMode.None);
         ProductBox best = null;
         float bestDistance = float.MaxValue;
+
         foreach (ProductBox box in boxes)
         {
-            if (box == null || box.IsEmpty || box.Data == null || box.GetComponentInParent<StorageCartonZone>() != null ||
+            if (box == null || box.IsEmpty || box.Data == null ||
+                box.GetComponentInParent<StorageCartonZone>() != null ||
                 reservedCartons.Contains(box))
                 continue;
-            if (workerController != null && box.transform.IsChildOf(workerController.HandPoint)) continue;
+
+            if (workerController != null && box.transform.IsChildOf(workerController.HandPoint))
+                continue;
+
             Rigidbody body = box.GetComponent<Rigidbody>();
             if (body != null && body.isKinematic) continue;
             if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) continue;
+
             float distance = (box.transform.position - transform.position).sqrMagnitude;
-            if (distance < bestDistance) { best = box; bestDistance = distance; }
+            if (distance < bestDistance)
+            {
+                best = box;
+                bestDistance = distance;
+            }
         }
+
         return best;
     }
 
     private ShelfZone FindAvailableShelf(ProductData data)
     {
+        if (data == null) return null;
+
         ShelfZone[] shelves = FindObjectsByType<ShelfZone>(FindObjectsSortMode.None);
         ShelfZone best = null;
         float bestDistance = float.MaxValue;
+
         foreach (ShelfZone shelf in shelves)
         {
             if (shelf == null || shelf.ZoneCategory != ShelfZoneCategory.ProductShelf ||
-                shelf.IsFull || !shelf.CanAcceptData(data)) continue;
-            if (!shelf.TryGetEmployeeStockingPosition(data, out Vector3 ignored)) continue;
+                shelf.IsFull || !shelf.CanAcceptData(data))
+                continue;
+
+            if (!shelf.TryGetEmployeeStockingPosition(data, out Vector3 ignored))
+                continue;
+
             float distance = (shelf.transform.position - transform.position).sqrMagnitude;
-            if (distance < bestDistance) { best = shelf; bestDistance = distance; }
+            if (distance < bestDistance)
+            {
+                best = shelf;
+                bestDistance = distance;
+            }
         }
+
         return best;
     }
 
     private bool TryStoreInWarehouse(ProductBox carton)
     {
         if (!useWarehouseWhenStoreIsFull || carton == null) return false;
+
         ExpansionManager expansion = FindFirstObjectByType<ExpansionManager>();
-        if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen) return false;
+        if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen)
+            return false;
+
         StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
         foreach (StorageCartonZone zone in zones)
         {
             if (zone == null || !zone.CanStore(carton)) continue;
-            agent.isStopped = true;
+
+            // Detach without changing world scale before handing it to the warehouse zone.
             carton.transform.SetParent(null, true);
-            return zone.TryStore(carton);
+            Rigidbody body = carton.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+                body.useGravity = false;
+                body.detectCollisions = true;
+            }
+
+            if (zone.TryStore(carton))
+            {
+                heldCarton = null;
+                return true;
+            }
+
+            // TryStore failed; put it back in the worker's hand so the normal restore path can run.
+            Transform hand = GetHandPoint();
+            Vector3 worldScale = carton.transform.lossyScale;
+            carton.transform.SetParent(hand, true);
+            carton.transform.localScale = DivideScale(worldScale, hand.lossyScale);
+            carton.transform.position = hand.TransformPoint(cartonHandOffset);
+            carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
         }
+
         return false;
     }
 
-    private void RestoreCarton(ProductBox carton, Vector3 originalPosition)
+    private void RestoreCarton()
     {
+        ProductBox carton = heldCarton;
         if (carton == null) return;
-        carton.transform.SetParent(null, true);
-        carton.transform.position = originalPosition;
+
+        carton.transform.SetParent(originalParent, false);
+        carton.transform.localPosition = originalLocalPosition;
+        carton.transform.localRotation = originalLocalRotation;
+        carton.transform.localScale = originalLocalScale;
+
         Rigidbody body = carton.GetComponent<Rigidbody>();
         if (body != null)
         {
-            body.isKinematic = false;
-            body.useGravity = true;
+            body.isKinematic = originalWasKinematic;
+            body.useGravity = originalUseGravity;
+            body.detectCollisions = originalDetectCollisions;
+            if (!body.isKinematic)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
         }
+
+        heldCarton = null;
+    }
+
+    private void ReleaseReservation(ProductBox carton)
+    {
+        if (carton != null) reservedCartons.Remove(carton);
     }
 
     private void OnDisable()
     {
         working = false;
+        if (heldCarton != null)
+            RestoreCarton();
+
+        // A disabled worker must never leave a carton locked for every other worker.
+        ProductBox[] staleReservations = new ProductBox[reservedCartons.Count];
+        reservedCartons.CopyTo(staleReservations);
+        foreach (ProductBox carton in staleReservations)
+        {
+            if (carton == null || carton.transform.IsChildOf(transform))
+                reservedCartons.Remove(carton);
+        }
+
         if (agent != null && agent.enabled && agent.isOnNavMesh)
         {
             agent.isStopped = true;
