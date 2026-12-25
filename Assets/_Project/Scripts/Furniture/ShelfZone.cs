@@ -256,7 +256,7 @@ public class ShelfZone : MonoBehaviour
             {
                 Collider overlap = overlaps[i];
                 if (overlap == null || overlap == area) continue;
-                if (overlap.GetComponentInParent<ShelfZone>() == this && overlap.isTrigger) continue;
+                if (overlap.GetComponentInParent<ProductItem>() == null) continue;
                 blocked = true;
                 break;
             }
@@ -264,6 +264,7 @@ public class ShelfZone : MonoBehaviour
             if (!blocked)
             {
                 position = candidate - data.productPrefab.transform.TransformVector(localBounds.center);
+                position.y += zoneBounds.min.y + extents.y - zoneBounds.center.y;
                 return true;
             }
         }
