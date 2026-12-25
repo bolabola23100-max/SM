@@ -3273,7 +3273,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4b3c2d1e0a94756a8b9c0d1e2f34567, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WorkerManagementSystem
-  availableWorkers: []
+  availableWorkers:
+  - displayName: Cashier
+    role: 0
+    characterPrefab: {fileID: 651800410792414904, guid: 39041a946089079468f2d931e7193e81, type: 3}
+    spawnPoint: {fileID: 0}
+    standingPoint: {fileID: 0}
+    purchasePrice: 100
+    dailyWage: 20
+    maximumEmployees: 1
+    movementSpeed: 2
+    stoppingDistance: 0.2
+  - displayName: Stocker
+    role: 1
+    characterPrefab: {fileID: 7101653055279162825, guid: 5a123cb7445a3cd40af2dbd14976828d, type: 3}
+    spawnPoint: {fileID: 0}
+    standingPoint: {fileID: 0}
+    purchasePrice: 100
+    dailyWage: 20
+    maximumEmployees: 2
+    movementSpeed: 2
+    stoppingDistance: 0.2
   hiredWorkers: []
 --- !u!114 &1729535240 stripped
 MonoBehaviour:
