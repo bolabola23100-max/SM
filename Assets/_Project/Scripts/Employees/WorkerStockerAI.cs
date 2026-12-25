@@ -327,6 +327,12 @@ public class WorkerStockerAI : MonoBehaviour
             if (body != null && body.isKinematic) continue;
             if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) continue;
 
+            // Never pick up or open a carton unless its contents have somewhere to go.
+            // This prevents the worker from visiting every carton and merely opening it
+            // when no compatible/free shelf or warehouse slot exists.
+            if (FindAvailableShelf(box.Data) == null && !CanStoreInWarehouse(box))
+                continue;
+
             float distance = (box.transform.position - transform.position).sqrMagnitude;
             if (distance < bestDistance)
             {
@@ -366,13 +372,25 @@ public class WorkerStockerAI : MonoBehaviour
         return best;
     }
 
-    private bool TryStoreInWarehouse(ProductBox carton)
+    private bool CanStoreInWarehouse(ProductBox carton)
     {
         if (!useWarehouseWhenStoreIsFull || carton == null) return false;
 
         ExpansionManager expansion = FindFirstObjectByType<ExpansionManager>();
         if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen)
             return false;
+
+        StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
+        foreach (StorageCartonZone zone in zones)
+            if (zone != null && zone.CanStore(carton))
+                return true;
+
+        return false;
+    }
+
+    private bool TryStoreInWarehouse(ProductBox carton)
+    {
+        if (!CanStoreInWarehouse(carton)) return false;
 
         StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
         foreach (StorageCartonZone zone in zones)
