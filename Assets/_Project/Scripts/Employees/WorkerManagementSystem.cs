@@ -122,7 +122,7 @@ public class WorkerManagementSystem : MonoBehaviour
             message = "MoneyManager was not found in the scene.";
             return false;
         }
-        if (!money.TrySpend(job.purchasePrice, "Hire " + job.displayName, "Employee Purchase"))
+        if (money.Balance + 0.0001f < job.purchasePrice)
         {
             message = "Not enough money to hire this worker.";
             return false;
@@ -140,8 +140,14 @@ public class WorkerManagementSystem : MonoBehaviour
         if (!agent.enabled || !agent.Warp(spawnHit.position))
         {
             Destroy(instance);
-            money.AddRevenue(job.purchasePrice, "Refund failed worker hire", "Refund");
-            message = "The worker could not be placed on the NavMesh. Purchase refunded.";
+            message = "The worker could not be placed on the NavMesh. No money was charged.";
+            return false;
+        }
+
+        if (!money.TrySpend(job.purchasePrice, "Hire " + job.displayName, "Employee Purchase"))
+        {
+            Destroy(instance);
+            message = "Not enough money to complete the purchase.";
             return false;
         }
 
