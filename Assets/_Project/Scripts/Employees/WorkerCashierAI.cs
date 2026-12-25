@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(NavMeshAgent))]
+[RequireComponent(typeof(UnityEngine.AI.NavMeshAgent))]
 public class WorkerCashierAI : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float secondsPerProduct = 0.65f;

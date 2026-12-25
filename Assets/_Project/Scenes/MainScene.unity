@@ -1563,37 +1563,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 568788364}
   m_CullTransparentMesh: 1
---- !u!1 &614023045
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 614023046}
-  m_Layer: 0
-  m_Name: m
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &614023046
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 614023045}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -18.04, y: 0.4999828, z: -13.374}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &651531367
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1747,6 +1716,71 @@ MonoBehaviour:
   background: {fileID: 750347503}
   handle: {fileID: 2082017175}
   HandleRange: 70
+--- !u!1 &755778220
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 755778221}
+  m_Layer: 0
+  m_Name: Stocker_StandingPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &755778221
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755778220}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18.04, y: 0.4999828, z: -13.103}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 785334026}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &785334025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 785334026}
+  m_Layer: 0
+  m_Name: WorkerPoints
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &785334026
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785334025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1752120256}
+  - {fileID: 1508217991}
+  - {fileID: 755778221}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &815137014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2260,11 +2294,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!4 &1048739268 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2314055112399592966, guid: 587903c9f46f3614f87518bbb0e9309c, type: 3}
-  m_PrefabInstance: {fileID: 651531367}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1117320849
 GameObject:
   m_ObjectHideFlags: 0
@@ -2724,6 +2753,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1307128168}
   m_CullTransparentMesh: 1
+--- !u!1 &1508217990
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1508217991}
+  m_Layer: 0
+  m_Name: Cashier_StandingPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1508217991
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508217990}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.9242132, z: -0, w: -0.38187695}
+  m_LocalPosition: {x: -20.546, y: 0.579, z: -21.219}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 785334026}
+  m_LocalEulerAnglesHint: {x: 0, y: 224.9, z: 0}
 --- !u!1001 &1509246111
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3276,9 +3336,9 @@ MonoBehaviour:
   availableWorkers:
   - displayName: Cashier
     role: 0
-    characterPrefab: {fileID: 651800410792414904, guid: 39041a946089079468f2d931e7193e81, type: 3}
-    spawnPoint: {fileID: 0}
-    standingPoint: {fileID: 0}
+    characterPrefab: {fileID: 2291323802223088129, guid: a46ece07a9f2fc447845252f0edf37f2, type: 3}
+    spawnPoint: {fileID: 1752120256}
+    standingPoint: {fileID: 1508217991}
     purchasePrice: 100
     dailyWage: 20
     maximumEmployees: 1
@@ -3286,12 +3346,12 @@ MonoBehaviour:
     stoppingDistance: 0.2
   - displayName: Stocker
     role: 1
-    characterPrefab: {fileID: 7101653055279162825, guid: 5a123cb7445a3cd40af2dbd14976828d, type: 3}
-    spawnPoint: {fileID: 0}
-    standingPoint: {fileID: 0}
+    characterPrefab: {fileID: 2291323802223088129, guid: a46ece07a9f2fc447845252f0edf37f2, type: 3}
+    spawnPoint: {fileID: 1752120256}
+    standingPoint: {fileID: 755778221}
     purchasePrice: 100
     dailyWage: 20
-    maximumEmployees: 2
+    maximumEmployees: 1
     movementSpeed: 2
     stoppingDistance: 0.2
   hiredWorkers: []
@@ -3317,6 +3377,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &1752120255
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1752120256}
+  m_Layer: 0
+  m_Name: SpawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1752120256
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1752120255}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.37, z: 11.29}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 785334026}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1773169992
 GameObject:
   m_ObjectHideFlags: 0
@@ -6996,5 +7087,5 @@ SceneRoots:
   - {fileID: 1920800352}
   - {fileID: 2134411770}
   - {fileID: 815816867}
-  - {fileID: 614023046}
   - {fileID: 1836915927}
+  - {fileID: 785334026}
