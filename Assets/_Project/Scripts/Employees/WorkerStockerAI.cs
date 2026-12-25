@@ -17,6 +17,7 @@ public class WorkerStockerAI : MonoBehaviour
     private WorkerController workerController;
     private bool working;
     private readonly Dictionary<ProductBox, float> retryAfter = new Dictionary<ProductBox, float>();
+    private static readonly HashSet<ProductBox> reservedCartons = new HashSet<ProductBox>();
 
     public void Configure(WorkerController controller) { workerController = controller; }
 
@@ -46,9 +47,11 @@ public class WorkerStockerAI : MonoBehaviour
                 continue;
             }
 
+            reservedCartons.Add(carton);
             Vector3 originalPosition = carton.transform.position;
             if (!NavMesh.SamplePosition(originalPosition, out NavMeshHit cartonHit, 2f, agent.areaMask))
             {
+                reservedCartons.Remove(carton);
                 retryAfter[carton] = Time.time + 10f;
                 yield return new WaitForSeconds(retryDelay);
                 continue;
@@ -57,6 +60,7 @@ public class WorkerStockerAI : MonoBehaviour
             yield return MoveTo(cartonHit.position);
             if (!working || carton == null || Vector3.Distance(transform.position, carton.transform.position) > interactionDistance)
             {
+                reservedCartons.Remove(carton);
                 if (carton != null) retryAfter[carton] = Time.time + 10f;
                 continue;
             }
@@ -77,6 +81,7 @@ public class WorkerStockerAI : MonoBehaviour
             if (!carton.IsOpen && !carton.Open())
             {
                 RestoreCarton(carton, originalPosition);
+                reservedCartons.Remove(carton);
                 retryAfter[carton] = Time.time + 10f;
                 continue;
             }
@@ -141,6 +146,7 @@ public class WorkerStockerAI : MonoBehaviour
                 RestoreCarton(carton, originalPosition);
                 retryAfter[carton] = Time.time + 15f;
             }
+            reservedCartons.Remove(carton);
             yield return new WaitForSeconds(0.35f);
         }
     }
@@ -178,7 +184,8 @@ public class WorkerStockerAI : MonoBehaviour
         float bestDistance = float.MaxValue;
         foreach (ProductBox box in boxes)
         {
-            if (box == null || box.IsEmpty || box.Data == null || box.GetComponentInParent<StorageCartonZone>() != null)
+            if (box == null || box.IsEmpty || box.Data == null || box.GetComponentInParent<StorageCartonZone>() != null ||
+                reservedCartons.Contains(box))
                 continue;
             if (workerController != null && box.transform.IsChildOf(workerController.HandPoint)) continue;
             Rigidbody body = box.GetComponent<Rigidbody>();
