@@ -61,8 +61,14 @@ public class WorkerCashierAI : MonoBehaviour
             for (int i = 0; i < products.Count; i++)
             {
                 if (!working || customer == null || !customer.IsWaitingAtScanner || checkout.IsActive) break;
-                if (products[i] != null) checkout.TryScanProductForEmployee(products[i]);
+
+                // Spend the configured scan time on each item BEFORE registering its scan,
+                // so products are visibly processed one at a time instead of instantly.
                 yield return new WaitForSeconds(secondsPerProduct);
+
+                if (!working || customer == null || !customer.IsWaitingAtScanner || checkout.IsActive) break;
+                ProductItem product = products[i];
+                if (product != null) checkout.TryScanProductForEmployee(product);
             }
 
             if (working && customer != null && customer.IsWaitingAtScanner && !checkout.IsActive)
