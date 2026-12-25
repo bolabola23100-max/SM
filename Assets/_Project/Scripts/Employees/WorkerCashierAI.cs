@@ -1,12 +1,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(UnityEngine.AI.NavMeshAgent))]
 public class WorkerCashierAI : MonoBehaviour
 {
-    [SerializeField, Min(0.1f)] private float secondsPerProduct = 0.65f;
+    [FormerlySerializedAs("secondsPerProduct"), SerializeField, Min(0.1f)] private float scanDuration = 0.65f;
     [SerializeField, Min(0.1f)] private float retryDelay = 0.5f;
     private WorkerController workerController;
     private CheckoutManager checkout;
@@ -64,7 +65,7 @@ public class WorkerCashierAI : MonoBehaviour
 
                 // Spend the configured scan time on each item BEFORE registering its scan,
                 // so products are visibly processed one at a time instead of instantly.
-                yield return new WaitForSeconds(secondsPerProduct);
+                yield return new WaitForSeconds(scanDuration);
 
                 if (!working || customer == null || !customer.IsWaitingAtScanner || checkout.IsActive) break;
                 ProductItem product = products[i];
