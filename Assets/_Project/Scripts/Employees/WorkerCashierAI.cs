@@ -7,7 +7,7 @@ using UnityEngine.Serialization;
 [RequireComponent(typeof(UnityEngine.AI.NavMeshAgent))]
 public class WorkerCashierAI : MonoBehaviour
 {
-    [FormerlySerializedAs("secondsPerProduct"), SerializeField, Min(0.1f)] private float scanDuration = 0.65f;
+    [FormerlySerializedAs("secondsPerProduct"), SerializeField, Min(1f)] private float scanDuration = 1f;
     [SerializeField, Min(0.1f)] private float retryDelay = 0.5f;
     private WorkerController workerController;
     private CheckoutManager checkout;
