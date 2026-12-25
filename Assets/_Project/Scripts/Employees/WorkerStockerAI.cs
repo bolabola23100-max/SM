@@ -27,6 +27,7 @@ public class WorkerStockerAI : MonoBehaviour
     private static readonly HashSet<ProductBox> reservedCartons = new HashSet<ProductBox>();
 
     private ProductBox heldCarton;
+    private ProductBox reservedCarton;
     private Transform originalParent;
     private Vector3 originalLocalPosition;
     private Quaternion originalLocalRotation;
@@ -64,6 +65,7 @@ public class WorkerStockerAI : MonoBehaviour
             }
 
             reservedCartons.Add(carton);
+            reservedCarton = carton;
             Vector3 cartonPosition = carton.transform.position;
             if (!NavMesh.SamplePosition(cartonPosition, out NavMeshHit cartonHit, 2f, agent.areaMask))
             {
@@ -144,6 +146,11 @@ public class WorkerStockerAI : MonoBehaviour
                 productObject.transform.SetPositionAndRotation(hand.position, shelf.transform.rotation);
                 yield return MoveProductToShelf(productObject.transform, placePosition, shelf.transform.rotation);
 
+                if (!working)
+                {
+                    if (carton != null && productObject != null) carton.GiveBack(productObject);
+                    break;
+                }
                 if (productObject == null) break;
                 Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
                 foreach (Rigidbody body in bodies)
@@ -439,6 +446,7 @@ public class WorkerStockerAI : MonoBehaviour
     private void ReleaseReservation(ProductBox carton)
     {
         if (carton != null) reservedCartons.Remove(carton);
+        if (reservedCarton == carton) reservedCarton = null;
     }
 
     private void OnDisable()
@@ -447,7 +455,12 @@ public class WorkerStockerAI : MonoBehaviour
         if (heldCarton != null)
             RestoreCarton();
 
-        // A disabled worker must never leave a carton locked for every other worker.
+        // A disabled worker must never leave its current carton locked for other workers.
+        if (reservedCarton != null)
+        {
+            reservedCartons.Remove(reservedCarton);
+            reservedCarton = null;
+        }
         ProductBox[] staleReservations = new ProductBox[reservedCartons.Count];
         reservedCartons.CopyTo(staleReservations);
         foreach (ProductBox carton in staleReservations)
