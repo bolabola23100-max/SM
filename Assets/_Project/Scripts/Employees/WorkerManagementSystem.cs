@@ -131,11 +131,20 @@ public class WorkerManagementSystem : MonoBehaviour
         GameObject instance = Instantiate(job.characterPrefab, spawnHit.position, job.spawnPoint.rotation);
         instance.name = job.displayName + " " + (count + 1);
 
+        // The new worker system owns movement completely. Prefabs may still contain
+        // legacy employee controllers that search for cartons/customers or issue their
+        // own NavMesh destinations. Disable them before the first Update can run.
+        DisableLegacyEmployeeControllers(instance);
+
         NavMeshAgent agent = instance.GetComponent<NavMeshAgent>();
         if (agent == null) agent = instance.AddComponent<NavMeshAgent>();
         agent.speed = job.movementSpeed;
         agent.stoppingDistance = job.stoppingDistance;
+        agent.updatePosition = true;
+        agent.updateRotation = true;
+        agent.autoRepath = false;
         agent.isStopped = false;
+        agent.ResetPath();
 
         if (!agent.enabled || !agent.Warp(spawnHit.position))
         {
@@ -151,8 +160,10 @@ public class WorkerManagementSystem : MonoBehaviour
             return false;
         }
 
-        Animator animator = instance.GetComponentInChildren<Animator>();
-        if (animator != null) animator.applyRootMotion = false;
+        Animator[] animators = instance.GetComponentsInChildren<Animator>(true);
+        Animator animator = animators.Length > 0 ? animators[0] : null;
+        foreach (Animator workerAnimator in animators)
+            if (workerAnimator != null) workerAnimator.applyRootMotion = false;
 
         hiredWorkers.Add(new HiredWorker
         {
@@ -165,6 +176,23 @@ public class WorkerManagementSystem : MonoBehaviour
         StartCoroutine(MoveWorkerToStandingPoint(agent, instance.transform, animator, standHit.position, job.standingPoint.rotation));
         message = job.displayName + " hired. The worker is walking to the assigned standing point.";
         return true;
+    }
+
+    private static void DisableLegacyEmployeeControllers(GameObject worker)
+    {
+        if (worker == null) return;
+
+        EmployeeAgent[] employeeAgents = worker.GetComponentsInChildren<EmployeeAgent>(true);
+        foreach (EmployeeAgent controller in employeeAgents)
+            if (controller != null) controller.enabled = false;
+
+        StockerEmployee[] stockerControllers = worker.GetComponentsInChildren<StockerEmployee>(true);
+        foreach (StockerEmployee controller in stockerControllers)
+            if (controller != null) controller.enabled = false;
+
+        CashierEmployee[] cashierControllers = worker.GetComponentsInChildren<CashierEmployee>(true);
+        foreach (CashierEmployee controller in cashierControllers)
+            if (controller != null) controller.enabled = false;
     }
 
     private IEnumerator MoveWorkerToStandingPoint(NavMeshAgent agent, Transform worker, Animator animator, Vector3 destination, Quaternion finalRotation)
