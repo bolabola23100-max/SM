@@ -189,7 +189,7 @@ public class WorkerStockerAI : MonoBehaviour
 
     private bool PickUpCarton(ProductBox carton)
     {
-        if (carton == null) return false;
+        if (carton == null || heldCarton != null || reservedCarton != carton) return false;
 
         Transform hand = GetHandPoint();
         Rigidbody body = carton.GetComponent<Rigidbody>();
@@ -213,9 +213,9 @@ public class WorkerStockerAI : MonoBehaviour
 
         // Keep the carton at its original world size. SetParent(hand, false) inherited
         // the worker/hand scale and made the carton shrink or grow.
-        Vector3 worldScale = carton.transform.lossyScale;
+        // SetParent(..., true) preserves the carton world scale. Do not calculate
+        // localScale from lossyScale: that can distort the carton under scaled hands.
         carton.transform.SetParent(hand, true);
-        carton.transform.localScale = DivideScale(worldScale, hand.lossyScale);
         carton.transform.position = hand.TransformPoint(cartonHandOffset);
         carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
 
@@ -228,14 +228,6 @@ public class WorkerStockerAI : MonoBehaviour
         if (workerController != null && workerController.HandPoint != null)
             return workerController.HandPoint;
         return transform;
-    }
-
-    private static Vector3 DivideScale(Vector3 value, Vector3 divisor)
-    {
-        return new Vector3(
-            Mathf.Abs(divisor.x) > 0.0001f ? value.x / divisor.x : value.x,
-            Mathf.Abs(divisor.y) > 0.0001f ? value.y / divisor.y : value.y,
-            Mathf.Abs(divisor.z) > 0.0001f ? value.z / divisor.z : value.z);
     }
 
     private IEnumerator MoveProductToShelf(Transform product, Vector3 targetPosition, Quaternion targetRotation)
@@ -407,9 +399,8 @@ public class WorkerStockerAI : MonoBehaviour
 
             // TryStore failed; put it back in the worker's hand so the normal restore path can run.
             Transform hand = GetHandPoint();
-            Vector3 worldScale = carton.transform.lossyScale;
+            // Reattach with worldPositionStays so the carton keeps its exact size.
             carton.transform.SetParent(hand, true);
-            carton.transform.localScale = DivideScale(worldScale, hand.lossyScale);
             carton.transform.position = hand.TransformPoint(cartonHandOffset);
             carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
         }
