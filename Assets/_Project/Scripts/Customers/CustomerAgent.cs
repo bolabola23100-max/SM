@@ -829,7 +829,7 @@ public class CustomerAgent : MonoBehaviour
 
     private bool PlaceProductOnConveyor()
     {
-        if (carriedProducts.Count == 0 || owner.ScannerPoint == null)
+        if (carriedProducts.Count == 0 || owner.GetScannerPoint(this) == null)
         {
             Debug.LogWarning("[CustomerAgent] No products or missing ScannerPoint; checkout entry blocked.");
             return false;
@@ -880,7 +880,7 @@ public class CustomerAgent : MonoBehaviour
 
     private void ArrangeConveyorProducts()
     {
-        if (owner == null || owner.ScannerPoint == null) return;
+        if (owner == null || owner.GetScannerPoint(this) == null) return;
 
         int visibleBeltIndex = 0;
         int visibleCapacity = Mathf.Max(1, maxVisibleConveyorProducts);
@@ -902,8 +902,9 @@ public class CustomerAgent : MonoBehaviour
 
             // Preserve the familiar left / centre / right layout for the default capacity of 3.
             float sideOffset = (visibleBeltIndex - (visibleCapacity - 1) * 0.5f) * 0.32f;
-            Vector3 position = owner.ScannerPoint.position + owner.ScannerPoint.right * sideOffset;
-            itemTransform.SetPositionAndRotation(position, owner.ScannerPoint.rotation);
+            Transform scanner = owner.GetScannerPoint(this);
+            Vector3 position = scanner.position + scanner.right * sideOffset;
+            itemTransform.SetPositionAndRotation(position, scanner.rotation);
 
             SetProductRenderersVisible(product, true);
             SetProductCollidersEnabled(product, true);
@@ -913,10 +914,10 @@ public class CustomerAgent : MonoBehaviour
 
     private void FaceCashier()
     {
-        CheckoutManager checkout = owner != null ? owner.GetComponent<CheckoutManager>() : null;
-        if (checkout == null || checkout.cashierStandPoint == null) return;
+        Transform cashierPoint = owner != null ? owner.GetCashierPoint(this) : null;
+        if (cashierPoint == null) return;
 
-        Vector3 direction = checkout.cashierStandPoint.position - transform.position;
+        Vector3 direction = cashierPoint.position - transform.position;
         direction.y = 0f;
         if (direction.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.LookRotation(direction.normalized);
