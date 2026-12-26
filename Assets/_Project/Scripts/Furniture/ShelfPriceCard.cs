@@ -16,6 +16,14 @@ public class ShelfPriceCard : MonoBehaviour
     private ProductData shownData;
     private Camera playerCamera;
 
+    [Header("Price Card Layout (Inspector)")]
+    [Tooltip("Position offset relative to the shelf. X = side-to-side, Y = height, Z = forward/backward.")]
+    [SerializeField] private Vector3 cardLocalPosition = new Vector3(0f, 0.45f, 0.18f);
+    [Tooltip("Width and height of the world-space price card in canvas units.")]
+    [SerializeField] private Vector2 cardSize = new Vector2(300f, 110f);
+    [Tooltip("Overall world-space scale of the price card.")]
+    [SerializeField, Min(0.0001f)] private float cardWorldScale = 0.0025f;
+
     private void Awake()
     {
         zone = GetComponent<ShelfZone>();
@@ -80,10 +88,11 @@ public class ShelfPriceCard : MonoBehaviour
         frontDirection.y = 0f;
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
-        cardRoot.transform.localPosition = localFront * 0.18f + Vector3.up * 0.45f;
+        Vector3 automaticFrontOffset = localFront * cardLocalPosition.z;
+        cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + automaticFrontOffset;
         cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
-        cardCollider.size = new Vector3(300f, 110f, 2f);
+        cardCollider.size = new Vector3(cardSize.x, cardSize.y, 2f);
         cardCollider.isTrigger = true;
 
         Canvas canvas = cardRoot.AddComponent<Canvas>();
@@ -91,8 +100,8 @@ public class ShelfPriceCard : MonoBehaviour
         canvas.sortingOrder = 20;
         cardRoot.AddComponent<GraphicRaycaster>();
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(300f, 110f);
-        cardRoot.transform.localScale = Vector3.one * 0.0025f;
+        rect.sizeDelta = cardSize;
+        cardRoot.transform.localScale = Vector3.one * cardWorldScale;
 
         GameObject panel = CreateUIObject("CardBackground", cardRoot.transform, typeof(Image));
         RectTransform panelRect = panel.GetComponent<RectTransform>();
