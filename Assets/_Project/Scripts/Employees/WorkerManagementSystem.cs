@@ -128,6 +128,19 @@ public class WorkerManagementSystem : MonoBehaviour
             return false;
         }
 
+        CheckoutStation reservedStation = null;
+        if (job.role == WorkerRole.Cashier)
+        {
+            CheckoutStation[] stations = FindObjectsByType<CheckoutStation>(FindObjectsSortMode.None);
+            float nearest = float.MaxValue;
+            foreach (CheckoutStation candidate in stations)
+            {
+                if (candidate == null || candidate.IsReservedByWorker || candidate.Manager == null) continue;
+                float distance = (candidate.transform.position - standHit.position).sqrMagnitude;
+                if (distance < nearest) { nearest = distance; reservedStation = candidate; }
+            }
+            if (reservedStation == null) { message = "No free checkout register is available for this cashier."; return false; }
+        }
         GameObject instance = Instantiate(job.characterPrefab, spawnHit.position, job.spawnPoint.rotation);
         instance.name = job.displayName + " " + (count + 1);
 
@@ -175,7 +188,8 @@ public class WorkerManagementSystem : MonoBehaviour
         {
             WorkerCashierAI cashier = instance.GetComponent<WorkerCashierAI>();
             if (cashier == null) cashier = instance.AddComponent<WorkerCashierAI>();
-            cashier.Configure(workerController);
+            if (!reservedStation.ReserveForWorker(cashier)) { Destroy(instance); message = "Checkout register already assigned."; return false; }
+            cashier.Configure(workerController, reservedStation);
         }
         else if (job.role == WorkerRole.Stocker)
         {
@@ -289,7 +303,12 @@ public class WorkerManagementSystem : MonoBehaviour
         }
 
         hiredWorkers.Remove(worker);
-        if (workerObject != null) Destroy(workerObject);
+        if (workerObject != null)
+        {
+            WorkerCashierAI cashier = workerObject.GetComponent<WorkerCashierAI>();
+            if (cashier != null) cashier.ReleaseAssignedStation();
+            Destroy(workerObject);
+        }
         message = worker.workerName + " has been dismissed.";
         return true;
     }
