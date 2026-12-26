@@ -346,13 +346,17 @@ public class CustomerSystem : MonoBehaviour
         int formulaCapacity = baseInsideCustomers
             + milestoneCount * capacityIncreasePerLevelMilestone
             + purchasedMarketExpansions * capacityPerPurchasedExpansion;
-        int stockedShelves = 0;
+        HashSet<Transform> stockedShelfUnits = new HashSet<Transform>();
         foreach (ShelfZone zone in FindObjectsOfType<ShelfZone>())
-            if (zone != null && zone.CustomerAccessible && zone.ProductCount > 0)
-                stockedShelves++;
+        {
+            if (zone == null || !zone.CustomerAccessible || zone.ProductCount <= 0) continue;
+            ShelfStockingPoint sharedPoint = zone.GetComponentInParent<ShelfStockingPoint>();
+            stockedShelfUnits.Add(sharedPoint != null ? sharedPoint.transform : zone.transform);
+        }
 
-        int shelfLimitedCapacity = stockedShelves + extraCapacityPerStockedShelf;
-        maxInsideCustomers = Mathf.Clamp(Mathf.Min(formulaCapacity, shelfLimitedCapacity), 0, Mathf.Max(1, maximumInsideCustomers));
+        int shelfLimitedCapacity = stockedShelfUnits.Count + extraCapacityPerStockedShelf;
+        int inspectorMaximum = Mathf.Clamp(maximumInsideCustomers, 1, 15);
+        maxInsideCustomers = Mathf.Min(formulaCapacity, shelfLimitedCapacity, inspectorMaximum);
     }
 
     private float GetNextEntryDelay()
