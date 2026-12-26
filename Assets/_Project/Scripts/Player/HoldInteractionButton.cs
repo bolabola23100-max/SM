@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using TMPro;
 
 public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
@@ -10,6 +11,8 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     public FurnitureController furnitureController;
     public ComputerInteraction computerInteraction;
     public Image holdProgressImage;
+    [Header("Interaction Feedback")]
+    [SerializeField] private TMP_Text interactionMessageText;
 
     [Header("Settings")]
     public float longPressDuration = 1f;
@@ -198,7 +201,16 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
         }
 
         CheckoutStation aimedStation = GetStationUnderAim();
-        if (aimedStation != null) { aimedStation.TryInteract(); return; }
+        if (aimedStation != null)
+        {
+            if (aimedStation.IsReservedByWorker)
+            {
+                ShowInteractionMessage("الكاشير عليه عامل");
+                return;
+            }
+            aimedStation.TryInteract();
+            return;
+        }
 
         if (computerInteraction != null && computerInteraction.TryInteract())
             return;
@@ -212,6 +224,22 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     }
 
 
+
+
+    private void ShowInteractionMessage(string message)
+    {
+        Debug.LogWarning(message);
+        if (interactionMessageText == null) return;
+        interactionMessageText.text = message;
+        interactionMessageText.gameObject.SetActive(true);
+        CancelInvoke(nameof(ClearInteractionMessage));
+        Invoke(nameof(ClearInteractionMessage), 2.5f);
+    }
+
+    private void ClearInteractionMessage()
+    {
+        if (interactionMessageText != null) interactionMessageText.text = string.Empty;
+    }
 
     private CheckoutStation GetStationUnderAim()
     {
