@@ -806,10 +806,15 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
                 path.status == NavMeshPathStatus.PathComplete)
             {
                 yield return MoveTo(originalHit.position, result => reachedOriginal = result);
-                if (reachedOriginal)
+                if (reachedOriginal &&
+                    Vector3.Distance(transform.position, originalWorldPosition) <= 0.65f)
                 {
                     dropPosition = originalWorldPosition;
                     dropRotation = originalWorldRotation;
+                }
+                else
+                {
+                    reachedOriginal = false;
                 }
             }
         }
