@@ -156,6 +156,8 @@ public class CustomerSystem : MonoBehaviour
     [Min(0.1f)] [SerializeField] private float fastestEntryInterval = 5f;
     [Min(1)] [SerializeField] private int intervalProgressionLastLevel = 100;
     [Min(0f)] [SerializeField] private float entryIntervalRandomness = 0.8f;
+    [Min(0.1f)] [SerializeField] private float capacityRefreshInterval = 1f;
+    private float capacityRefreshTimer;
 
     [Header("Checkout Queue")]
     [Min(1)] public int maxCheckoutQueue = 3;
@@ -284,8 +286,15 @@ public class CustomerSystem : MonoBehaviour
         customers.RemoveAll(customer => customer == null);
         streetPedestrians.RemoveAll(pedestrian => pedestrian == null);
 
-        // Stocked shelf count can change at runtime, so keep the cap synchronized.
-        RefreshInsideCapacity();
+        // Stocked shelf count can change at runtime; refresh it periodically to avoid
+        // running scene-wide searches every frame. Level-ups and expansion purchases
+        // still call RefreshInsideCapacity immediately.
+        capacityRefreshTimer -= Time.deltaTime;
+        if (capacityRefreshTimer <= 0f)
+        {
+            capacityRefreshTimer = Mathf.Max(0.1f, capacityRefreshInterval);
+            RefreshInsideCapacity();
+        }
 
         // Street pedestrians keep walking regardless of store hours. Only conversion
         // into a shopping customer is gated by the store-open state.
@@ -399,6 +408,7 @@ public class CustomerSystem : MonoBehaviour
         if (customer == null) return;
 
         Vector3 entryPosition = customer.transform.position;
+        pedestrian.SetInStore();
         pedestrian.enabled = false;
         customer.enabled = true;
         customers.Add(customer);
