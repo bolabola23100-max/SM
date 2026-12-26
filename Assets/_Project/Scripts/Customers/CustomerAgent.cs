@@ -772,6 +772,13 @@ public class CustomerAgent : MonoBehaviour
         SetDestination(owner.GetQueuePosition(this));
     }
 
+    public void RejoinCheckoutQueue()
+    {
+        if (!HasProducts || owner == null || state == State.Leaving) return;
+        state = State.GoingToQueue;
+        SetDestination(owner.GetQueuePosition(this));
+    }
+
     public void MoveForwardInQueue(Vector3 position)
     {
         if (!HasProducts || state == State.Leaving || state == State.WaitingAtScanner) return;
