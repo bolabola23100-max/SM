@@ -23,6 +23,7 @@ public class WorkerStockerAI : MonoBehaviour
     private NavMeshAgent agent;
     private WorkerController workerController;
     private bool working;
+    private float nextIdleDiagnosticTime;
     private readonly Dictionary<ProductBox, float> retryAfter = new Dictionary<ProductBox, float>();
     private static readonly HashSet<ProductBox> reservedCartons = new HashSet<ProductBox>();
 
@@ -44,6 +45,9 @@ public class WorkerStockerAI : MonoBehaviour
         working = true;
         agent = GetComponent<NavMeshAgent>();
         if (workerController == null) workerController = GetComponent<WorkerController>();
+        Debug.Log("[WorkerStockerAI] Work started on " + name + ". NavMeshAgent=" +
+            (agent != null && agent.enabled ? "enabled" : "missing/disabled") +
+            ", onNavMesh=" + (agent != null && agent.enabled && agent.isOnNavMesh), this);
         StartCoroutine(WorkLoop());
     }
 
@@ -53,6 +57,11 @@ public class WorkerStockerAI : MonoBehaviour
         {
             if (agent == null || !agent.enabled || !agent.isOnNavMesh)
             {
+                if (Time.time >= nextIdleDiagnosticTime)
+                {
+                    Debug.LogWarning("[WorkerStockerAI] Waiting: NavMeshAgent is missing, disabled, or not on a baked NavMesh.", this);
+                    nextIdleDiagnosticTime = Time.time + 10f;
+                }
                 yield return new WaitForSeconds(retryDelay);
                 continue;
             }
@@ -60,6 +69,11 @@ public class WorkerStockerAI : MonoBehaviour
             ProductBox carton = FindGroundCarton();
             if (carton == null)
             {
+                if (Time.time >= nextIdleDiagnosticTime)
+                {
+                    DiagnoseNoAvailableCarton();
+                    nextIdleDiagnosticTime = Time.time + 10f;
+                }
                 yield return new WaitForSeconds(retryDelay);
                 continue;
             }
@@ -398,6 +412,28 @@ public class WorkerStockerAI : MonoBehaviour
         }
         if (workerController != null) workerController.SetMoving(false);
         completed?.Invoke(arrived);
+    }
+
+    private void DiagnoseNoAvailableCarton()
+    {
+        ProductBox[] boxes = FindObjectsByType<ProductBox>(FindObjectsSortMode.None);
+        int valid = 0, emptyOrMissingData = 0, inStorage = 0, reserved = 0, retrying = 0, noDestination = 0;
+        foreach (ProductBox box in boxes)
+        {
+            if (box == null) continue;
+            if (box.IsEmpty || box.Data == null) { emptyOrMissingData++; continue; }
+            if (box.GetComponentInParent<StorageCartonZone>() != null) { inStorage++; continue; }
+            if (reservedCartons.Contains(box)) { reserved++; continue; }
+            if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) { retrying++; continue; }
+            if (FindAvailableShelf(box.Data) == null && !CanStoreInWarehouse(box)) { noDestination++; continue; }
+            valid++;
+        }
+
+        Debug.LogWarning("[WorkerStockerAI] No carton selected. Found=" + boxes.Length +
+            ", usable=" + valid + ", empty/missing ProductData=" + emptyOrMissingData +
+            ", in storage=" + inStorage + ", reserved=" + reserved +
+            ", retry cooldown=" + retrying + ", no compatible shelf/warehouse destination=" + noDestination +
+            ". Check ProductData.category against ShelfZone.AcceptedCategory and make sure the shelf has room.", this);
     }
 
     private ProductBox FindGroundCarton()
