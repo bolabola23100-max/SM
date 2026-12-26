@@ -439,8 +439,8 @@ MonoBehaviour:
   productInteraction: {fileID: 2048202605}
   furnitureController: {fileID: 2048202606}
   computerInteraction: {fileID: 2048202607}
-  checkoutStation: {fileID: 0}
   holdProgressImage: {fileID: 2200000024}
+  interactionMessageText: {fileID: 0}
   longPressDuration: 1
   interactionDistance: 4
 --- !u!1 &40389286
@@ -3315,8 +3315,26 @@ MonoBehaviour:
   fallbackWaitingRadius: 7
   customerPrefab: {fileID: 2291323802223088129, guid: 178dcc53db6562347bd0fccfc0c833d3, type: 3}
   noPurchaseXP: 1
-  spawnInterval: 12
-  maxCustomers: 6
+  streetPedestrianCount: 10
+  streetWaypoints:
+  - {fileID: 985463853}
+  - {fileID: 87212579}
+  - {fileID: 25840990}
+  - {fileID: 69410615}
+  streetArrivalDistance: 0.6
+  streetMoveSpeed: 1.25
+  streetWaypointSampleRadius: 2
+  baseInsideCustomers: 2
+  levelsPerCapacityIncrease: 3
+  capacityIncreasePerLevelMilestone: 1
+  capacityPerPurchasedExpansion: 2
+  maximumInsideCustomers: 15
+  extraCapacityPerStockedShelf: 2
+  levelOneEntryInterval: 12
+  fastestEntryInterval: 5
+  intervalProgressionLastLevel: 100
+  entryIntervalRandomness: 0.8
+  capacityRefreshInterval: 1
   maxCheckoutQueue: 3
   queueSpacing: 0.85
   fallbackScannerForwardOffset: 0.85
@@ -4884,6 +4902,7 @@ MonoBehaviour:
   mouseSensitivity: 0.05
   touchSensitivity: 0.15
   MovementLocked: 0
+  LookLocked: 0
 --- !u!114 &2048202605
 MonoBehaviour:
   m_ObjectHideFlags: 0
