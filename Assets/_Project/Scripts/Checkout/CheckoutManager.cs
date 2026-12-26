@@ -309,15 +309,15 @@ public class CheckoutManager : MonoBehaviour
 
         // Remove the scanned item from the belt queue immediately; the next waiting
         // product advances into the freed slot before the next interaction.
-        Customers?.NotifyProductScanned(product);
+        Customers?.NotifyProductScanned(product, this);
         MoveScannedProductToBaggingPoint(product);
         SetStatus("Scanned: " + product.ProductName);
         RefreshSalesUI();
 
         // The front customer's sale is automatic as soon as their last item is scanned.
         CustomerSystem customerSystem = Customers;
-        if (customerSystem != null && customerSystem.IsFrontCustomerProduct(product) &&
-            customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys)))
+        if (customerSystem != null && customerSystem.IsFrontCustomerProduct(product, this) &&
+            customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys), this))
         {
             CompleteSale();
         }
@@ -444,7 +444,7 @@ public class CheckoutManager : MonoBehaviour
 
             // Do not let the customer leave until every item in their basket was scanned.
             if (frontCustomerProductWasScanned &&
-                !customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys)))
+                !customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys), this))
             {
                 SetStatus("Scan all products from this customer before payment.");
                 return;
@@ -490,7 +490,7 @@ public class CheckoutManager : MonoBehaviour
             if (entry.item != null) soldProducts.Add(entry.item);
 
         scannedProducts.Clear();
-        customerSystem?.NotifySaleCompleted(frontCustomerProductWasScanned);
+        customerSystem?.NotifySaleCompleted(frontCustomerProductWasScanned, this);
 
         // Sold goods are removed after the customer has been released from the queue,
         // so no old bagging products can be mistaken for the next customer's goods.
