@@ -310,11 +310,13 @@ private void SetCartonHeldPhysics(ProductBox carton)
  if(carton==null)return;Rigidbody b=carton.GetComponent<Rigidbody>();if(b!=null){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;b.isKinematic=true;b.useGravity=false;b.detectCollisions=false;b.interpolation=RigidbodyInterpolation.None;}
  foreach(Collider c in carton.GetComponentsInChildren<Collider>(true))if(c!=null)c.enabled=false;
 }
-private void RestoreCartonPhysics(ProductBox carton)
+private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true)
 {
- if(carton==null)return;Rigidbody b=carton.GetComponent<Rigidbody>();if(b!=null){b.isKinematic=originalWasKinematic;b.useGravity=originalUseGravity;b.detectCollisions=originalDetectCollisions;b.interpolation=originalInterpolation;if(!b.isKinematic){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;}}
+ if(carton==null)return;
+ Rigidbody b=carton.GetComponent<Rigidbody>();
+ if(b!=null){b.isKinematic=originalWasKinematic;b.useGravity=originalUseGravity;b.detectCollisions=originalDetectCollisions;b.interpolation=originalInterpolation;if(!b.isKinematic){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;}}
  if(originalCartonColliders!=null)for(int i=0;i<originalCartonColliders.Length;i++)if(originalCartonColliders[i]!=null)originalCartonColliders[i].enabled=originalColliderEnabled!=null&&i<originalColliderEnabled.Length&&originalColliderEnabled[i];
- originalCartonColliders=null;originalColliderEnabled=null;
+ if(clearSavedState){originalCartonColliders=null;originalColliderEnabled=null;}
 }
 
     private IEnumerator ThrowCartonIntoBin(ProductBox carton, TrashBin bin)
@@ -572,42 +574,27 @@ private void RestoreCartonPhysics(ProductBox carton)
     }
 
     private bool TryStoreInWarehouse(ProductBox carton)
-    {
-        if (!CanStoreInWarehouse(carton)) return false;
-
-        StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
-        foreach (StorageCartonZone zone in zones)
-        {
-            if (zone == null || !zone.CanStore(carton)) continue;
-
-            // Detach without changing world scale before handing it to the warehouse zone.
-            carton.transform.SetParent(null, true);
-            RestoreCartonPhysics(carton);
-            Rigidbody body = carton.GetComponent<Rigidbody>();
-            if (body != null)
-            {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-                body.isKinematic = true;
-                body.useGravity = false;
-                body.detectCollisions = true;
-            }
-
-            if (zone.TryStore(carton))
-            {
-                heldCarton = null;
-                return true;
-            }
-
-            // TryStore failed; put it back in the worker's hand so the normal restore path can run.
-            Transform hand = GetCarryAnchor(carton);
-            carton.transform.SetParent(hand, true);
-            carton.transform.SetPositionAndRotation(hand.position, hand.rotation);
-            SetCartonHeldPhysics(carton);
-        }
-
-        return false;
-    }
+{
+ if(!CanStoreInWarehouse(carton))return false;
+ StorageCartonZone[] zones=FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
+ foreach(StorageCartonZone zone in zones)
+ {
+  if(zone==null||!zone.CanStore(carton))continue;
+  carton.transform.SetParent(null,true);
+  RestoreCartonPhysics(carton,false);
+  if(zone.TryStore(carton))
+  {
+   RestoreCartonPhysics(carton,true);
+   heldCarton=null;
+   return true;
+  }
+  Transform anchor=GetCarryAnchor(carton);
+  carton.transform.SetParent(anchor,true);
+  carton.transform.SetPositionAndRotation(anchor.position,anchor.rotation);
+  SetCartonHeldPhysics(carton);
+ }
+ return false;
+}
 
     private void RestoreCarton()
 {
