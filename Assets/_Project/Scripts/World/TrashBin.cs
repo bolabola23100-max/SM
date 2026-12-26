@@ -7,22 +7,22 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class TrashBin : MonoBehaviour
 {
+    public Vector3 GetDropPoint()
+    {
+        Collider binCollider = GetComponentInChildren<Collider>();
+        return binCollider != null ? binCollider.bounds.center : transform.position + Vector3.up * 0.5f;
+    }
+
     private void OnTriggerEnter(Collider other)
     {
-        if (other == null)
-            return;
-
-        // Only cartons are accepted. Loose products and customers are ignored.
+        if (other == null) return;
         ProductBox carton = other.GetComponentInParent<ProductBox>();
-        if (carton == null)
-            return;
+        if (carton != null) Discard(carton);
+    }
 
-        GameObject cartonObject = carton.gameObject;
-        if (cartonObject == null)
-            return;
-
-        // Stop physics and hide it immediately; Destroy releases the GameObject
-        // and its carton visuals/slot objects at the end of the frame.
+    public void Discard(ProductBox carton)
+    {
+        if (carton == null) return;
         Rigidbody body = carton.GetComponent<Rigidbody>();
         if (body != null)
         {
@@ -32,7 +32,7 @@ public sealed class TrashBin : MonoBehaviour
             body.isKinematic = true;
         }
 
-        cartonObject.SetActive(false);
-        Destroy(cartonObject);
+        carton.gameObject.SetActive(false);
+        Destroy(carton.gameObject);
     }
 }
