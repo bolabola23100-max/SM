@@ -59,7 +59,7 @@ public class CheckoutManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (GetComponent<CustomerSystem>() != null || Instance == null) Instance = this;
     }
 
     public void BindStation(CheckoutStation owner, Transform stand, Transform bagging, Transform ui)
@@ -661,6 +661,8 @@ public class CheckoutManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (station != null && Customers != null)
+            Customers.UnregisterCheckoutStation(this);
         if (ActiveCheckout == this) ActiveCheckout = null;
         if (Instance == this) Instance = FindFirstObjectByType<CheckoutManager>();
     }
