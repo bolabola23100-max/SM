@@ -202,69 +202,84 @@ public class ShelfZone : MonoBehaviour
     public bool TryGetEmployeeStockingPosition(ProductData data, out Vector3 position)
     {
         position = Vector3.zero;
-        if (!CanAcceptData(data) || IsFull) return false;
+        if (!CanAcceptData(data) || IsFull || data.productPrefab == null) return false;
 
         BoxCollider area = GetComponent<BoxCollider>();
-        if (area == null || data.productPrefab == null) return false;
+        if (area == null) return false;
 
-        Bounds localBounds = new Bounds(Vector3.zero, Vector3.one * 0.22f);
-        bool foundBounds = false;
-        Collider prefabCollider = data.productPrefab.GetComponentInChildren<Collider>();
-        if (prefabCollider != null)
+        // Measure the prefab in the exact rotation configured in ProductData.
+        Quaternion configuredRotation = Quaternion.Euler(data.rotation);
+        Bounds prefabBounds = new Bounds(Vector3.zero, Vector3.one * 0.18f);
+        bool hasBounds = false;
+        Renderer[] renderers = data.productPrefab.GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer item in renderers)
         {
-            localBounds = new Bounds(data.productPrefab.transform.InverseTransformPoint(prefabCollider.bounds.center), prefabCollider.bounds.size);
-            foundBounds = true;
-        }
-        if (!foundBounds)
-        {
-            Renderer prefabRenderer = data.productPrefab.GetComponentInChildren<Renderer>();
-            if (prefabRenderer != null)
+            if (item == null) continue;
+            Bounds b = item.bounds;
+            Vector3 center = data.productPrefab.transform.InverseTransformPoint(b.center);
+            Vector3 ext = b.extents;
+            for (int c = 0; c < 8; c++)
             {
-                Vector3 localCenter = data.productPrefab.transform.InverseTransformPoint(
-                    prefabRenderer.transform.TransformPoint(prefabRenderer.localBounds.center));
-                localBounds = new Bounds(localCenter, prefabRenderer.bounds.size);
-                foundBounds = true;
+                Vector3 corner = b.center + Vector3.Scale(ext, new Vector3(
+                    (c & 1) == 0 ? -1f : 1f,
+                    (c & 2) == 0 ? -1f : 1f,
+                    (c & 4) == 0 ? -1f : 1f));
+                Vector3 local = data.productPrefab.transform.InverseTransformPoint(corner);
+                Vector3 rotated = configuredRotation * (local - center);
+                if (!hasBounds) { prefabBounds = new Bounds(rotated, Vector3.zero); hasBounds = true; }
+                else prefabBounds.Encapsulate(rotated);
             }
         }
 
-        Vector3 extents = Vector3.Max(localBounds.extents, Vector3.one * 0.04f);
-        Bounds zoneBounds = area.bounds;
-        float stepX = Mathf.Max(0.12f, extents.x * 2f + 0.025f);
-        float stepZ = Mathf.Max(0.12f, extents.z * 2f + 0.025f);
-        float minX = zoneBounds.min.x + extents.x;
-        float maxX = zoneBounds.max.x - extents.x;
-        float minZ = zoneBounds.min.z + extents.z;
-        float maxZ = zoneBounds.max.z - extents.z;
-
-        if (minX > maxX || minZ > maxZ) return false;
-
-        int columns = Mathf.Max(1, Mathf.FloorToInt((maxX - minX) / stepX) + 1);
-        int rows = Mathf.Max(1, Mathf.FloorToInt((maxZ - minZ) / stepZ) + 1);
+        Vector3 localExtents = Vector3.Max(prefabBounds.extents, Vector3.one * 0.035f);
+        Vector3 worldExtents = Vector3.Scale(localExtents, transform.lossyScale);
+        Bounds zone = area.bounds;
+        int columns = Mathf.Max(1, data.columns);
+        int rows = Mathf.Max(1, data.rows);
+        int layers = Mathf.Max(1, data.layers);
+        int configuredCapacity = columns * rows * layers;
         int startIndex = Mathf.Max(0, ProductCount);
+        if (startIndex >= configuredCapacity) return false;
 
-        for (int offset = 0; offset < columns * rows; offset++)
+        // Spread the configured grid evenly through the usable shelf volume.
+        float minX = zone.min.x + worldExtents.x;
+        float maxX = zone.max.x - worldExtents.x;
+        float minZ = zone.min.z + worldExtents.z;
+        float maxZ = zone.max.z - worldExtents.z;
+        float minY = zone.min.y + worldExtents.y;
+        float maxY = zone.max.y - worldExtents.y;
+        if (minX > maxX || minZ > maxZ || minY > maxY) return false;
+
+        for (int index = startIndex; index < configuredCapacity; index++)
         {
-            int index = (startIndex + offset) % (columns * rows);
-            int column = index % columns;
-            int row = index / columns;
-            Vector3 candidate = new Vector3(minX + column * stepX, zoneBounds.center.y, minZ + row * stepZ);
-            Collider[] overlaps = Physics.OverlapBox(candidate, extents * 0.92f, transform.rotation,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int col = index % columns;
+            int row = (index / columns) % rows;
+            int layer = index / (columns * rows);
+            Vector3 candidate = new Vector3(
+                columns == 1 ? (minX + maxX) * 0.5f : Mathf.Lerp(minX, maxX, (float)col / (columns - 1)),
+                layers == 1 ? (minY + maxY) * 0.5f : Mathf.Lerp(minY, maxY, (float)layer / (layers - 1)),
+                rows == 1 ? (minZ + maxZ) * 0.5f : Mathf.Lerp(minZ, maxZ, (float)row / (rows - 1)));
 
+            Collider[] overlaps = Physics.OverlapBox(candidate, worldExtents * 0.88f,
+                transform.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             bool blocked = false;
             for (int i = 0; i < overlaps.Length; i++)
             {
                 Collider overlap = overlaps[i];
                 if (overlap == null || overlap == area) continue;
-                if (overlap.GetComponentInParent<ProductItem>() == null) continue;
-                blocked = true;
-                break;
+                ProductItem existing = overlap.GetComponentInParent<ProductItem>();
+                if (existing != null)
+                {
+                    blocked = true;
+                    break;
+                }
             }
 
             if (!blocked)
             {
-                position = candidate - data.productPrefab.transform.TransformVector(localBounds.center);
-                position.y += zoneBounds.min.y + extents.y - zoneBounds.center.y;
+                Vector3 localCenterOffset = configuredRotation * prefabBounds.center;
+                position = candidate - transform.TransformVector(localCenterOffset) +
+                           transform.TransformVector(data.offset);
                 return true;
             }
         }
