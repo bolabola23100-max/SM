@@ -76,6 +76,23 @@ public class MoneyManager : MonoBehaviour
     public float ApplySupplierDiscount(float total) => Mathf.Max(0,total)*(1f-supplierDiscountPercent/100f);
     public float ApplyCustomerDiscount(float total) => Mathf.Max(0,total)*(1f-customerDiscountPercent/100f);
 
+    public long ApplyCustomerDiscountCents(long totalCents)
+    {
+        decimal multiplier = 1m - (decimal)Mathf.Clamp(customerDiscountPercent, 0f, 100f) / 100m;
+        return (long)decimal.Round(Math.Max(0L, totalCents) * multiplier, 0, MidpointRounding.AwayFromZero);
+    }
+
+    public void AddRevenueCents(long cents, string reason, string category = "Sale")
+    {
+        AddRevenue((float)(Math.Max(0L, cents) / 100m), reason, category);
+    }
+
+    public void GiveDiscountCents(long originalCents, long finalCents, string reason = "Customer discount")
+    {
+        GiveDiscount((float)(Math.Max(0L, originalCents) / 100m),
+                     (float)(Math.Max(0L, finalCents) / 100m), reason);
+    }
+
     public bool TrySpend(float amount,string reason,string category="Expense")
     {
         amount=Mathf.Max(0,amount); if(Balance+0.0001f<amount)return false;

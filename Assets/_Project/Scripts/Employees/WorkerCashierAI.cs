@@ -73,7 +73,12 @@ public class WorkerCashierAI : MonoBehaviour
             }
 
             if (working && customer != null && customer.IsWaitingAtScanner && !checkout.IsActive)
-                checkout.CompleteEmployeeSale();
+            {
+                // Give the customer a short payment pause after the final item is scanned.
+                yield return new WaitForSeconds(2f);
+                if (working && customer != null && customer.IsWaitingAtScanner && !checkout.IsActive)
+                    checkout.CompleteEmployeeSale();
+            }
 
             yield return new WaitForSeconds(retryDelay);
         }

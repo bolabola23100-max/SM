@@ -89,6 +89,21 @@ public class ShelfZone : MonoBehaviour
     public bool IsFull => maxProducts > 0 && products.Count >= maxProducts;
     public IReadOnlyCollection<Transform> Products => productOrder;
 
+    public Transform GetLastRegisteredProductForId(string productId)
+    {
+        if (string.IsNullOrWhiteSpace(productId)) return null;
+        for (int i = productOrder.Count - 1; i >= 0; i--)
+        {
+            Transform product = productOrder[i];
+            if (product == null) { productOrder.RemoveAt(i); continue; }
+            if (!products.Contains(product)) continue;
+            ProductItem item = product.GetComponent<ProductItem>();
+            if (item != null && string.Equals(item.ProductId, productId, StringComparison.OrdinalIgnoreCase))
+                return product;
+        }
+        return null;
+    }
+
     /// <summary>Returns the most recently stocked product in this shelf zone.</summary>
     public Transform GetLastRegisteredProduct()
     {

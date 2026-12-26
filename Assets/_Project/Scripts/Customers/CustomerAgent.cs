@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -27,6 +28,12 @@ public class CustomerAgent : MonoBehaviour
     private readonly List<ProductItem> conveyorProducts = new List<ProductItem>();
     private readonly HashSet<ProductItem> scannedConveyorProducts = new HashSet<ProductItem>();
     private int desiredProductCount = 1;
+    private readonly List<string> orderProductIds = new List<string>();
+    private readonly HashSet<string> decidedProductIds = new HashSet<string>();
+    private string currentRequestedProductId;
+    private TMP_Text speechText;
+    private float speechTimer;
+    private bool noPurchasePenaltyApplied;
     private float moveSpeed = 1.35f;
     private float arriveDistance = 0.35f;
     private Vector3 directTarget;
@@ -158,9 +165,11 @@ public class CustomerAgent : MonoBehaviour
         else navAgent.enabled = false;
 
         desiredProductCount = owner.GetRandomProductCount();
-        ShelfZone firstShelf = owner.GetRandomStockedShelf();
-        if (firstShelf != null) GoToShelf(firstShelf);
-        else WaitForStock();
+        orderProductIds.Clear();
+        orderProductIds.AddRange(owner.GetRandomAvailableProductIds(desiredProductCount));
+        CreateSpeechBubble();
+        if (orderProductIds.Count > 0) BeginNextOrderItem();
+        else LeaveWithoutPurchase();
     }
 
     // Customers should not physically block the player, or be pushed by the player.
@@ -250,6 +259,11 @@ public class CustomerAgent : MonoBehaviour
         // or another gameplay callback cannot leave it visible outside the store.
         SetShoppingBasketVisible(hasEnteredStore);
         UpdateAnimation();
+        if (speechText != null && speechText.gameObject.activeSelf)
+        {
+            speechTimer -= Time.deltaTime;
+            if (speechTimer <= 0f) speechText.gameObject.SetActive(false);
+        }
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
         {
             // Keep every customer in the checkout line facing the cashier,
@@ -446,8 +460,11 @@ public class CustomerAgent : MonoBehaviour
 
                 // Any customer who entered the store and reaches the exit without
                 // completing a purchase loses XP, regardless of why they are leaving.
-                if (hasEnteredStore && !hasPurchased && owner != null)
+                if (hasEnteredStore && !hasPurchased && !noPurchasePenaltyApplied && owner != null)
+                {
+                    noPurchasePenaltyApplied = true;
                     owner.RegisterCustomerNoPurchase();
+                }
 
                 // The customer has now reached the outside exit area.
                 // Switch back to the normal walking state before cleanup.
@@ -613,13 +630,68 @@ public class CustomerAgent : MonoBehaviour
     {
         if (productWasTaken)
         {
-            // Continue shopping until this customer's random basket size is reached.
-            ShelfZone nextShelf = carriedProducts.Count < desiredProductCount ? owner.GetRandomStockedShelf() : null;
-            if (nextShelf != null) GoToShelf(nextShelf);
-            else GoToQueue();
+            if (!string.IsNullOrEmpty(currentRequestedProductId))
+                orderProductIds.Remove(currentRequestedProductId);
+            currentRequestedProductId = null;
+            BeginNextOrderItem();
+            return;
         }
-        else if (carriedProducts.Count > 0) GoToQueue();
-        else WaitForStock();
+
+        if (!string.IsNullOrEmpty(currentRequestedProductId))
+        {
+            ProductData missing = ProductDatabase.Instance != null
+                ? ProductDatabase.Instance.GetProduct(currentRequestedProductId) : null;
+            ShowSpeech("ملقتش " + (missing != null ? missing.productName : currentRequestedProductId));
+            orderProductIds.Remove(currentRequestedProductId);
+            currentRequestedProductId = null;
+        }
+        BeginNextOrderItem();
+    }
+
+    private void BeginNextOrderItem()
+    {
+        while (orderProductIds.Count > 0)
+        {
+            currentRequestedProductId = orderProductIds[0];
+            ShelfZone shelf = owner != null ? owner.FindShelfWithProduct(currentRequestedProductId) : null;
+            if (shelf != null)
+            {
+                GoToShelf(shelf);
+                return;
+            }
+
+            ProductData missing = ProductDatabase.Instance != null
+                ? ProductDatabase.Instance.GetProduct(currentRequestedProductId) : null;
+            ShowSpeech("ملقتش " + (missing != null ? missing.productName : currentRequestedProductId));
+            orderProductIds.RemoveAt(0);
+            currentRequestedProductId = null;
+        }
+
+        if (carriedProducts.Exists(p => p != null)) GoToQueue();
+        else LeaveWithoutPurchase();
+    }
+
+    private void CreateSpeechBubble()
+    {
+        GameObject bubble = new GameObject("CustomerSpeech");
+        bubble.transform.SetParent(transform, false);
+        bubble.transform.localPosition = new Vector3(0f, 2.15f, 0f);
+        speechText = bubble.AddComponent<TextMeshPro>();
+        speechText.alignment = TextAlignmentOptions.Center;
+        speechText.fontSize = 4f;
+        speechText.color = Color.white;
+        speechText.outlineWidth = 0.2f;
+        speechText.outlineColor = Color.black;
+        speechText.text = "";
+        bubble.SetActive(false);
+    }
+
+    private void ShowSpeech(string message)
+    {
+        if (speechText == null) CreateSpeechBubble();
+        speechText.text = message;
+        speechText.gameObject.SetActive(true);
+        speechTimer = 2.4f;
     }
 
     private bool IsPickFruitAnimationPlaying()
@@ -643,7 +715,7 @@ public class CustomerAgent : MonoBehaviour
         // at its original shelf position so the pickup animation can lift it.
         while (true)
         {
-            Transform productTransform = currentShelf.GetLastRegisteredProduct();
+            Transform productTransform = currentShelf.GetLastRegisteredProductForId(currentRequestedProductId);
             if (productTransform == null)
                 return false;
 
@@ -655,6 +727,25 @@ public class CustomerAgent : MonoBehaviour
             }
 
             currentShelf.UnregisterProduct(productTransform);
+
+            if (decidedProductIds.Add(item.ProductId))
+            {
+                ProductDatabase database = ProductDatabase.Instance;
+                float sellPrice = database != null ? database.GetSellPrice(item.ProductId) : item.MarketPrice;
+                float marketPrice = item.MarketPrice;
+                float ratio = marketPrice <= 0.001f ? 0f : sellPrice / marketPrice;
+                float chance = ratio <= 1f ? 1f : ratio >= 1.5f ? 0f : (1.5f - ratio) / 0.5f;
+                bool acceptsPrice = ratio <= 1f || (ratio < 1.5f && Random.value < chance);
+                if (!acceptsPrice)
+                {
+                    currentShelf.RegisterProduct(productTransform);
+                    orderProductIds.Remove(currentRequestedProductId);
+                    currentRequestedProductId = null;
+                    ShowSpeech("غالي!");
+                    return false;
+                }
+            }
+
             carriedProducts.Add(item);
 
             Rigidbody body = item.GetComponent<Rigidbody>();

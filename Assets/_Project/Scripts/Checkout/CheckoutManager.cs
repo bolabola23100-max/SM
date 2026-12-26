@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using TMPro;
@@ -40,6 +41,12 @@ public class CheckoutManager : MonoBehaviour
     // Prevents a second payment call from committing the same scanned cart twice.
     private bool saleProcessing;
     private bool employeeCheckout;
+    private bool paymentPending;
+    private bool paymentBelongsToCustomer;
+    private CheckoutPaymentUI paymentUI;
+    public bool HasPendingPayment => paymentPending;
+    public Transform PaymentScreenPoint => checkoutScreenPoint;
+    public Camera PaymentCamera => playerCamera;
 
     private readonly Dictionary<ProductItem, ScannedProduct> scannedProducts = new Dictionary<ProductItem, ScannedProduct>();
     private GameObject salesCanvas;
@@ -52,7 +59,7 @@ public class CheckoutManager : MonoBehaviour
     private sealed class ScannedProduct
     {
         public ProductItem item;
-        public float price;
+        public long priceCents;
     }
 
     private static readonly RaycastHit[] scanHitBuffer = new RaycastHit[48];
@@ -120,6 +127,9 @@ public class CheckoutManager : MonoBehaviour
         }
 
         BuildSalesUI();
+        paymentUI = GetComponent<CheckoutPaymentUI>();
+        if (paymentUI == null) paymentUI = gameObject.AddComponent<CheckoutPaymentUI>();
+        paymentUI.Initialize(this);
         RefreshSalesUI();
     }
 
@@ -217,6 +227,7 @@ public class CheckoutManager : MonoBehaviour
         if (exitButton) exitButton.SetActive(true);
         if (exitUnityButton) exitUnityButton.interactable = true;
         if (salesCanvas) salesCanvas.SetActive(true);
+        if (paymentPending && paymentUI != null) paymentUI.ShowPendingPayment();
         RefreshSalesUI();
 
         Cursor.lockState = CursorLockMode.None;
@@ -240,6 +251,7 @@ public class CheckoutManager : MonoBehaviour
         if (touchLook) touchLook.enabled = touchLookWasEnabled;
         if (exitButton) exitButton.SetActive(false);
         if (salesCanvas) salesCanvas.SetActive(false);
+        // A pending payment intentionally survives leaving the register.
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -304,8 +316,8 @@ public class CheckoutManager : MonoBehaviour
         float configuredSellPrice = database != null
             ? database.GetSellPrice(product.ProductId)
             : product.MarketPrice;
-        float price = Mathf.Max(0f, configuredSellPrice);
-        scannedProducts.Add(product, new ScannedProduct { item = product, price = price });
+        long priceCents = ToCents(configuredSellPrice);
+        scannedProducts.Add(product, new ScannedProduct { item = product, priceCents = priceCents });
 
         // Remove the scanned item from the belt queue immediately; the next waiting
         // product advances into the freed slot before the next interaction.
@@ -341,7 +353,7 @@ public class CheckoutManager : MonoBehaviour
         scannedProducts.Add(product, new ScannedProduct
         {
             item = product,
-            price = Mathf.Max(0f, configuredSellPrice)
+            priceCents = ToCents(configuredSellPrice)
         });
 
         Customers?.NotifyProductScanned(product, this);
@@ -401,7 +413,7 @@ public class CheckoutManager : MonoBehaviour
 
     public void ClearScannedProducts()
     {
-        if (!active) return;
+        if (!active || paymentPending) return;
         scannedProducts.Clear();
         SetStatus("Cart cleared. Aim at a product to scan.");
         RefreshSalesUI();
@@ -409,106 +421,92 @@ public class CheckoutManager : MonoBehaviour
 
     public void CompleteSale()
     {
-        if (saleProcessing)
-        {
-            SetStatus("This payment is already being processed.");
-            return;
-        }
-
+        if (paymentPending || saleProcessing) return;
         if ((!active && !employeeCheckout) || scannedProducts.Count == 0)
-        {
-            SetStatus("Scan at least one product before payment.");
-            return;
-        }
-
+        { SetStatus("Scan at least one product before payment."); return; }
         MoneyManager money = MoneyManager.Instance;
-        if (money == null)
-        {
-            SetStatus("MoneyManager is missing. Sale was not completed.");
-            Debug.LogError("[CheckoutManager] MoneyManager.Instance not found; sale cancelled.");
-            return;
-        }
+        if (money == null) { SetStatus("MoneyManager is missing. Sale was not completed."); return; }
 
         bool frontCustomerProductWasScanned = false;
         CustomerSystem customerSystem = Customers;
         if (customerSystem != null)
         {
             foreach (ScannedProduct entry in scannedProducts.Values)
-            {
                 if (entry.item != null && customerSystem.IsFrontCustomerProduct(entry.item, this))
-                {
-                    frontCustomerProductWasScanned = true;
-                    break;
-                }
-            }
-
-            // Do not let the customer leave until every item in their basket was scanned.
+                { frontCustomerProductWasScanned = true; break; }
             if (frontCustomerProductWasScanned &&
                 !customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys), this))
-            {
-                SetStatus("Scan all products from this customer before payment.");
-                return;
-            }
-
+            { SetStatus("Scan all products from this customer before payment."); return; }
         }
 
-        float originalTotal = GetCartTotal();
-        float finalTotal = money.ApplyCustomerDiscount(originalTotal);
-        int soldCount = 0;
+        paymentBelongsToCustomer = frontCustomerProductWasScanned;
+        paymentPending = true;
+        long totalCents = GetCartTotalCents();
+        long finalCents = money.ApplyCustomerDiscountCents(totalCents);
+        bool customerUsesCard = Random.value < 0.5f;
+        if (paymentUI == null)
+        {
+            paymentUI = GetComponent<CheckoutPaymentUI>();
+            if (paymentUI == null) paymentUI = gameObject.AddComponent<CheckoutPaymentUI>();
+            paymentUI.Initialize(this);
+        }
+        paymentUI.BeginPayment(totalCents, finalCents, customerUsesCard, employeeCheckout);
+        SetStatus("Payment pending. Confirm the correct amount to finish.");
+        if (employeeCheckout) paymentUI.ConfirmEmployeePayment();
+    }
 
+    private static long ToCents(float amount)
+    {
+        decimal safe = Math.Max(0m, (decimal)amount);
+        return (long)decimal.Round(safe * 100m, 0, MidpointRounding.AwayFromZero);
+    }
+
+    private long GetCartTotalCents()
+    {
+        long total = 0;
+        foreach (ScannedProduct entry in scannedProducts.Values)
+            if (entry.item != null) total += entry.priceCents;
+        return total;
+    }
+
+    public void ConfirmPayment(long tenderedCents, bool cardPayment)
+    {
+        if (!paymentPending || saleProcessing) return;
+        MoneyManager money = MoneyManager.Instance;
+        if (money == null) { paymentUI?.ShowError("MoneyManager missing."); return; }
+        long originalCents = GetCartTotalCents();
+        long finalCents = money.ApplyCustomerDiscountCents(originalCents);
+        if (cardPayment && tenderedCents != finalCents)
+        { paymentUI?.ShowError("Card amount must match the total exactly."); return; }
+        if (!cardPayment && tenderedCents < finalCents)
+        { paymentUI?.ShowError("Cash received is less than the total."); return; }
+
+        int soldCount = 0;
+        List<ProductItem> soldProducts = new List<ProductItem>();
         foreach (ScannedProduct entry in scannedProducts.Values)
         {
             ProductItem item = entry.item;
             if (item == null) continue;
-
-            // Products have already been moved to BaggingPoint when scanned.
-            // Keep them visible there instead of destroying them at checkout.
-            Collider[] itemColliders = item.GetComponentsInChildren<Collider>(true);
-            foreach (Collider itemCollider in itemColliders)
+            foreach (Collider itemCollider in item.GetComponentsInChildren<Collider>(true))
                 if (itemCollider != null) itemCollider.enabled = false;
-            soldCount++;
+            soldProducts.Add(item); soldCount++;
         }
+        if (soldCount == 0) { paymentUI?.ShowError("Scanned products are no longer available."); return; }
 
-        if (soldCount <= 0)
-        {
-            scannedProducts.Clear();
-            SetStatus("Scanned products are no longer available.");
-            RefreshSalesUI();
-            return;
-        }
-
-        // Lock this cart before touching the balance. Repeated button calls cannot
-        // register the same transaction again; the next scanned cart unlocks it.
         saleProcessing = true;
+        paymentPending = false;
         LevelProgressionManager.Instance?.AwardCustomerSaleXP();
-        money.AddRevenue(finalTotal, "Checkout sale (" + soldCount + " items)", "Sale");
-        if (finalTotal < originalTotal)
-            money.GiveDiscount(originalTotal, finalTotal, "Customer discount");
-
-        List<ProductItem> soldProducts = new List<ProductItem>();
-        foreach (ScannedProduct entry in scannedProducts.Values)
-            if (entry.item != null) soldProducts.Add(entry.item);
-
+        money.AddRevenueCents(finalCents, "Checkout sale (" + soldCount + " items)", "Sale");
+        if (finalCents < originalCents) money.GiveDiscountCents(originalCents, finalCents, "Customer discount");
         scannedProducts.Clear();
-        customerSystem?.NotifySaleCompleted(frontCustomerProductWasScanned, this);
-
-        // Sold goods are removed after the customer has been released from the queue,
-        // so no old bagging products can be mistaken for the next customer's goods.
+        Customers?.NotifySaleCompleted(paymentBelongsToCustomer, this);
         foreach (ProductItem soldProduct in soldProducts)
             if (soldProduct != null) Destroy(soldProduct.gameObject);
-
         baggedProductCount = 0;
-        SetStatus("Payment successful. Received " + finalTotal.ToString("0.00") + ".");
+        paymentBelongsToCustomer = false;
+        paymentUI?.PaymentFinished(!cardPayment ? tenderedCents - finalCents : 0);
+        SetStatus("Payment successful. Received " + (finalCents / 100m).ToString("0.00") + ".");
         RefreshSalesUI();
-        Debug.Log("[CheckoutManager] Sale completed. Items: " + soldCount + ", total: " + finalTotal);
-    }
-
-    private float GetCartTotal()
-    {
-        float total = 0f;
-        foreach (ScannedProduct entry in scannedProducts.Values)
-            if (entry.item != null) total += entry.price;
-        return total;
     }
 
     private void RefreshSalesUI()
@@ -523,13 +521,13 @@ public class CheckoutManager : MonoBehaviour
             validCount++;
             lines.Append(entry.item.ProductName);
             lines.Append("    ");
-            lines.Append(entry.price.ToString("0.00"));
+            lines.Append((entry.priceCents / 100m).ToString("0.00"));
             lines.AppendLine();
         }
 
         headerText.text = "CHECKOUT  |  " + validCount + " ITEM(S)";
         itemsText.text = validCount > 0 ? lines.ToString() : "No products scanned yet.\nAim at a product and tap INTERACT.";
-        totalText.text = "TOTAL: " + GetCartTotal().ToString("0.00");
+        totalText.text = "TOTAL: " + (GetCartTotalCents() / 100m).ToString("0.00");
     }
 
     private void SetStatus(string message)

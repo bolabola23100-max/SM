@@ -401,6 +401,48 @@ public class CustomerSystem : MonoBehaviour
 
     public int GetRandomProductCount() { return Random.Range(1, 6); }
 
+    public List<string> GetRandomAvailableProductIds(int count)
+    {
+        List<string> available = new List<string>();
+        ProductDatabase database = ProductDatabase.Instance;
+        if (database == null) return available;
+        LevelRewardBridge bridge = LevelRewardBridge.Instance;
+        foreach (ProductData product in database.Products)
+        {
+            if (product == null || string.IsNullOrWhiteSpace(product.productId) || product.productPrefab == null) continue;
+            if (bridge != null && !bridge.IsAvailableToBuy(product.productId)) continue;
+            available.Add(product.productId);
+        }
+
+        // Pick unique products so each requested item has one clear price decision.
+        for (int i = available.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            string temp = available[i]; available[i] = available[j]; available[j] = temp;
+        }
+        if (available.Count > count) available.RemoveRange(count, available.Count - count);
+        return available;
+    }
+
+    public ShelfZone FindShelfWithProduct(string productId)
+    {
+        if (string.IsNullOrWhiteSpace(productId)) return null;
+        ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
+        List<ShelfZone> matches = new List<ShelfZone>();
+        foreach (ShelfZone zone in zones)
+        {
+            if (zone == null || !zone.CustomerAccessible) continue;
+            foreach (Transform product in zone.Products)
+            {
+                if (product == null) continue;
+                ProductItem item = product.GetComponent<ProductItem>();
+                if (item != null && string.Equals(item.ProductId, productId, System.StringComparison.OrdinalIgnoreCase))
+                { matches.Add(zone); break; }
+            }
+        }
+        return matches.Count == 0 ? null : matches[Random.Range(0, matches.Count)];
+    }
+
     public ShelfZone GetRandomStockedShelf()
     {
         ShelfZone[] zones = FindObjectsOfType<ShelfZone>();
