@@ -344,7 +344,7 @@ public class CheckoutManager : MonoBehaviour
             price = Mathf.Max(0f, configuredSellPrice)
         });
 
-        Customers?.NotifyProductScanned(product);
+        Customers?.NotifyProductScanned(product, this);
         MoveScannedProductToBaggingPoint(product);
         RefreshSalesUI();
         return true;
