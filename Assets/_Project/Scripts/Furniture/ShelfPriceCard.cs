@@ -12,14 +12,16 @@ public class ShelfPriceCard : MonoBehaviour
     private ShelfZone zone;
     private GameObject cardRoot;
     private Image iconImage;
-    private TMP_Text nameText, countText, priceText;
+    private TMP_Text countText, priceText;
     private Button cardButton;
     private ProductData shownData;
     private Camera playerCamera;
 
     [Header("Price Card Layout (Inspector)")]
-    [Tooltip("Position offset relative to the shelf. X = side-to-side, Y = height, Z = forward/backward.")]
-    [SerializeField] private Vector3 cardLocalPosition = new Vector3(0f, 0.45f, 0.18f);
+    [Tooltip("Small gap below the ShelfZone trigger, in world units.")]
+    [SerializeField, Min(0f)] private float gapBelowShelfZone = 0.04f;
+    [Tooltip("Extra distance toward the customer/front of the shelf, in world units.")]
+    [SerializeField, Min(0f)] private float frontOffset = 0.04f;
     [Tooltip("Additional local rotation in degrees, applied after the automatic front-facing rotation.")]
     [SerializeField] private Vector3 cardLocalRotation = Vector3.zero;
     [Tooltip("Width and height of the world-space price card in canvas units.")]
@@ -111,9 +113,14 @@ public class ShelfPriceCard : MonoBehaviour
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 flatFront = Vector3.ProjectOnPlane(frontDirection, Vector3.up).normalized;
         if (flatFront.sqrMagnitude < 0.001f) flatFront = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-        Vector3 localFront = transform.InverseTransformDirection(flatFront);
-        Vector3 localOffset = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + localFront * cardLocalPosition.z;
-        cardRoot.transform.position = transform.TransformPoint(localOffset);
+        BoxCollider zoneCollider = zone != null ? zone.GetComponent<BoxCollider>() : null;
+        Bounds zoneBounds = zoneCollider != null ? zoneCollider.bounds : new Bounds(transform.position, Vector3.one * 0.5f);
+        float frontReach = Mathf.Abs(flatFront.x) * zoneBounds.extents.x + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
+        float cardHeight = cardSize.y * cardWorldScale * Mathf.Abs(transform.lossyScale.y);
+        Vector3 cardPosition = zoneBounds.center
+            + flatFront * (frontReach + frontOffset)
+            + Vector3.down * (zoneBounds.extents.y + cardHeight * 0.5f + gapBelowShelfZone);
+        cardRoot.transform.position = cardPosition;
         cardRoot.transform.rotation = Quaternion.LookRotation(flatFront, Vector3.up) * Quaternion.Euler(cardLocalRotation);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
         cardCollider.isTrigger = true;
@@ -150,9 +157,8 @@ public class ShelfPriceCard : MonoBehaviour
         iconImage.preserveAspect = true;
         iconImage.raycastTarget = false;
 
-        nameText = MakeText(panel.transform, "Product", 22, new Vector2(96f, -10f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
-        countText = MakeText(panel.transform, "Count: 0", 18, new Vector2(96f, -42f), new Vector2(194f, 24f), TextAlignmentOptions.Left);
-        priceText = MakeText(panel.transform, "$0.00", 23, new Vector2(96f, -70f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
+        countText = MakeText(panel.transform, "On shelf: 0", 20, new Vector2(96f, -24f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
+        priceText = MakeText(panel.transform, "Price: --", 22, new Vector2(96f, -62f), new Vector2(194f, 30f), TextAlignmentOptions.Left);
         cardRoot.SetActive(!Application.isPlaying && showEditorPreviewWhenEmpty);
     }
 
@@ -164,10 +170,15 @@ public class ShelfPriceCard : MonoBehaviour
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 flatFront = Vector3.ProjectOnPlane(frontDirection, Vector3.up).normalized;
         if (flatFront.sqrMagnitude < 0.001f) flatFront = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-        Vector3 localFront = transform.InverseTransformDirection(flatFront);
-        Vector3 localOffset = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + localFront * cardLocalPosition.z;
-        cardRoot.transform.position = transform.TransformPoint(localOffset);
-        cardRoot.transform.rotation = Quaternion.LookRotation(flatFront, Vector3.up) * Quaternion.Euler(cardLocalRotation);
+        BoxCollider zoneCollider = zone != null ? zone.GetComponent<BoxCollider>() : null;
+        Bounds zoneBounds = zoneCollider != null ? zoneCollider.bounds : new Bounds(transform.position, Vector3.one * 0.5f);
+        float frontReach = Mathf.Abs(flatFront.x) * zoneBounds.extents.x + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
+        float cardHeight = cardSize.y * cardWorldScale * Mathf.Abs(transform.lossyScale.y);
+        Vector3 cardPosition = zoneBounds.center
+            + flatFront * (frontReach + frontOffset)
+            + Vector3.down * (zoneBounds.extents.y + cardHeight * 0.5f + gapBelowShelfZone);
+        cardRoot.transform.position = cardPosition;
+        cardRoot.transform.rotation = Quaternion.LookRotation(flatFront, Vector3.up);
         cardRoot.transform.localScale = Vector3.one * cardWorldScale;
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
         if (rect != null) rect.sizeDelta = cardSize;
@@ -187,7 +198,6 @@ public class ShelfPriceCard : MonoBehaviour
         if (!hasProduct)
         {
             iconImage.enabled = false;
-            nameText.text = "Empty Shelf";
             countText.text = "On shelf: 0";
             priceText.text = "Price: --";
             return;
@@ -195,7 +205,6 @@ public class ShelfPriceCard : MonoBehaviour
 
         iconImage.sprite = data.productIcon;
         iconImage.enabled = data.productIcon != null;
-        nameText.text = data.productName;
         countText.text = "On shelf: " + count;
         float sell = ProductDatabase.Instance != null
             ? ProductDatabase.Instance.GetSellPrice(data.productId)
