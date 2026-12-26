@@ -96,9 +96,15 @@ public class WorkerStockerAI : MonoBehaviour
 
             if (!carton.IsOpen && !carton.Open())
             {
+                Debug.LogWarning(
+                    "[WorkerStockerAI] Could not open carton. Check ProductData, product prefab, and ProductBox Build On Awake. " +
+                    "Data=" + (carton.Data != null ? carton.Data.productName : "NULL") +
+                    ", Empty=" + carton.IsEmpty + ", Open=" + carton.IsOpen,
+                    carton);
                 RestoreCarton();
                 ReleaseReservation(carton);
-                retryAfter[carton] = Time.time + 10f;
+                retryAfter[carton] = Time.time + 5f;
+                yield return new WaitForSeconds(0.2f);
                 continue;
             }
 
@@ -108,6 +114,9 @@ public class WorkerStockerAI : MonoBehaviour
                 ShelfZone shelf = FindAvailableShelf(carton.Data);
                 if (shelf == null)
                 {
+                    Debug.LogWarning("[WorkerStockerAI] No compatible shelf has a free ProductData slot for: " +
+                        (carton.Data != null ? carton.Data.productName : "NULL") +
+                        ". Checking warehouse availability.", this);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
@@ -123,6 +132,8 @@ public class WorkerStockerAI : MonoBehaviour
                 if (!working || carton == null) break;
                 if (!reachedShelf || Vector3.Distance(transform.position, shelfHit.position) > interactionDistance + 0.5f)
                 {
+                    Debug.LogWarning("[WorkerStockerAI] Could not reach shelf: " + shelf.name +
+                        ". Check that the shelf is reachable from the NavMesh.", shelf);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
@@ -131,6 +142,9 @@ public class WorkerStockerAI : MonoBehaviour
                 if (shelf == null || shelf.IsFull || !shelf.CanAcceptData(carton.Data) ||
                     !shelf.TryGetEmployeeStockingPosition(carton.Data, out Vector3 placePosition))
                 {
+                    Debug.LogWarning("[WorkerStockerAI] Shelf rejected placement for " +
+                        (carton.Data != null ? carton.Data.productName : "NULL") +
+                        ". Check ShelfZone accepted category, ProductData category, and free shelf space.", shelf);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
@@ -155,7 +169,11 @@ public class WorkerStockerAI : MonoBehaviour
                     if (carton != null && productObject != null) carton.GiveBack(productObject);
                     break;
                 }
-                if (productObject == null) break;
+                if (productObject == null)
+                {
+                    Debug.LogWarning("[WorkerStockerAI] Product disappeared before it could be placed.", this);
+                    break;
+                }
                 Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
                 foreach (Rigidbody body in bodies)
                 {
@@ -398,8 +416,10 @@ public class WorkerStockerAI : MonoBehaviour
             if (workerController != null && box.transform.IsChildOf(workerController.HandPoint))
                 continue;
 
-            Rigidbody body = box.GetComponent<Rigidbody>();
-            if (body != null && body.isKinematic) continue;
+            // A carton can legitimately be kinematic while resting on the floor
+            // (for example after being placed by the player or restored by another
+            // system). Reservation prevents two workers from taking it, so kinematic
+            // state alone must not make a valid carton invisible to stockers.
             if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) continue;
 
             // Never pick up or open a carton unless its contents have somewhere to go.
