@@ -44,7 +44,8 @@ public class CheckoutStation : MonoBehaviour
         scannerPoint = ResolveChild(scannerPoint, "ScannerPoint");
         baggingPoint = ResolveChild(baggingPoint, "BaggingPoint");
         checkoutUIPoint = ResolveChild(checkoutUIPoint, "CheckoutUI_Point");
-        queuePoint = ResolveChild(queuePoint, "CustomerQueuePoint");
+        queuePoint = ResolveChild(queuePoint, "CustommerQueuePint");
+        if (queuePoint == null) queuePoint = ResolveChild(null, "CustomerQueuePoint");
         if (queuePoint == null) queuePoint = ResolveChild(null, "QueuePoint");
         if (checkoutManager != null) checkoutManager.BindStation(this, checkoutPoint, baggingPoint, checkoutUIPoint);
         renderers = GetComponentsInChildren<Renderer>(true);
