@@ -17,16 +17,17 @@ public class ShelfPriceCard : MonoBehaviour
     private Camera playerCamera;
 
     [Header("Price Card Layout (Inspector)")]
-    [Tooltip("Small gap below the ShelfZone trigger, in world units.")]
-    [SerializeField, Min(0f)] private float gapBelowShelfZone = 0.04f;
-    [Tooltip("Extra distance toward the customer/front of the shelf, in world units.")]
-    [SerializeField, Min(0f)] private float frontOffset = 0.04f;
+    [Tooltip("Card width in world meters, independent of the shelf scale.")]
+    [SerializeField, Min(0.01f)] private float cardWidthMeters = 0.22f;
+    [Tooltip("Card height in world meters, independent of the shelf scale.")]
+    [SerializeField, Min(0.01f)] private float cardHeightMeters = 0.08f;
+    [Tooltip("How far below the bottom edge of the ShelfZone the card sits, in world meters.")]
+    [SerializeField, Min(0f)] private float dropBelowShelf = 0.015f;
+    [Tooltip("Small offset toward the front edge of the shelf, in world meters.")]
+    [SerializeField] private float frontOffset = 0f;
     [Tooltip("Additional local rotation in degrees, applied after the automatic front-facing rotation.")]
     [SerializeField] private Vector3 cardLocalRotation = Vector3.zero;
-    [Tooltip("Width and height of the world-space price card in canvas units.")]
-    [SerializeField] private Vector2 cardSize = new Vector2(300f, 110f);
-    [Tooltip("Overall world-space scale of the price card.")]
-    [SerializeField, Min(0.0001f)] private float cardWorldScale = 0.0025f;
+
     [Tooltip("Show a placement preview in the Unity Editor even when the shelf is empty. The preview is not shown in Play Mode unless the runtime option below is enabled.")]
     [SerializeField] private bool showEditorPreviewWhenEmpty = true;
     [Tooltip("Keep the card visible during Play Mode even when no products are on this shelf.")]
@@ -107,31 +108,15 @@ public class ShelfPriceCard : MonoBehaviour
     {
         cardRoot = new GameObject("ShelfPriceCard", typeof(RectTransform), typeof(BoxCollider));
         cardRoot.transform.SetParent(transform, false);
-        Vector3 frontDirection = zone != null ? zone.CustomerStandPosition - transform.position : transform.forward;
-        frontDirection.y = 0f;
-        if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
-        Vector3 flatFront = Vector3.ProjectOnPlane(frontDirection, Vector3.up).normalized;
-        if (flatFront.sqrMagnitude < 0.001f) flatFront = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-        BoxCollider zoneCollider = zone != null ? zone.GetComponent<BoxCollider>() : null;
-        Bounds zoneBounds = zoneCollider != null ? zoneCollider.bounds : new Bounds(transform.position, Vector3.one * 0.5f);
-        float frontReach = Mathf.Abs(flatFront.x) * zoneBounds.extents.x + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
-        float cardHeight = cardSize.y * cardWorldScale * Mathf.Abs(transform.lossyScale.y);
-        Vector3 cardPosition = zoneBounds.center
-            + flatFront * (frontReach + frontOffset)
-            + Vector3.down * (zoneBounds.extents.y + cardHeight * 0.5f + gapBelowShelfZone);
-        cardRoot.transform.position = cardPosition;
-        cardRoot.transform.rotation = Quaternion.LookRotation(flatFront, Vector3.up) * Quaternion.Euler(cardLocalRotation);
-        BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
-        cardCollider.isTrigger = true;
-        ApplyCardLayout();
 
         Canvas canvas = cardRoot.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.sortingOrder = 20;
         cardRoot.AddComponent<GraphicRaycaster>();
+
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
-        rect.sizeDelta = cardSize;
-        cardRoot.transform.localScale = Vector3.one * cardWorldScale;
+        // UI layout units are kept separate from the real-world dimensions.
+        rect.sizeDelta = new Vector2(220f, 80f);
 
         GameObject panel = CreateUIObject("CardBackground", cardRoot.transform, typeof(Image));
         RectTransform panelRect = panel.GetComponent<RectTransform>();
@@ -140,40 +125,68 @@ public class ShelfPriceCard : MonoBehaviour
 
         GameObject iconObject = CreateUIObject("ProductIcon", panel.transform, typeof(Image));
         RectTransform iconRect = iconObject.GetComponent<RectTransform>();
-        iconRect.anchorMin = new Vector2(0f, 0.5f); iconRect.anchorMax = new Vector2(0f, 0.5f);
-        iconRect.pivot = new Vector2(0f, 0.5f); iconRect.anchoredPosition = new Vector2(10f, 0f);
-        iconRect.sizeDelta = new Vector2(76f, 76f);
+        iconRect.anchorMin = new Vector2(0f, 0.5f);
+        iconRect.anchorMax = new Vector2(0f, 0.5f);
+        iconRect.pivot = new Vector2(0f, 0.5f);
+        iconRect.anchoredPosition = new Vector2(7f, 0f);
+        iconRect.sizeDelta = new Vector2(58f, 58f);
         iconImage = iconObject.GetComponent<Image>();
         iconImage.preserveAspect = true;
         iconImage.raycastTarget = false;
 
-        countText = MakeText(panel.transform, "On shelf: 0", 20, new Vector2(96f, -24f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
-        priceText = MakeText(panel.transform, "Price: --", 22, new Vector2(96f, -62f), new Vector2(194f, 30f), TextAlignmentOptions.Left);
+        countText = MakeText(panel.transform, "On shelf: 0", 26,
+            new Vector2(72f, -8f), new Vector2(140f, 30f), TextAlignmentOptions.Left);
+        priceText = MakeText(panel.transform, "Price: --", 26,
+            new Vector2(72f, -42f), new Vector2(140f, 30f), TextAlignmentOptions.Left);
+
+        ApplyCardLayout();
         cardRoot.SetActive(!Application.isPlaying && showEditorPreviewWhenEmpty);
     }
 
     private void ApplyCardLayout()
     {
         if (cardRoot == null) return;
+
         Vector3 frontDirection = zone != null ? zone.CustomerStandPosition - transform.position : transform.forward;
         frontDirection.y = 0f;
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 flatFront = Vector3.ProjectOnPlane(frontDirection, Vector3.up).normalized;
-        if (flatFront.sqrMagnitude < 0.001f) flatFront = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        if (flatFront.sqrMagnitude < 0.001f)
+            flatFront = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+
         BoxCollider zoneCollider = zone != null ? zone.GetComponent<BoxCollider>() : null;
-        Bounds zoneBounds = zoneCollider != null ? zoneCollider.bounds : new Bounds(transform.position, Vector3.one * 0.5f);
-        float frontReach = Mathf.Abs(flatFront.x) * zoneBounds.extents.x + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
-        float cardHeight = cardSize.y * cardWorldScale * Mathf.Abs(transform.lossyScale.y);
+        Bounds zoneBounds = zoneCollider != null
+            ? zoneCollider.bounds
+            : new Bounds(transform.position, Vector3.one * 0.5f);
+
+        // Put the card just below the zone's lower edge and flush with its front edge.
+        float frontReach = Mathf.Abs(flatFront.x) * zoneBounds.extents.x
+                         + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
+        float worldWidth = Mathf.Max(0.01f, cardWidthMeters);
+        float worldHeight = Mathf.Max(0.01f, cardHeightMeters);
         Vector3 cardPosition = zoneBounds.center
             + flatFront * (frontReach + frontOffset)
-            + Vector3.down * (zoneBounds.extents.y + cardHeight * 0.5f + gapBelowShelfZone);
+            + Vector3.down * (zoneBounds.extents.y + dropBelowShelf + worldHeight * 0.5f);
+
         cardRoot.transform.position = cardPosition;
-        cardRoot.transform.rotation = Quaternion.LookRotation(flatFront, Vector3.up);
-        cardRoot.transform.localScale = Vector3.one * cardWorldScale;
+        cardRoot.transform.rotation =
+            Quaternion.LookRotation(-flatFront, Vector3.up) * Quaternion.Euler(cardLocalRotation);
+
+        // Convert desired world dimensions into local scale to cancel the shelf's lossy scale.
+        Vector3 parentScale = transform.lossyScale;
+        float sx = Mathf.Max(0.0001f, Mathf.Abs(parentScale.x));
+        float sy = Mathf.Max(0.0001f, Mathf.Abs(parentScale.y));
+        float sz = Mathf.Max(0.0001f, Mathf.Abs(parentScale.z));
+        cardRoot.transform.localScale = new Vector3(
+            worldWidth / 220f / sx,
+            worldHeight / 80f / sy,
+            0.001f / sz);
+
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
-        if (rect != null) rect.sizeDelta = cardSize;
+        if (rect != null) rect.sizeDelta = new Vector2(220f, 80f);
+
         BoxCollider box = cardRoot.GetComponent<BoxCollider>();
-        if (box != null) box.size = new Vector3(cardSize.x, cardSize.y, 2f);
+        if (box != null) box.size = new Vector3(220f, 80f, 1f);
     }
 
     private void Refresh(ShelfZone changedZone)
@@ -230,6 +243,7 @@ public class ShelfPriceCard : MonoBehaviour
         TMP_Text text = go.GetComponent<TMP_Text>();
         text.text = value; text.font = TMP_Settings.defaultFontAsset; text.fontSize = size;
         text.alignment = alignment; text.color = Color.white; text.raycastTarget = false;
+        text.enableAutoSizing = true; text.fontSizeMin = 12f; text.fontSizeMax = size;
         return text;
     }
 }
