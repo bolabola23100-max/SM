@@ -234,7 +234,7 @@ public class WorkerStockerAI : MonoBehaviour
                 if (shelf == null || !shelf.RegisterProduct(productObject.transform))
                 {
                     if (carton != null) carton.GiveBack(productObject);
-                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                     break;
                 }
 
