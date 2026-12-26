@@ -26,6 +26,9 @@ public class WorkerStockerAI : MonoBehaviour
     private WorkerController workerController;
     private bool working;
     private float nextIdleDiagnosticTime;
+    private Vector3 homePosition;
+    private Quaternion homeRotation;
+    private bool hasHomePosition;
     private readonly Dictionary<ProductBox, float> retryAfter = new Dictionary<ProductBox, float>();
     private static readonly HashSet<ProductBox> reservedCartons = new HashSet<ProductBox>();
 
@@ -34,6 +37,8 @@ public class WorkerStockerAI : MonoBehaviour
     private Transform originalParent;
     private Vector3 originalLocalPosition;
     private Quaternion originalLocalRotation;
+    private Vector3 originalWorldPosition;
+    private Quaternion originalWorldRotation;
     private Vector3 originalLocalScale;
     private bool originalWasKinematic;
     private bool originalUseGravity;
@@ -50,6 +55,12 @@ public class WorkerStockerAI : MonoBehaviour
         working = true;
         agent = GetComponent<NavMeshAgent>();
         if (workerController == null) workerController = GetComponent<WorkerController>();
+        if (agent != null)
+        {
+            homePosition = transform.position;
+            homeRotation = transform.rotation;
+            hasHomePosition = true;
+        }
         Debug.Log("[WorkerStockerAI] Work started on " + name + ". NavMeshAgent=" +
             (agent != null && agent.enabled ? "enabled" : "missing/disabled") +
             ", onNavMesh=" + (agent != null && agent.enabled && agent.isOnNavMesh), this);
@@ -79,6 +90,7 @@ public class WorkerStockerAI : MonoBehaviour
                     DiagnoseNoAvailableCarton();
                     nextIdleDiagnosticTime = Time.time + 10f;
                 }
+                yield return ReturnToHome();
                 yield return new WaitForSeconds(retryDelay);
                 continue;
             }
@@ -122,7 +134,7 @@ public class WorkerStockerAI : MonoBehaviour
                 yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                 if (!storedInWarehouse && carton != null)
                 {
-                    RestoreCarton();
+                    yield return ReturnHeldCartonToOriginal(carton);
                     retryAfter[carton] = Time.time + retryDelay;
                 }
                 ReleaseReservation(carton);
@@ -137,7 +149,7 @@ public class WorkerStockerAI : MonoBehaviour
                     "Data=" + (carton.Data != null ? carton.Data.productName : "NULL") +
                     ", Empty=" + carton.IsEmpty + ", Open=" + carton.IsOpen,
                     carton);
-                RestoreCarton();
+                yield return ReturnHeldCartonToOriginal(carton);
                 ReleaseReservation(carton);
                 retryAfter[carton] = Time.time + 5f;
                 yield return new WaitForSeconds(0.2f);
@@ -258,26 +270,26 @@ public class WorkerStockerAI : MonoBehaviour
                         }
                         else if (carton != null)
                         {
-                            RestoreCarton();
+                            yield return ReturnHeldCartonToOriginal(carton);
                             retryAfter[carton] = Time.time + 15f;
                         }
                     }
                     else
                     {
-                        RestoreCarton();
+                        yield return ReturnHeldCartonToOriginal(carton);
                         retryAfter[carton] = Time.time + 15f;
                     }
                 }
                 else
                 {
                     Debug.LogWarning("[WorkerStockerAI] No TrashBin found. Empty carton was returned instead of being deleted.", this);
-                    RestoreCarton();
+                    yield return ReturnHeldCartonToOriginal(carton);
                     retryAfter[carton] = Time.time + 15f;
                 }
             }
             else if (carton != null && !storedInWarehouse)
             {
-                RestoreCarton();
+                yield return ReturnHeldCartonToOriginal(carton);
                 retryAfter[carton] = Time.time + 15f;
             }
 
@@ -303,6 +315,8 @@ public class WorkerStockerAI : MonoBehaviour
         Transform hand = GetCarryAnchor(carton);
         Rigidbody body = carton.GetComponent<Rigidbody>();
 
+        originalWorldPosition = carton.transform.position;
+        originalWorldRotation = carton.transform.rotation;
         originalParent = carton.transform.parent;
         originalLocalPosition = carton.transform.localPosition;
         originalLocalRotation = carton.transform.localRotation;
@@ -652,6 +666,10 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
             if (!NavMesh.SamplePosition(point.StandingPoint.position, out NavMeshHit hit, 1.5f, agent.areaMask))
                 continue;
 
+            NavMeshPath path = new NavMeshPath();
+            if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
+                continue;
+
             float distance = (hit.position - transform.position).sqrMagnitude;
             if (distance < bestDistance)
             {
@@ -747,6 +765,79 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
         hasHeldCartonHalfDepth = false;
         heldCartonHalfDepth = 0.25f;
         completed?.Invoke(true);
+    }
+
+    private IEnumerator ReturnToHome()
+    {
+        if (!working || !hasHomePosition || agent == null || !agent.enabled || !agent.isOnNavMesh)
+            yield break;
+
+        if (Vector3.Distance(transform.position, homePosition) > 0.2f)
+        {
+            bool reachedHome = false;
+            yield return MoveTo(homePosition, result => reachedHome = result);
+            if (!reachedHome) yield break;
+        }
+
+        agent.isStopped = true;
+        agent.ResetPath();
+        agent.updateRotation = false;
+        transform.rotation = homeRotation;
+        if (workerController != null) workerController.SetMoving(false);
+    }
+
+    private IEnumerator ReturnHeldCartonToOriginal(ProductBox carton)
+    {
+        if (carton == null || heldCarton != carton)
+            yield break;
+
+        if (carton.IsOpen)
+            carton.Close();
+
+        bool reachedOriginal = false;
+        Vector3 dropPosition = transform.position;
+        Quaternion dropRotation = transform.rotation;
+
+        if (agent != null && agent.enabled && agent.isOnNavMesh &&
+            NavMesh.SamplePosition(originalWorldPosition, out NavMeshHit originalHit, 2f, agent.areaMask))
+        {
+            NavMeshPath path = new NavMeshPath();
+            if (agent.CalculatePath(originalHit.position, path) &&
+                path.status == NavMeshPathStatus.PathComplete)
+            {
+                yield return MoveTo(originalHit.position, result => reachedOriginal = result);
+                if (reachedOriginal)
+                {
+                    dropPosition = originalWorldPosition;
+                    dropRotation = originalWorldRotation;
+                }
+            }
+        }
+
+        if (!reachedOriginal)
+        {
+            Vector3 ahead = transform.position + transform.forward * 1.1f;
+            if (agent != null && agent.enabled && agent.isOnNavMesh &&
+                NavMesh.SamplePosition(ahead, out NavMeshHit aheadHit, 2f, agent.areaMask))
+            {
+                dropPosition = aheadHit.position;
+                dropRotation = transform.rotation;
+            }
+            else
+            {
+                dropPosition = transform.position;
+                dropRotation = transform.rotation;
+            }
+        }
+
+        carton.transform.SetParent(null, true);
+        carton.transform.SetPositionAndRotation(dropPosition, dropRotation);
+        RestoreCartonPhysics(carton);
+        heldCarton = null;
+        hasHeldCartonHalfDepth = false;
+        heldCartonHalfDepth = 0.25f;
+
+        yield return ReturnToHome();
     }
 
     private void RestoreCarton()
