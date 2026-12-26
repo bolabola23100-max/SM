@@ -113,6 +113,23 @@ public class WorkerStockerAI : MonoBehaviour
                 continue;
             }
 
+            bool storedInWarehouse = false;
+
+            // If no store shelf is available from the start, keep the carton closed
+            // and take it directly to a reachable warehouse storage zone.
+            if (FindAvailableShelf(carton.Data) == null)
+            {
+                yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
+                if (!storedInWarehouse && carton != null)
+                {
+                    RestoreCarton();
+                    retryAfter[carton] = Time.time + retryDelay;
+                }
+                ReleaseReservation(carton);
+                yield return new WaitForSeconds(retryDelay);
+                continue;
+            }
+
             if (!carton.IsOpen && !carton.Open())
             {
                 Debug.LogWarning(
@@ -126,8 +143,6 @@ public class WorkerStockerAI : MonoBehaviour
                 yield return new WaitForSeconds(0.2f);
                 continue;
             }
-
-            bool storedInWarehouse = false;
             while (working && carton != null && !carton.IsEmpty)
             {
                 ShelfZone shelf = FindAvailableShelf(carton.Data);
@@ -136,7 +151,7 @@ public class WorkerStockerAI : MonoBehaviour
                     Debug.LogWarning("[WorkerStockerAI] No compatible shelf has a free ProductData slot for: " +
                         (carton.Data != null ? carton.Data.productName : "NULL") +
                         ". Checking warehouse availability.", this);
-                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                     break;
                 }
 
@@ -147,7 +162,7 @@ public class WorkerStockerAI : MonoBehaviour
                 {
                     Debug.LogWarning("[WorkerStockerAI] Shared stocking point is not reachable on the NavMesh for shelf: " +
                         shelf.name + ". Move the unit's StockingPoint onto the walkable floor in front of the shelf.", shelf);
-                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                     break;
                 }
 
@@ -193,7 +208,7 @@ public class WorkerStockerAI : MonoBehaviour
                 if (spawnedItem == null) spawnedItem = productObject.AddComponent<ProductItem>();
                 spawnedItem.SetData(carton.Data);
                 productObject.tag = "Product";
-                if (!shelf.TryGetNextProductPlacement(carton.Data, productObject.transform, 0.015f, out Vector3 placePosition, out Quaternion productRotation)) { carton.GiveBack(productObject); storedInWarehouse = TryStoreInWarehouse(carton); break; }
+                if (!shelf.TryGetNextProductPlacement(carton.Data, productObject.transform, 0.015f, out Vector3 placePosition, out Quaternion productRotation)) { carton.GiveBack(productObject); yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result); break; }
                 yield return MoveProductToShelf(productObject.transform, placePosition, productRotation);
 
                 if (!working)
@@ -594,46 +609,132 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
         return best;
     }
 
-    private bool CanStoreInWarehouse(ProductBox carton)
+    private bool IsWarehouseAvailable()
     {
-        if (!useWarehouseWhenStoreIsFull || carton == null) return false;
-
+        if (!useWarehouseWhenStoreIsFull) return false;
         ExpansionManager expansion = FindFirstObjectByType<ExpansionManager>();
-        if (expansion == null || !expansion.StorageUnlocked || !expansion.IsStorageDoorOpen)
+        return expansion != null && expansion.StorageUnlocked && expansion.IsStorageDoorOpen;
+    }
+
+    private bool TryGetNearestWarehouseZone(ProductBox carton, out StorageCartonZone bestZone,
+        out ShelfStockingPoint bestPoint, out NavMeshHit bestHit)
+    {
+        bestZone = null;
+        bestPoint = null;
+        bestHit = default;
+
+        if (carton == null || !IsWarehouseAvailable() || agent == null || !agent.enabled)
             return false;
 
         StorageCartonZone[] zones = FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
-        foreach (StorageCartonZone zone in zones)
-            if (zone != null && zone.CanStore(carton))
-                return true;
+        float bestDistance = float.MaxValue;
 
-        return false;
+        foreach (StorageCartonZone zone in zones)
+        {
+            if (zone == null || !zone.CanStore(carton)) continue;
+
+            ShelfStockingPoint point = zone.GetComponentInParent<ShelfStockingPoint>();
+            if (point == null || point.StandingPoint == null) continue;
+
+            if (!NavMesh.SamplePosition(point.StandingPoint.position, out NavMeshHit hit, 1.5f, agent.areaMask))
+                continue;
+
+            float distance = (hit.position - transform.position).sqrMagnitude;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                bestZone = zone;
+                bestPoint = point;
+                bestHit = hit;
+            }
+        }
+
+        return bestZone != null;
     }
 
-    private bool TryStoreInWarehouse(ProductBox carton)
-{
- if(!CanStoreInWarehouse(carton))return false;
- StorageCartonZone[] zones=FindObjectsByType<StorageCartonZone>(FindObjectsSortMode.None);
- foreach(StorageCartonZone zone in zones)
- {
-  if(zone==null||!zone.CanStore(carton))continue;
-  carton.transform.SetParent(null,true);
-  RestoreCartonPhysics(carton,false);
-  if(zone.TryStore(carton))
-  {
-   RestoreCartonPhysics(carton,true);
-   heldCarton=null;
-   hasHeldCartonHalfDepth=false;
-   heldCartonHalfDepth=0.25f;
-   return true;
-  }
-  Transform anchor=GetCarryAnchor(carton);
-  carton.transform.SetParent(anchor,true);
-  carton.transform.SetPositionAndRotation(anchor.position,anchor.rotation);
-  SetCartonHeldPhysics(carton);
- }
- return false;
-}
+    private bool CanStoreInWarehouse(ProductBox carton)
+    {
+        StorageCartonZone zone;
+        ShelfStockingPoint point;
+        NavMeshHit hit;
+        return TryGetNearestWarehouseZone(carton, out zone, out point, out hit);
+    }
+
+    private IEnumerator TryStoreInWarehouse(ProductBox carton, Action<bool> completed)
+    {
+        if (carton == null || !TryGetNearestWarehouseZone(carton,
+            out StorageCartonZone zone, out ShelfStockingPoint point, out NavMeshHit hit))
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        // A partial carton must be closed before it is put away.
+        if (carton.IsOpen && !carton.Close())
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        bool reachedStorage = false;
+        yield return MoveTo(hit.position, result => reachedStorage = result);
+        if (!working || carton == null || zone == null || !reachedStorage)
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        agent.updateRotation = false;
+        Vector3 faceDirection = point.transform.position - point.StandingPoint.position;
+        faceDirection.y = 0f;
+        if (faceDirection.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.LookRotation(faceDirection.normalized, Vector3.up);
+
+        // Capacity and door state may have changed while the worker was walking.
+        if (!IsWarehouseAvailable() || !zone.CanStore(carton))
+        {
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        carton.transform.SetParent(null, true);
+        if (!zone.TryStore(carton))
+        {
+            Transform anchor = GetCarryAnchor(carton);
+            carton.transform.SetParent(anchor, true);
+            carton.transform.SetPositionAndRotation(anchor.position, anchor.rotation);
+            SetCartonHeldPhysics(carton);
+            completed?.Invoke(false);
+            yield break;
+        }
+
+        // Storage owns the placement. Keep the stored carton safely static,
+        // restore its original collider enabled states, and re-enable collision detection.
+        Rigidbody body = carton.GetComponent<Rigidbody>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+            body.useGravity = false;
+            body.detectCollisions = originalDetectCollisions;
+        }
+
+        if (originalCartonColliders != null)
+        {
+            for (int i = 0; i < originalCartonColliders.Length; i++)
+                if (originalCartonColliders[i] != null)
+                    originalCartonColliders[i].enabled =
+                        originalColliderEnabled != null && i < originalColliderEnabled.Length && originalColliderEnabled[i];
+        }
+
+        originalCartonColliders = null;
+        originalColliderEnabled = null;
+        heldCarton = null;
+        hasHeldCartonHalfDepth = false;
+        heldCartonHalfDepth = 0.25f;
+        completed?.Invoke(true);
+    }
 
     private void RestoreCarton()
 {
