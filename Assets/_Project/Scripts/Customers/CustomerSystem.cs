@@ -535,7 +535,7 @@ public class CustomerSystem : MonoBehaviour
         if (customer == null || !customer.HasProducts) return false;
         StationQueue q = GetQueue(customer);
         if (q == null) q = GetShortestQueue();
-        if (q == null) return false;
+        if (q == null) { customer.WaitForQueueSlot(); return false; }
 
         // A customer can belong to exactly one station and one queue collection.
         foreach (StationQueue other in stationQueues)
