@@ -25,6 +25,8 @@ public class ShelfPriceCard : MonoBehaviour
     [SerializeField, Min(0f)] private float dropBelowShelf = 0.015f;
     [Tooltip("Small offset toward the front edge of the shelf, in world meters.")]
     [SerializeField] private float frontOffset = 0f;
+    [Tooltip("Move the price card left or right along the shelf front, in world meters. Positive moves to the card right.")]
+    [SerializeField] private float horizontalOffsetMeters = 0f;
     [Tooltip("Additional local rotation in degrees, applied after the automatic front-facing rotation.")]
     [SerializeField] private Vector3 cardLocalRotation = Vector3.zero;
 
@@ -164,13 +166,15 @@ public class ShelfPriceCard : MonoBehaviour
                          + Mathf.Abs(flatFront.z) * zoneBounds.extents.z;
         float worldWidth = Mathf.Max(0.01f, cardWidthMeters);
         float worldHeight = Mathf.Max(0.01f, cardHeightMeters);
-        Vector3 cardPosition = zoneBounds.center
-            + flatFront * (frontReach + frontOffset)
-            + Vector3.down * (zoneBounds.extents.y + dropBelowShelf + worldHeight * 0.5f);
-
-        cardRoot.transform.position = cardPosition;
         cardRoot.transform.rotation =
             Quaternion.LookRotation(-flatFront, Vector3.up) * Quaternion.Euler(cardLocalRotation);
+
+        Vector3 cardPosition = zoneBounds.center
+            + flatFront * (frontReach + frontOffset)
+            + Vector3.down * (zoneBounds.extents.y + dropBelowShelf + worldHeight * 0.5f)
+            + cardRoot.transform.right * horizontalOffsetMeters;
+
+        cardRoot.transform.position = cardPosition;
 
         // Convert desired world dimensions into local scale to cancel the shelf's lossy scale.
         Vector3 parentScale = transform.lossyScale;
