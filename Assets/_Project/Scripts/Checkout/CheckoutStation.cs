@@ -42,6 +42,8 @@ public class CheckoutStation : MonoBehaviour
             checkoutManager = gameObject.AddComponent<CheckoutManager>();
         checkoutPoint = ResolveChild(checkoutPoint, "CheckoutPoint");
         scannerPoint = ResolveChild(scannerPoint, "ScannerPoint");
+        if (scannerPoint == null)
+            Debug.LogError("[CheckoutStation] Missing child point named ScannerPoint. This register needs its own scanner anchor.", this);
         baggingPoint = ResolveChild(baggingPoint, "BaggingPoint");
         checkoutUIPoint = ResolveChild(checkoutUIPoint, "CheckoutUI_Point");
         queuePoint = ResolveChild(queuePoint, "CustommerQueuePint");
