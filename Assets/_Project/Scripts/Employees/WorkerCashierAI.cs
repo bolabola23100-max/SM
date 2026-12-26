@@ -41,7 +41,7 @@ public class WorkerCashierAI : MonoBehaviour
 
             CustomerSystem customers = checkout.Customers;
             CustomerAgent customer;
-            if (customers == null || !customers.TryGetFrontCustomerForEmployee(out customer) ||
+            if (customers == null || !customers.TryGetFrontCustomerForEmployee(checkout, out customer) ||
                 customer == null || !customer.IsWaitingAtScanner)
             {
                 yield return new WaitForSeconds(retryDelay);
