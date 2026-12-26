@@ -17,6 +17,7 @@ public class CheckoutStation : MonoBehaviour
     private Vector3 workerAssignedPosition;
     private bool workerHasArrived;
     public bool IsReservedByWorker => assignedWorker != null;
+    public Transform StandPoint => checkoutPoint != null ? checkoutPoint : transform;
     public Transform ScannerPoint => scannerPoint;
     public Transform QueuePoint => queuePoint;
     public CheckoutManager Manager => checkoutManager;
