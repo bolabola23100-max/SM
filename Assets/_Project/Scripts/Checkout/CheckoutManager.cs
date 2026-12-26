@@ -430,7 +430,7 @@ public class CheckoutManager : MonoBehaviour
         {
             foreach (ScannedProduct entry in scannedProducts.Values)
             {
-                if (entry.item != null && customerSystem.IsFrontCustomerProduct(entry.item))
+                if (entry.item != null && customerSystem.IsFrontCustomerProduct(entry.item, this))
                 {
                     frontCustomerProductWasScanned = true;
                     break;
