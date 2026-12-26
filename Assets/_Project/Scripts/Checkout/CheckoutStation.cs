@@ -14,6 +14,8 @@ public class CheckoutStation : MonoBehaviour
     [Header("Register Child Points")]
     [SerializeField] private Transform checkoutPoint, scannerPoint, baggingPoint, checkoutUIPoint, queuePoint;
     private WorkerCashierAI assignedWorker;
+    private Vector3 workerAssignedPosition;
+    private bool workerHasArrived;
     public bool IsReservedByWorker => assignedWorker != null;
     public Transform ScannerPoint => scannerPoint;
     public Transform QueuePoint => queuePoint;
@@ -58,12 +60,24 @@ public class CheckoutStation : MonoBehaviour
         if (worker == null || (assignedWorker != null && assignedWorker != worker)) return false;
         assignedWorker = worker; SetHighlight(false); return true;
     }
-    public void ReleaseWorker(WorkerCashierAI worker) { if (assignedWorker == worker) assignedWorker = null; }
+    public void MarkWorkerArrived(WorkerCashierAI worker)
+    {
+        if (assignedWorker != worker) return;
+        workerAssignedPosition = worker.transform.position;
+        workerHasArrived = true;
+    }
+    public void ReleaseWorker(WorkerCashierAI worker)
+    {
+        if (assignedWorker == worker) { assignedWorker = null; workerHasArrived = false; }
+    }
     private void Start() { ResolveReferences(); }
 
     private void Update()
     {
         ResolveReferences();
+        if (assignedWorker == null) { workerHasArrived = false; }
+        else if (workerHasArrived && Vector3.Distance(assignedWorker.transform.position, workerAssignedPosition) > 1.5f)
+            assignedWorker.ReleaseAssignedStation();
 
         // Green only while aiming at the cashier. Once the player is inside checkout, the colour is removed.
         bool inCheckout = checkoutManager != null && checkoutManager.IsActive;
