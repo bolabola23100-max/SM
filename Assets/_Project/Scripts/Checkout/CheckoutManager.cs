@@ -72,18 +72,39 @@ public class CheckoutManager : MonoBehaviour
 
     void Start()
     {
-        ResolveReferences();
+        CustomerSystem centralCustomers = CustomerSystem.Instance;
+        CheckoutManager primary = centralCustomers != null
+            ? centralCustomers.GetComponent<CheckoutManager>()
+            : null;
 
-        Customers = GetComponent<CustomerSystem>();
-        if (Customers == null) Customers = gameObject.AddComponent<CustomerSystem>();
-        if (station != null) Customers.ConfigureStation(this, station.ScannerPoint, station.QueuePoint);
+        if (primary == null && centralCustomers == null && GetComponent<CustomerSystem>() != null)
+            primary = this;
 
-        if (!exitButton)
+        if (primary != null && primary != this)
         {
-            GameObject buttonObject = GameObject.Find("ExitCheckoutButton");
-            if (!buttonObject) buttonObject = GameObject.Find("CheckoutExitButton");
-            if (buttonObject) exitButton = buttonObject;
+            primary.ResolveReferences();
+            playerMovement = primary.playerMovement;
+            productInteraction = primary.productInteraction;
+            mobileJoystick = primary.mobileJoystick;
+            touchLook = primary.touchLook;
+            computerInteraction = primary.computerInteraction;
+            exitButton = primary.exitButton;
+            playerCamera = primary.playerCamera;
         }
+
+        ResolveReferences();
+        Customers = centralCustomers != null ? centralCustomers : GetComponent<CustomerSystem>();
+        if (Customers == null)
+        {
+            Debug.LogError("[CheckoutManager] The central CustomerSystem on the primary CheckoutManager is missing. No CustomerSystem will be created on this cashier.", this);
+            enabled = false;
+            return;
+        }
+
+        if (station != null)
+            Customers.RegisterCheckoutStation(this, station.ScannerPoint, station.QueuePoint, cashierStandPoint);
+
+        // Every register uses the primary manager's shared exit button and player references.
 
         if (playerMovement) characterController = playerMovement.GetComponent<CharacterController>();
         if (exitButton)
