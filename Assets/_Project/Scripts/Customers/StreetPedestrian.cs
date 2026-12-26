@@ -17,6 +17,7 @@ public class StreetPedestrian : MonoBehaviour
     private bool enteringStore;
 
     public bool IsAvailable { get; private set; } = true;
+    public bool IsEnteringStore => enteringStore;
 
     public void SetInStore()
     {
