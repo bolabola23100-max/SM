@@ -17,6 +17,13 @@ public class StreetPedestrian : MonoBehaviour
 
     public bool IsAvailable { get; private set; } = true;
 
+    public void SetInStore()
+    {
+        IsAvailable = false;
+        if (agent != null && agent.enabled && agent.isOnNavMesh)
+            agent.ResetPath();
+    }
+
     public void Initialize(CustomerSystem system, List<Transform> streetPoints, float speed, float arrival, float sample)
     {
         owner = system;
