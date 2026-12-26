@@ -152,10 +152,9 @@ public class CustomerSystem : MonoBehaviour
     [Min(0)] [SerializeField] private int extraCapacityPerStockedShelf = 2;
 
     [Header("Customer Entry Timing")]
-    [Min(0.1f)] [SerializeField] private float levelOneEntryInterval = 12f;
-    [Min(0.1f)] [SerializeField] private float fastestEntryInterval = 5f;
-    [Min(1)] [SerializeField] private int intervalProgressionLastLevel = 100;
-    [Min(0f)] [SerializeField] private float entryIntervalRandomness = 0.8f;
+    [Tooltip("Random delay between consecutive customer entries, in seconds.")]
+    [Min(0.1f)] [SerializeField] private float minimumEntryInterval = 2f;
+    [Min(0.1f)] [SerializeField] private float maximumEntryInterval = 5f;
     [Min(0.1f)] [SerializeField] private float capacityRefreshInterval = 1f;
     private float capacityRefreshTimer;
 
@@ -175,7 +174,6 @@ public class CustomerSystem : MonoBehaviour
     private float spawnTimer = 3f;
     private int maxInsideCustomers = 2;
     private int pendingEntries;
-    private bool useStreetPedestrians;
     public int MaxInsideCustomers => maxInsideCustomers;
     private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
@@ -256,11 +254,12 @@ public class CustomerSystem : MonoBehaviour
             enabled = false;
             return;
         }
-        // Street waypoints are optional for compatibility with scenes created before
-        // the pedestrian system was added. Missing waypoints must not disable all customers.
-        useStreetPedestrians = streetWaypoints.Count >= 2;
-        if (!useStreetPedestrians)
-            Debug.LogWarning("[CustomerSystem] No Street Waypoints assigned. Using direct customer spawning until at least two street waypoints are assigned.", this);
+        if (streetWaypoints.Count < 2)
+        {
+            Debug.LogError("[CustomerSystem] Assign at least two Street Waypoints on the street NavMesh.", this);
+            enabled = false;
+            return;
+        }
 
         // Register-specific ScannerPoint and CustommerQueuePint anchors are registered
         // by each CheckoutStation's CheckoutManager during Start.
@@ -271,15 +270,7 @@ public class CustomerSystem : MonoBehaviour
 
         LevelProgressionManager levelManager = LevelProgressionManager.Instance;
         if (levelManager != null) levelManager.LevelUp += HandleLevelUp;
-        if (useStreetPedestrians)
-        {
-            InitializeStreetPedestrians();
-            // If the waypoints are not close to a baked NavMesh, keep the shop usable
-            // by falling back to the configured customer spawn points.
-            useStreetPedestrians = streetPedestrians.Count > 0;
-            if (!useStreetPedestrians)
-                Debug.LogWarning("[CustomerSystem] No street pedestrians could be placed on the NavMesh. Falling back to direct customer spawning.", this);
-        }
+        InitializeStreetPedestrians();
         RefreshInsideCapacity();
         spawnTimer = GetNextEntryDelay();
     }
@@ -324,10 +315,7 @@ public class CustomerSystem : MonoBehaviour
         spawnTimer -= Time.deltaTime;
         if (spawnTimer <= 0f && customers.Count + pendingEntries < maxInsideCustomers)
         {
-            if (useStreetPedestrians)
-                ConvertStreetPedestrianToCustomer();
-            else
-                SpawnCustomer();
+            ConvertStreetPedestrianToCustomer();
             spawnTimer = GetNextEntryDelay();
         }
     }
@@ -372,11 +360,9 @@ public class CustomerSystem : MonoBehaviour
 
     private float GetNextEntryDelay()
     {
-        int level = LevelProgressionManager.Instance != null
-            ? Mathf.Max(1, LevelProgressionManager.Instance.CurrentLevel) : 1;
-        float progress = Mathf.Clamp01((float)(level - 1) / Mathf.Max(1, intervalProgressionLastLevel - 1));
-        float interval = Mathf.Lerp(levelOneEntryInterval, fastestEntryInterval, progress);
-        return Mathf.Max(0.1f, interval + Random.Range(-entryIntervalRandomness, entryIntervalRandomness));
+        float min = Mathf.Max(0.1f, Mathf.Min(minimumEntryInterval, maximumEntryInterval));
+        float max = Mathf.Max(min, Mathf.Max(minimumEntryInterval, maximumEntryInterval));
+        return Random.Range(min, max);
     }
 
     private void InitializeStreetPedestrians()
@@ -469,14 +455,6 @@ public class CustomerSystem : MonoBehaviour
     {
         if (customer == null) return;
         RemoveCustomer(customer);
-
-        // Without a valid street route, remove the finished shopper instead of
-        // attaching a pedestrian that has nowhere to walk.
-        if (!useStreetPedestrians)
-        {
-            Destroy(customer.gameObject);
-            return;
-        }
 
         customer.enabled = false;
         StreetPedestrian pedestrian = customer.GetComponent<StreetPedestrian>();
