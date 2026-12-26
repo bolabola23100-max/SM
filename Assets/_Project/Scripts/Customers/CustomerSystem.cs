@@ -181,7 +181,6 @@ public class CustomerSystem : MonoBehaviour
         legacyExitPoint = GameObject.Find("CustomerExitPoint")?.transform;
 
         queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
-        if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
         ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
         if (ScannerPoint == null) ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
 
@@ -416,7 +415,7 @@ public class CustomerSystem : MonoBehaviour
     {
         StationQueue q = GetQueue(customer);
         if (q == null) q = GetShortestQueue();
-        Transform anchor = q != null && q.queuePoint != null ? q.queuePoint : queuePoint;
+        Transform anchor = q != null ? q.queuePoint : queuePoint;
         if (anchor == null)
         {
             Transform stand = q != null ? q.standPoint : null;
