@@ -32,11 +32,48 @@ public class CustomerSystem : MonoBehaviour
         if (defaultQueue == null) defaultQueue = data;
     }
 
+    public void UnregisterCheckoutStation(CheckoutManager manager)
+    {
+        StationQueue removed = stationQueues.Find(q => q.manager == manager);
+        if (removed == null) return;
+        List<CustomerAgent> affected = new List<CustomerAgent>();
+        affected.AddRange(removed.line);
+        affected.AddRange(removed.waiters);
+        stationQueues.Remove(removed);
+        if (defaultQueue == removed) defaultQueue = stationQueues.FirstOrDefault();
+
+        foreach (CustomerAgent customer in affected)
+        {
+            if (customer == null) continue;
+            removed.line.Remove(customer);
+            removed.waiters.Remove(customer);
+            customerStations.Remove(customer);
+            StationQueue replacement = GetShortestQueue();
+            if (replacement == null)
+            {
+                customer.WaitForQueueSlot();
+                continue;
+            }
+            customerStations[customer] = replacement;
+            if (replacement.line.Count < maxCheckoutQueue)
+                replacement.line.Add(customer);
+            else
+                replacement.waiters.Add(customer);
+            customer.RejoinCheckoutQueue();
+            UpdateQueueNumbers(replacement);
+        }
+        foreach (StationQueue q in stationQueues)
+        {
+            RefreshQueuePositions(q);
+            SendFrontCustomerToScanner(q);
+        }
+    }
+
     private StationQueue GetQueue(CustomerAgent customer)
     {
         if (customer != null && customerStations.TryGetValue(customer, out StationQueue assigned) && assigned != null)
             return assigned;
-        return defaultQueue;
+        return null;
     }
 
     public Transform GetScannerPoint(CustomerAgent customer)
@@ -132,8 +169,7 @@ public class CustomerSystem : MonoBehaviour
         queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
         if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
         ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
-        if (!stationConfigured && ScannerPoint == null)
-            ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
+        if (ScannerPoint == null) ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
 
         // This scene has no dedicated scanner/queue anchors. Build separate runtime
         // positions from CheckoutPoint instead of sending customers to one location.
@@ -435,7 +471,7 @@ public class CustomerSystem : MonoBehaviour
         }
 
         // Last-resort offset still prevents multiple waiters from sharing the same exact destination.
-        Vector3 fallback = customer.transform.position + customer.transform.right * (minimumWaitingSpotSpacing * (queueWaiters.IndexOf(customer) + 1));
+        Vector3 fallback = customer.transform.position + customer.transform.right * (minimumWaitingSpotSpacing * (0 + 1));
         NavMeshHit fallbackHit;
         if (NavMesh.SamplePosition(fallback, out fallbackHit, 3f, NavMesh.AllAreas))
             fallback = fallbackHit.position;
@@ -667,7 +703,6 @@ public class CustomerSystem : MonoBehaviour
 }
     private void OnDestroy()
     {
-        AllSystems.Remove(this);
-        if (Instance == this) Instance = AllSystems.Count > 0 ? AllSystems[0] : null;
+        if (Instance == this) Instance = FindFirstObjectByType<CustomerSystem>();
     }
 }
