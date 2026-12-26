@@ -443,7 +443,7 @@ public class CheckoutManager : MonoBehaviour
         paymentPending = true;
         long totalCents = GetCartTotalCents();
         long finalCents = money.ApplyCustomerDiscountCents(totalCents);
-        bool customerUsesCard = Random.value < 0.5f;
+        bool customerUsesCard = UnityEngine.Random.value < 0.5f;
         if (paymentUI == null)
         {
             paymentUI = GetComponent<CheckoutPaymentUI>();
