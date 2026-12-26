@@ -144,8 +144,6 @@ public class WorkerStockerAI : MonoBehaviour
                 }
 
                 Quaternion productRotation = shelf.transform.rotation * Quaternion.Euler(carton.Data.rotation);
-                Vector3 productOffset = shelf.transform.TransformVector(carton.Data.offset);
-                placePosition += productOffset;
                 productObject.transform.SetPositionAndRotation(hand.position, productRotation);
                 ProductItem spawnedItem = productObject.GetComponent<ProductItem>();
                 if (spawnedItem == null) spawnedItem = productObject.AddComponent<ProductItem>();
