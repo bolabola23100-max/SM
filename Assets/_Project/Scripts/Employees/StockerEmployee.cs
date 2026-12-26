@@ -82,12 +82,8 @@ public class StockerEmployee : MonoBehaviour
             // Always approach the shelf from its configured front standing point.
             if (currentShelf != destination)
             {
-                Vector3 frontPosition = destination.CustomerStandPosition;
-                Vector3 faceDirection = destination.transform.position - frontPosition;
-                faceDirection.y = 0f;
-                Quaternion faceRotation = faceDirection.sqrMagnitude > 0.001f
-                    ? Quaternion.LookRotation(faceDirection.normalized)
-                    : destination.transform.rotation;
+                Vector3 frontPosition = destination.EmployeeStockingPosition;
+                Quaternion faceRotation = destination.EmployeeStockingRotation;
 
                 if (!employee.IsPositionAllowed(frontPosition))
                 {
@@ -194,8 +190,8 @@ public class StockerEmployee : MonoBehaviour
         {
             if (zone == null || zone.ZoneCategory != ShelfZoneCategory.ProductShelf ||
                 zone.IsFull || !zone.CanAcceptData(data) ||
-                !employee.IsPositionAllowed(zone.CustomerStandPosition)) continue;
-            float distance = Vector3.Distance(transform.position, zone.CustomerStandPosition);
+                !employee.IsPositionAllowed(zone.EmployeeStockingPosition)) continue;
+            float distance = Vector3.Distance(transform.position, zone.EmployeeStockingPosition);
             if (distance < bestDistance) { best = zone; bestDistance = distance; }
         }
         return best;

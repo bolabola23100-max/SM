@@ -32,6 +32,29 @@ public class ShelfZone : MonoBehaviour
     [SerializeField] private Transform customerStandPoint;
     [SerializeField, Min(0.2f)] private float automaticStandDistance = 0.85f;
 
+    [Header("Employee Stocking Front Point")]
+    [Tooltip("Create an empty child Transform in front of this shelf and assign it here. Its position is where the stocker stands, and its rotation is the direction the stocker faces.")]
+    [SerializeField] private Transform employeeStockingFrontPoint;
+
+    public Vector3 EmployeeStockingPosition => employeeStockingFrontPoint != null
+        ? employeeStockingFrontPoint.position
+        : CustomerStandPosition;
+
+    public Quaternion EmployeeStockingRotation
+    {
+        get
+        {
+            if (employeeStockingFrontPoint != null)
+                return employeeStockingFrontPoint.rotation;
+
+            Vector3 direction = transform.position - CustomerStandPosition;
+            direction.y = 0f;
+            return direction.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(direction.normalized)
+                : transform.rotation;
+        }
+    }
+
     public bool CustomerAccessible => shelfZoneCategory == ShelfZoneCategory.ProductShelf && customerAccessible;
     public Vector3 CustomerStandPosition => customerStandPoint != null
         ? customerStandPoint.position
