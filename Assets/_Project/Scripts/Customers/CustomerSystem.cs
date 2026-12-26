@@ -230,10 +230,8 @@ public class CustomerSystem : MonoBehaviour
             return;
         }
 
-        if (ScannerPoint == null)
-            Debug.LogError("[CustomerSystem] ScannerPoint was not found. Create an Empty named ScannerPoint at the conveyor surface.");
-        if (queuePoint == null)
-            Debug.LogWarning("[CustomerSystem] CustomerQueuePoint not found; CheckoutPoint will be used if available.");
+        // Register-specific ScannerPoint and CustommerQueuePint anchors are registered
+        // by each CheckoutStation's CheckoutManager during Start.
 
         dayNightCycle = FindObjectOfType<DayNightCycle>();
         if (dayNightCycle == null)
@@ -417,7 +415,8 @@ public class CustomerSystem : MonoBehaviour
     public Vector3 GetQueuePosition(CustomerAgent customer)
     {
         StationQueue q = GetQueue(customer);
-        Transform anchor = q != null ? q.queuePoint : queuePoint;
+        if (q == null) q = GetShortestQueue();
+        Transform anchor = q != null && q.queuePoint != null ? q.queuePoint : queuePoint;
         if (anchor == null)
         {
             Transform stand = q != null ? q.standPoint : null;
