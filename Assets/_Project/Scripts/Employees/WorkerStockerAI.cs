@@ -598,7 +598,20 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
             if (shelf.ProductCount >= data.ShelfLimit)
                 continue;
 
-            float distance = (shelf.EmployeeStockingPosition - transform.position).sqrMagnitude;
+            // A shelf is only considered available if its shared standing point
+            // can actually be reached. This keeps cartons closed when every shelf
+            // is full or inaccessible, allowing direct warehouse storage instead.
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+                continue;
+
+            if (!NavMesh.SamplePosition(shelf.EmployeeStockingPosition, out NavMeshHit shelfHit, 1.5f, agent.areaMask))
+                continue;
+
+            NavMeshPath shelfPath = new NavMeshPath();
+            if (!agent.CalculatePath(shelfHit.position, shelfPath) || shelfPath.status != NavMeshPathStatus.PathComplete)
+                continue;
+
+            float distance = (shelfHit.position - transform.position).sqrMagnitude;
             if (distance < bestDistance)
             {
                 best = shelf;
