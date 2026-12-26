@@ -11,6 +11,13 @@ public class CheckoutStation : MonoBehaviour
 
     private PlayerMovement player;
     private Camera playerCamera;
+    [Header("Register Child Points")]
+    [SerializeField] private Transform checkoutPoint, scannerPoint, baggingPoint, checkoutUIPoint, queuePoint;
+    private WorkerCashierAI assignedWorker;
+    public bool IsReservedByWorker => assignedWorker != null;
+    public Transform ScannerPoint => scannerPoint;
+    public Transform QueuePoint => queuePoint;
+    public CheckoutManager Manager => checkoutManager;
     private bool highlighted;
     private bool warnedNoProperty;
     private Renderer[] renderers;
@@ -26,11 +33,31 @@ public class CheckoutStation : MonoBehaviour
 
     private void Awake()
     {
+        if (checkoutManager == null) checkoutManager = GetComponent<CheckoutManager>();
+        checkoutPoint = ResolveChild(checkoutPoint, "CheckoutPoint");
+        scannerPoint = ResolveChild(scannerPoint, "ScannerPoint");
+        baggingPoint = ResolveChild(baggingPoint, "BaggingPoint");
+        checkoutUIPoint = ResolveChild(checkoutUIPoint, "CheckoutUI_Point");
+        queuePoint = ResolveChild(queuePoint, "CustomerQueuePoint");
+        if (checkoutManager != null) checkoutManager.BindStation(this, checkoutPoint, baggingPoint, checkoutUIPoint);
         renderers = GetComponentsInChildren<Renderer>(true);
         if (renderers == null || renderers.Length == 0)
             Debug.LogWarning("[CheckoutStation] No Renderer components found under " + name);
     }
 
+    private Transform ResolveChild(Transform assigned, string childName)
+    {
+        if (assigned != null) return assigned;
+        foreach (Transform child in GetComponentsInChildren<Transform>(true))
+            if (child != transform && child.name == childName) return child;
+        return null;
+    }
+    public bool ReserveForWorker(WorkerCashierAI worker)
+    {
+        if (worker == null || (assignedWorker != null && assignedWorker != worker)) return false;
+        assignedWorker = worker; SetHighlight(false); return true;
+    }
+    public void ReleaseWorker(WorkerCashierAI worker) { if (assignedWorker == worker) assignedWorker = null; }
     private void Start() { ResolveReferences(); }
 
     private void Update()
@@ -39,12 +66,12 @@ public class CheckoutStation : MonoBehaviour
 
         // Green only while aiming at the cashier. Once the player is inside checkout, the colour is removed.
         bool inCheckout = checkoutManager != null && checkoutManager.IsActive;
-        SetHighlight(!inCheckout && IsAimedAtThisStation());
+        SetHighlight(!inCheckout && !IsReservedByWorker && IsAimedAtThisStation());
     }
 
     private void ResolveReferences()
     {
-        if (!checkoutManager) checkoutManager = CheckoutManager.Instance;
+        if (!checkoutManager) checkoutManager = GetComponent<CheckoutManager>();
         if (!player) player = FindFirstObjectByType<PlayerMovement>();
         if (playerCamera == null && player != null && player.playerCamera != null)
             playerCamera = player.playerCamera.GetComponent<Camera>();
@@ -88,8 +115,8 @@ public class CheckoutStation : MonoBehaviour
     public bool TryInteract()
     {
         ResolveReferences();
-        if (checkoutManager == null || checkoutManager.IsActive || !IsAimedAtThisStation())
-            return false;
+        if (IsReservedByWorker) { Debug.LogWarning("الكاشير عليه عامل", this); return false; }
+        if (checkoutManager == null || checkoutManager.IsActive || CheckoutManager.ActiveCheckout != null || !IsAimedAtThisStation()) return false;
 
         checkoutManager.EnterCheckout();
         return checkoutManager.IsActive;
