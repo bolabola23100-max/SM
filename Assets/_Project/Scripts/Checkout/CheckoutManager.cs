@@ -141,14 +141,8 @@ public class CheckoutManager : MonoBehaviour
         }
 
         // Scene objects are resolved by their agreed names.
-        if (baggingPoint == null)
-        {
-
-        }
-        if (checkoutScreenPoint == null)
-        {
-
-        }
+        
+        
         if (cashierStandPoint == null)
         {
 
@@ -346,10 +340,7 @@ public class CheckoutManager : MonoBehaviour
     {
         if (product == null) return;
 
-        if (baggingPoint == null)
-        {
-
-        }
+        
 
         if (baggingPoint == null)
         {
@@ -418,7 +409,7 @@ public class CheckoutManager : MonoBehaviour
         }
 
         bool frontCustomerProductWasScanned = false;
-        CustomerSystem customerSystem = CustomerSystem.Instance;
+        CustomerSystem customerSystem = Customers;
         if (customerSystem != null)
         {
             foreach (ScannedProduct entry in scannedProducts.Values)
@@ -531,10 +522,7 @@ public class CheckoutManager : MonoBehaviour
 
         ResolveReferences();
         // First use the Inspector reference; if it was not assigned, find the exact point name in the scene.
-        if (checkoutScreenPoint == null)
-        {
-
-        }
+        
 
         Transform monitorSurface = checkoutScreenPoint != null
             ? checkoutScreenPoint
