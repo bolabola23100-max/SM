@@ -417,6 +417,7 @@ public class WorkerStockerAI : MonoBehaviour
     private void DiagnoseNoAvailableCarton()
     {
         ProductBox[] boxes = FindObjectsByType<ProductBox>(FindObjectsSortMode.None);
+        ShelfZone[] shelves = FindObjectsByType<ShelfZone>(FindObjectsSortMode.None);
         int valid = 0, emptyOrMissingData = 0, inStorage = 0, reserved = 0, retrying = 0, noDestination = 0;
         foreach (ProductBox box in boxes)
         {
@@ -425,7 +426,37 @@ public class WorkerStockerAI : MonoBehaviour
             if (box.GetComponentInParent<StorageCartonZone>() != null) { inStorage++; continue; }
             if (reservedCartons.Contains(box)) { reserved++; continue; }
             if (retryAfter.TryGetValue(box, out float retryTime) && Time.time < retryTime) { retrying++; continue; }
-            if (FindAvailableShelf(box.Data) == null && !CanStoreInWarehouse(box)) { noDestination++; continue; }
+
+            bool foundDestination = FindAvailableShelf(box.Data) != null || CanStoreInWarehouse(box);
+            if (!foundDestination)
+            {
+                noDestination++;
+                System.Text.StringBuilder details = new System.Text.StringBuilder();
+                details.Append("[WorkerStockerAI] Carton '").Append(box.Data.productName)
+                    .Append("' category=").Append(box.Data.category)
+                    .Append(" has no destination. Shelf checks: ");
+                foreach (ShelfZone shelf in shelves)
+                {
+                    if (shelf == null) continue;
+                    BoxCollider zone = shelf.GetComponent<BoxCollider>();
+                    bool categoryMatch = shelf.AcceptedCategory == box.Data.category;
+                    bool accepts = shelf.CanAcceptData(box.Data);
+                    bool hasPosition = shelf.TryGetEmployeeStockingPosition(box.Data, out Vector3 testPosition);
+                    details.Append("{").Append(shelf.name)
+                        .Append(", type=").Append(shelf.ZoneCategory)
+                        .Append(", accepts=").Append(shelf.AcceptedCategory)
+                        .Append(", categoryMatch=").Append(categoryMatch)
+                        .Append(", CanAcceptData=").Append(accepts)
+                        .Append(", hasPosition=").Append(hasPosition)
+                        .Append(", count=").Append(shelf.ProductCount)
+                        .Append(", full=").Append(shelf.IsFull);
+                    if (zone != null) details.Append(", bounds=").Append(zone.bounds.size);
+                    if (hasPosition) details.Append(", pos=").Append(testPosition);
+                    details.Append("} ");
+                }
+                Debug.LogWarning(details.ToString(), box);
+                continue;
+            }
             valid++;
         }
 
@@ -433,7 +464,7 @@ public class WorkerStockerAI : MonoBehaviour
             ", usable=" + valid + ", empty/missing ProductData=" + emptyOrMissingData +
             ", in storage=" + inStorage + ", reserved=" + reserved +
             ", retry cooldown=" + retrying + ", no compatible shelf/warehouse destination=" + noDestination +
-            ". Check ProductData.category against ShelfZone.AcceptedCategory and make sure the shelf has room.", this);
+            ". The per-carton lines above show whether each shelf is rejecting the product category or has no usable placement position.", this);
     }
 
     private ProductBox FindGroundCarton()
