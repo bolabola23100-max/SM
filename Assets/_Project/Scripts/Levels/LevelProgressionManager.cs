@@ -226,25 +226,78 @@ public class LevelProgressionManager : MonoBehaviour
             else if (expansion.type == ExpansionManager.ExpansionType.Storage) storageSections.Add(expansion);
         }
 
+        // There are 20 expansion milestones (Levels 5, 10 ... 100).
+        // Spread all 60 supermarket sections evenly: 3 sections per milestone.
+        // Spread all 23 storage sections evenly: 2 at the first 3 milestones,
+        // then 1 at each remaining milestone. Every section is level-gated.
+        const int expansionMilestoneCount = 20;
+        int marketIndex = 0;
+        int storageIndex = 0;
         int pairedExpansionCount = 0;
-        for (int levelNumber = 5; levelNumber <= 100; levelNumber += 5)
+
+        for (int milestoneIndex = 0; milestoneIndex < expansionMilestoneCount; milestoneIndex++)
         {
-            int index = levelNumber / 5 - 1;
-            if (index >= marketSections.Count || index >= storageSections.Count)
+            int levelNumber = (milestoneIndex + 1) * 5;
+            Reward reward = GetReward(levelNumber);
+            reward.type = RewardType.Expansion;
+
+            int marketSectionsForLevel = marketSections.Count / expansionMilestoneCount;
+            if (milestoneIndex < marketSections.Count % expansionMilestoneCount)
+                marketSectionsForLevel++;
+
+            for (int n = 0; n < marketSectionsForLevel && marketIndex < marketSections.Count; n++, marketIndex++)
             {
-                Debug.LogError("[LevelProgressionManager] Missing supermarket/storage section for expansion milestone Level " + levelNumber, this);
+                ExpansionManager.Expansion section = marketSections[marketIndex];
+                if (section.objectsToDisable == null || section.objectsToDisable.Length == 0 ||
+                    section.objectsToDisable[0] == null)
+                {
+                    Debug.LogError("[LevelProgressionManager] Invalid supermarket section at index " + marketIndex, this);
+                    continue;
+                }
+
+                GameObject target = section.objectsToDisable[0];
+                if (reward.expansionObject == null) reward.expansionObject = target;
+                reward.expansionObjects.Add(target);
+            }
+
+            int storageSectionsForLevel = storageSections.Count / expansionMilestoneCount;
+            if (milestoneIndex < storageSections.Count % expansionMilestoneCount)
+                storageSectionsForLevel++;
+
+            for (int n = 0; n < storageSectionsForLevel && storageIndex < storageSections.Count; n++, storageIndex++)
+            {
+                ExpansionManager.Expansion section = storageSections[storageIndex];
+                if (section.objectsToDisable == null || section.objectsToDisable.Length == 0 ||
+                    section.objectsToDisable[0] == null)
+                {
+                    Debug.LogError("[LevelProgressionManager] Invalid storage section at index " + storageIndex, this);
+                    continue;
+                }
+
+                GameObject target = section.objectsToDisable[0];
+                if (reward.expansionObject == null) reward.expansionObject = target;
+                reward.expansionObjects.Add(target);
+            }
+
+            if (reward.expansionObjects.Count == 0)
+            {
+                Debug.LogError("[LevelProgressionManager] No valid expansion sections assigned to Level " + levelNumber, this);
                 continue;
             }
 
-            Reward reward = GetReward(levelNumber);
-            reward.type = RewardType.Expansion;
             reward.rewardName = reward.products.Count == 0
                 ? "Supermarket + Storage Expansion"
                 : "Mixed Products + Supermarket & Storage Expansion";
-            reward.expansionObject = marketSections[index].objectsToDisable[0];
-            reward.expansionObjects.Add(marketSections[index].objectsToDisable[0]);
-            reward.expansionObjects.Add(storageSections[index].objectsToDisable[0]);
             pairedExpansionCount++;
+            Debug.Log("[LevelProgressionManager] Level " + levelNumber + " assigned " +
+                marketSectionsForLevel + " supermarket and " + storageSectionsForLevel + " storage sections.", this);
+        }
+
+        if (marketIndex != marketSections.Count || storageIndex != storageSections.Count)
+        {
+            Debug.LogError("[LevelProgressionManager] Expansion assignment incomplete. Supermarket: " +
+                marketIndex + "/" + marketSections.Count + ", Storage: " +
+                storageIndex + "/" + storageSections.Count, this);
         }
 
         bool previousWasMoney = false;
