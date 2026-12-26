@@ -554,13 +554,13 @@ public class CustomerSystem : MonoBehaviour
         }
         q.line.Add(customer);
         UpdateQueueNumbers(q);
-        if (q.line.Count == 1)
+        if (q.line.Count == 1 && customer.IsWaitingInQueue)
             SendFrontCustomerToScanner(q);
         else
-        {
             customer.MoveForwardInQueue(GetQueuePosition(customer));
+
+        if (q.line.Count > 1)
             RefreshQueuePositions(q);
-        }
         return true;
     }
 
