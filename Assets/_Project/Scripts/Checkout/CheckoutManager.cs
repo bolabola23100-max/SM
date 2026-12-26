@@ -147,13 +147,11 @@ public class CheckoutManager : MonoBehaviour
         }
         if (checkoutScreenPoint == null)
         {
-            GameObject point = GameObject.Find("CheckoutUI_Point");
-            if (point != null) checkoutScreenPoint = point.transform;
+
         }
         if (cashierStandPoint == null)
         {
-            GameObject point = GameObject.Find("CheckoutPoint");
-            if (point != null) cashierStandPoint = point.transform;
+
         }
         if (exitButton == null)
         {
@@ -331,7 +329,7 @@ public class CheckoutManager : MonoBehaviour
             price = Mathf.Max(0f, configuredSellPrice)
         });
 
-        CustomerSystem.Instance?.NotifyProductScanned(product);
+        Customers?.NotifyProductScanned(product);
         MoveScannedProductToBaggingPoint(product);
         RefreshSalesUI();
         return true;
@@ -350,8 +348,7 @@ public class CheckoutManager : MonoBehaviour
 
         if (baggingPoint == null)
         {
-            GameObject point = GameObject.Find("BaggingPoint");
-            if (point != null) baggingPoint = point.transform;
+
         }
 
         if (baggingPoint == null)
