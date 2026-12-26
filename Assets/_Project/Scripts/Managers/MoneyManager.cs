@@ -21,16 +21,24 @@ public class MoneyManager : MonoBehaviour
     [Header("History")]
     [Min(10)] public int maxHistory = 100;
 
-    public float Balance { get; private set; }
-    public float TotalRevenue { get; private set; }
-    public float TotalExpenses { get; private set; }
-    public float DiscountsGiven { get; private set; }
-    public float DailyRevenue { get; private set; }
-    public float DailyExpenses { get; private set; }
-    public float DailyDiscounts { get; private set; }
+    private decimal balanceExact, totalRevenueExact, totalExpensesExact, discountsGivenExact;
+    private decimal dailyRevenueExact, dailyExpensesExact, dailyDiscountsExact;
+    public float Balance => (float)balanceExact;
+    public float TotalRevenue => (float)totalRevenueExact;
+    public float TotalExpenses => (float)totalExpensesExact;
+    public float DiscountsGiven => (float)discountsGivenExact;
+    public float DailyRevenue => (float)dailyRevenueExact;
+    public float DailyExpenses => (float)dailyExpensesExact;
+    public float DailyDiscounts => (float)dailyDiscountsExact;
     public int DailySalesCount { get; private set; }
-    public float DailyProfit => DailyRevenue - DailyExpenses;
-    public float NetProfit => TotalRevenue - TotalExpenses;
+    public float DailyProfit => (float)(dailyRevenueExact - dailyExpensesExact);
+    public float NetProfit => (float)(totalRevenueExact - totalExpensesExact);
+
+    private static decimal ToMoney(float value)
+    {
+        if (float.IsNaN(value) || float.IsInfinity(value)) return 0m;
+        return decimal.Round((decimal)value, 2, MidpointRounding.AwayFromZero);
+    }
     public IReadOnlyList<Transaction> History => transactions;
     public event Action Changed;
     private List<Transaction> transactions = new List<Transaction>();
@@ -38,13 +46,13 @@ public class MoneyManager : MonoBehaviour
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
-        Balance = startingBalance;
-        TotalRevenue = 0f;
-        TotalExpenses = 0f;
-        DiscountsGiven = 0f;
-        DailyRevenue = 0f;
-        DailyExpenses = 0f;
-        DailyDiscounts = 0f;
+        balanceExact = ToMoney(startingBalance);
+        totalRevenueExact = 0m;
+        totalExpensesExact = 0m;
+        discountsGivenExact = 0m;
+        dailyRevenueExact = 0m;
+        dailyExpensesExact = 0m;
+        dailyDiscountsExact = 0m;
         DailySalesCount = 0;
         transactions.Clear();
         RefreshBalanceText();
@@ -84,31 +92,55 @@ public class MoneyManager : MonoBehaviour
 
     public void AddRevenueCents(long cents, string reason, string category = "Sale")
     {
-        AddRevenue((float)(Math.Max(0L, cents) / 100m), reason, category);
+        decimal amount = Math.Max(0L, cents) / 100m;
+        balanceExact += amount;
+        totalRevenueExact += amount;
+        dailyRevenueExact += amount;
+        if (category == "Sale") DailySalesCount++;
+        Record(reason, (float)amount, category);
     }
 
     public void GiveDiscountCents(long originalCents, long finalCents, string reason = "Customer discount")
     {
-        GiveDiscount((float)(Math.Max(0L, originalCents) / 100m),
-                     (float)(Math.Max(0L, finalCents) / 100m), reason);
+        decimal discount = Math.Max(0L, originalCents - finalCents) / 100m;
+        discountsGivenExact += discount;
+        dailyDiscountsExact += discount;
+        Record(reason, (float)-discount, "Discount");
     }
 
     public bool TrySpend(float amount,string reason,string category="Expense")
     {
-        amount=Mathf.Max(0,amount); if(Balance+0.0001f<amount)return false;
-        Balance-=amount; TotalExpenses+=amount; DailyExpenses+=amount; Record(reason,-amount,category); return true;
+        decimal value = Math.Max(0m, ToMoney(amount));
+        if (balanceExact < value) return false;
+        balanceExact -= value;
+        totalExpensesExact += value;
+        dailyExpensesExact += value;
+        Record(reason, (float)-value, category);
+        return true;
     }
     public void AddRevenue(float amount,string reason,string category="Sale")
     {
-        amount=Mathf.Max(0,amount); Balance+=amount; TotalRevenue+=amount; DailyRevenue+=amount; if(category == "Sale") DailySalesCount++; Record(reason,amount,category);
+        decimal value = Math.Max(0m, ToMoney(amount));
+        balanceExact += value;
+        totalRevenueExact += value;
+        dailyRevenueExact += value;
+        if(category == "Sale") DailySalesCount++;
+        Record(reason, (float)value, category);
     }
     public void AddExpense(float amount,string reason,string category="Expense")
     {
-        amount=Mathf.Max(0,amount); Balance-=amount; TotalExpenses+=amount; DailyExpenses+=amount; Record(reason,-amount,category);
+        decimal value = Math.Max(0m, ToMoney(amount));
+        balanceExact -= value;
+        totalExpensesExact += value;
+        dailyExpensesExact += value;
+        Record(reason, (float)-value, category);
     }
     public void GiveDiscount(float originalAmount,float finalAmount,string reason="Customer discount")
     {
-        float discount=Mathf.Max(0,originalAmount-finalAmount); DiscountsGiven+=discount; DailyDiscounts+=discount; Record(reason,-discount,"Discount");
+        decimal discount = Math.Max(0m, ToMoney(originalAmount) - ToMoney(finalAmount));
+        discountsGivenExact += discount;
+        dailyDiscountsExact += discount;
+        Record(reason, (float)-discount, "Discount");
     }
     public bool TryPurchaseStock(float total,string reason,out float discountedTotal)
     {
@@ -125,16 +157,17 @@ public class MoneyManager : MonoBehaviour
     }
     public void BeginNewDay()
     {
-        DailyRevenue = 0f;
-        DailyExpenses = 0f;
-        DailyDiscounts = 0f;
+        dailyRevenueExact = 0m;
+        dailyExpensesExact = 0m;
+        dailyDiscountsExact = 0m;
         DailySalesCount = 0;
         Changed?.Invoke();
     }
 
     public void ResetEconomy()
     {
-        Balance=startingBalance;TotalRevenue=0;TotalExpenses=0;DiscountsGiven=0;DailyRevenue=0;DailyExpenses=0;DailyDiscounts=0;DailySalesCount=0;transactions.Clear();
+        balanceExact=ToMoney(startingBalance);totalRevenueExact=0m;totalExpensesExact=0m;discountsGivenExact=0m;
+        dailyRevenueExact=0m;dailyExpensesExact=0m;dailyDiscountsExact=0m;DailySalesCount=0;transactions.Clear();
         Changed?.Invoke();
     }
 }
