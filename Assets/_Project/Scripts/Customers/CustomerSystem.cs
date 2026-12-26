@@ -6,21 +6,59 @@ using UnityEngine.AI;
 public class CustomerSystem : MonoBehaviour
 {
     public static CustomerSystem Instance { get; private set; }
-    private static readonly List<CustomerSystem> AllSystems = new List<CustomerSystem>();
-    private CheckoutManager checkoutManager;
-    private bool stationConfigured;
-    public int QueueCount { get { checkoutQueue.RemoveAll(x => x == null); queueWaiters.RemoveAll(x => x == null); return checkoutQueue.Count + queueWaiters.Count; } }
-    public void ConfigureStation(CheckoutManager manager, Transform scanner, Transform queue)
+    private sealed class StationQueue
     {
-        checkoutManager = manager; if (scanner != null) ScannerPoint = scanner; if (queue != null) queuePoint = queue; stationConfigured = true;
+        public CheckoutManager manager;
+        public Transform scanner;
+        public Transform queuePoint;
+        public Transform standPoint;
+        public readonly List<CustomerAgent> line = new List<CustomerAgent>();
+        public readonly List<CustomerAgent> waiters = new List<CustomerAgent>();
+        public int Count { get { line.RemoveAll(x => x == null); waiters.RemoveAll(x => x == null); return line.Count + waiters.Count; } }
     }
-    private static CustomerSystem GetShortestQueue(CustomerSystem fallback)
+    private readonly List<StationQueue> stationQueues = new List<StationQueue>();
+    private readonly Dictionary<CustomerAgent, StationQueue> customerStations = new Dictionary<CustomerAgent, StationQueue>();
+    private StationQueue defaultQueue;
+    public int QueueCount { get { int total = 0; foreach (StationQueue q in stationQueues) total += q.Count; return total; } }
+
+    public void RegisterCheckoutStation(CheckoutManager manager, Transform scanner, Transform queue, Transform stand)
     {
-        CustomerSystem best = null; int count = int.MaxValue;
-        foreach (CustomerSystem candidate in AllSystems)
-            if (candidate != null && candidate.isActiveAndEnabled && candidate.ScannerPoint != null && candidate.QueueCount < candidate.maxCheckoutQueue && candidate.QueueCount < count)
-            { best = candidate; count = candidate.QueueCount; }
-        return best != null ? best : fallback;
+        if (manager == null || scanner == null) return;
+        StationQueue data = stationQueues.Find(q => q.manager == manager);
+        if (data == null) { data = new StationQueue(); data.manager = manager; stationQueues.Add(data); }
+        data.scanner = scanner;
+        if (queue != null) data.queuePoint = queue;
+        data.standPoint = stand;
+        if (defaultQueue == null) defaultQueue = data;
+    }
+
+    private StationQueue GetQueue(CustomerAgent customer)
+    {
+        if (customer != null && customerStations.TryGetValue(customer, out StationQueue assigned) && assigned != null)
+            return assigned;
+        return defaultQueue;
+    }
+
+    public Transform GetScannerPoint(CustomerAgent customer)
+    {
+        StationQueue q = GetQueue(customer);
+        return q != null && q.scanner != null ? q.scanner : ScannerPoint;
+    }
+
+    public Transform GetCashierPoint(CustomerAgent customer)
+    {
+        StationQueue q = GetQueue(customer);
+        return q != null ? q.standPoint : null;
+    }
+
+    private StationQueue GetShortestQueue()
+    {
+        stationQueues.RemoveAll(q => q == null || q.manager == null || !q.manager.isActiveAndEnabled || q.scanner == null);
+        StationQueue best = null;
+        int count = int.MaxValue;
+        foreach (StationQueue q in stationQueues)
+            if (q.Count < maxCheckoutQueue && q.Count < count) { best = q; count = q.Count; }
+        return best ?? (stationQueues.Count > 0 ? stationQueues.OrderBy(q => q.Count).First() : defaultQueue);
     }
 
     [Header("Customer Character Prefabs")]
@@ -67,8 +105,6 @@ public class CustomerSystem : MonoBehaviour
     public Transform ScannerPoint { get; private set; }
 
     private readonly List<CustomerAgent> customers = new List<CustomerAgent>();
-    private readonly List<CustomerAgent> checkoutQueue = new List<CustomerAgent>();
-    private readonly List<CustomerAgent> queueWaiters = new List<CustomerAgent>();
     private float spawnTimer = 3f;
     private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
@@ -83,7 +119,6 @@ public class CustomerSystem : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        if (!AllSystems.Contains(this)) AllSystems.Add(this);
     }
 
     private void Start()
@@ -94,18 +129,15 @@ public class CustomerSystem : MonoBehaviour
         legacySpawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
         legacyExitPoint = GameObject.Find("CustomerExitPoint")?.transform;
 
-        if (!stationConfigured) queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
-        if (!stationConfigured && queuePoint == null) queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
-        if (!stationConfigured && queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePint")?.transform;
-
-        if (!stationConfigured) ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
+        queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
+        if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
+        ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
         if (!stationConfigured && ScannerPoint == null)
             ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
 
         // This scene has no dedicated scanner/queue anchors. Build separate runtime
         // positions from CheckoutPoint instead of sending customers to one location.
-        Transform checkoutPoint = checkoutManager != null ? checkoutManager.cashierStandPoint : null;
-        if (!stationConfigured && checkoutPoint == null) checkoutPoint = GameObject.Find("CheckoutPoint")?.transform;
+        Transform checkoutPoint = GameObject.Find("CheckoutPoint")?.transform;
 
         if (checkoutPoint != null)
         {
@@ -334,17 +366,16 @@ public class CustomerSystem : MonoBehaviour
 
     public Vector3 GetQueuePosition(CustomerAgent customer)
     {
-        if (queuePoint == null)
+        StationQueue q = GetQueue(customer);
+        Transform anchor = q != null ? q.queuePoint : queuePoint;
+        if (anchor == null)
         {
-            CheckoutManager checkout = checkoutManager;
-            if (checkout != null && checkout.cashierStandPoint != null)
-                return checkout.cashierStandPoint.position - checkout.cashierStandPoint.forward * 1.2f;
-            return transform.position;
+            Transform stand = q != null ? q.standPoint : null;
+            return stand != null ? stand.position - stand.forward * fallbackQueueBackOffset : transform.position;
         }
-
-        int index = Mathf.Max(0, checkoutQueue.IndexOf(customer));
-        Vector3 position = queuePoint.position - queuePoint.forward * (index * queueSpacing);
-        position.y = customer != null ? customer.transform.position.y : queuePoint.position.y;
+        int index = q != null ? Mathf.Max(0, q.line.IndexOf(customer)) : 0;
+        Vector3 position = anchor.position - anchor.forward * (index * queueSpacing);
+        position.y = customer != null ? customer.transform.position.y : anchor.position.y;
         return position;
     }
 
@@ -454,155 +485,186 @@ public class CustomerSystem : MonoBehaviour
     public bool TryJoinQueue(CustomerAgent customer)
     {
         if (customer == null || !customer.HasProducts) return false;
-        CustomerSystem shortest = GetShortestQueue(this);
-        if (shortest != null && shortest != this)
+        StationQueue q = GetQueue(customer);
+        if (q == null) q = GetShortestQueue();
+        if (q == null) return false;
+
+        // A customer can belong to exactly one station and one queue collection.
+        foreach (StationQueue other in stationQueues)
         {
-            customers.Remove(customer); if (!shortest.customers.Contains(customer)) shortest.customers.Add(customer);
-            customer.SetCheckoutOwner(shortest); return shortest.TryJoinQueueLocal(customer);
+            if (other == q) continue;
+            other.line.Remove(customer);
+            other.waiters.Remove(customer);
         }
-        return TryJoinQueueLocal(customer);
-    }
-    private bool TryJoinQueueLocal(CustomerAgent customer)
-    {
-        if (customer == null || !customer.HasProducts) return false;
-        if (checkoutQueue.Contains(customer)) return true;
-        if (checkoutQueue.Count >= maxCheckoutQueue)
+        customerStations[customer] = q;
+        if (q.line.Contains(customer)) return true;
+        if (q.waiters.Contains(customer)) return false;
+        if (q.line.Count >= maxCheckoutQueue)
         {
-            if (!queueWaiters.Contains(customer)) queueWaiters.Add(customer);
+            q.waiters.Add(customer);
             customer.WaitForQueueSlot();
-            UpdateQueueNumbers();
+            UpdateQueueNumbers(q);
             return false;
         }
-        queueWaiters.Remove(customer);
-        checkoutQueue.Add(customer);
-        UpdateQueueNumbers();
-        for (int i = 1; i < checkoutQueue.Count; i++)
-            if (checkoutQueue[i] != null) checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
-        if (checkoutQueue.Count == 1) SendFrontCustomerToScanner();
-        Debug.Log("[CustomerSystem] Customer admitted to checkout queue. Queue size: " + checkoutQueue.Count);
+        q.line.Add(customer);
+        UpdateQueueNumbers(q);
+        RefreshQueuePositions(q);
+        if (q.line.Count == 1) SendFrontCustomerToScanner(q);
         return true;
     }
 
     public void NotifyCustomerWaiting(CustomerAgent customer)
     {
         if (customer == null || !customer.HasProducts) return;
-        if (!checkoutQueue.Contains(customer)) TryJoinQueue(customer);
-        else if (checkoutQueue.Count > 0 && checkoutQueue[0] == customer) SendFrontCustomerToScanner();
+        StationQueue q = GetQueue(customer);
+        if (q == null || (!q.line.Contains(customer) && !q.waiters.Contains(customer)))
+            TryJoinQueue(customer);
+        else if (q.line.Count > 0 && q.line[0] == customer) SendFrontCustomerToScanner(q);
     }
 
-    public void NotifyCustomerAtScanner(CustomerAgent customer)
-    {
-        Debug.Log("[CustomerSystem] Front customer is ready for scanning.");
-    }
+    public void NotifyCustomerAtScanner(CustomerAgent customer) { }
 
-    private void SendFrontCustomerToScanner()
+    private void SendFrontCustomerToScanner(StationQueue q)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        if (checkoutQueue.Count == 0 || ScannerPoint == null) return;
-        CustomerAgent front = checkoutQueue[0];
+        if (q == null) return;
+        q.line.RemoveAll(customer => customer == null);
+        if (q.line.Count == 0 || q.scanner == null) return;
+        CustomerAgent front = q.line[0];
         if (front != null && front.IsWaitingInQueue && front.HasProducts)
-            front.GoToConveyor(ScannerPoint);
+            front.GoToConveyor(q.scanner);
     }
 
-    /// <summary>Returns the current checkout customer for an employee-operated register.</summary>
     public bool TryGetFrontCustomerForEmployee(out CustomerAgent customer)
     {
-        checkoutQueue.RemoveAll(entry => entry == null);
-        customer = checkoutQueue.Count > 0 ? checkoutQueue[0] : null;
+        StationQueue q = stationQueues.Where(x => x != null).OrderBy(x => x.Count).FirstOrDefault(x => x.line.Count > 0);
+        customer = q != null && q.line.Count > 0 ? q.line[0] : null;
         return customer != null;
     }
 
-    public bool IsFrontCustomerProduct(ProductItem item)
+    public bool TryGetFrontCustomerForEmployee(CheckoutManager manager, out CustomerAgent customer)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        if (item == null || checkoutQueue.Count == 0) return false;
-        CustomerAgent front = checkoutQueue[0];
-        return front != null && front.IsWaitingAtScanner && front.ConveyorProducts.Contains(item);
+        StationQueue q = stationQueues.Find(x => x.manager == manager);
+        customer = q != null && q.line.Count > 0 ? q.line[0] : null;
+        return customer != null;
     }
+
+    private StationQueue FindQueueForProduct(ProductItem item)
+    {
+        if (item == null) return null;
+        foreach (StationQueue q in stationQueues)
+            if (q.line.Count > 0 && q.line[0] != null && q.line[0].IsWaitingAtScanner && q.line[0].ConveyorProducts.Contains(item))
+                return q;
+        return null;
+    }
+
+    public bool IsFrontCustomerProduct(ProductItem item) { return FindQueueForProduct(item) != null; }
 
     public void NotifyProductScanned(ProductItem product)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        if (checkoutQueue.Count == 0 || product == null) return;
-        CustomerAgent front = checkoutQueue[0];
-        if (front != null && front.IsWaitingAtScanner && front.ConveyorProducts.Contains(product))
-            front.OnProductScanned(product);
+        StationQueue q = FindQueueForProduct(product);
+        if (q == null) return;
+        CustomerAgent front = q.line[0];
+        if (front != null) front.OnProductScanned(product);
     }
 
     public bool AreAllFrontCustomerProductsScanned(ICollection<ProductItem> scannedItems)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        if (checkoutQueue.Count == 0 || scannedItems == null) return false;
-        CustomerAgent front = checkoutQueue[0];
-        if (front == null || !front.IsWaitingAtScanner || front.ConveyorProducts.Count == 0) return false;
-        foreach (ProductItem product in front.ConveyorProducts)
-            if (product != null && !scannedItems.Contains(product)) return false;
-        return true;
+        if (scannedItems == null) return false;
+        foreach (StationQueue q in stationQueues)
+        {
+            if (q.line.Count == 0) continue;
+            CustomerAgent front = q.line[0];
+            if (front == null || !front.IsWaitingAtScanner) continue;
+            bool found = false;
+            foreach (ProductItem item in front.ConveyorProducts)
+            {
+                if (item == null) continue;
+                found = true;
+                if (!scannedItems.Contains(item)) return false;
+            }
+            if (found) return true;
+        }
+        return false;
     }
 
     public void NotifySaleCompleted(bool frontCustomerProductsWereScanned)
     {
-        customers.RemoveAll(customer => customer == null);
-        checkoutQueue.RemoveAll(customer => customer == null);
-        if (!frontCustomerProductsWereScanned || checkoutQueue.Count == 0)
+        if (!frontCustomerProductsWereScanned) return;
+        foreach (StationQueue q in stationQueues)
         {
-            Debug.Log("[CustomerSystem] Sale did not include the front customer's conveyor product; queue unchanged.");
+            if (q.line.Count == 0) continue;
+            CustomerAgent front = q.line[0];
+            if (front == null || !front.IsWaitingAtScanner) continue;
+            bool belongs = false;
+            foreach (ProductItem item in front.ConveyorProducts)
+                if (item != null) { belongs = true; break; }
+            if (!belongs) continue;
+            q.line.RemoveAt(0);
+            customerStations.Remove(front);
+            front.LeaveAfterPayment();
+            PromoteQueueWaiter(q);
+            RefreshQueuePositions(q);
+            SendFrontCustomerToScanner(q);
             return;
         }
-
-        CustomerAgent frontCustomer = checkoutQueue[0];
-        if (frontCustomer != null && frontCustomer.IsWaitingAtScanner)
-        {
-            checkoutQueue.RemoveAt(0);
-            frontCustomer.LeaveAfterPayment();
-            PromoteQueueWaiter();
-            Debug.Log("[CustomerSystem] Front customer paid and is leaving.");
-            RefreshQueuePositions();
-            SendFrontCustomerToScanner();
-        }
     }
 
-    private void PromoteQueueWaiter()
+    private void PromoteQueueWaiter(StationQueue q)
     {
-        queueWaiters.RemoveAll(c => c == null);
-        while (checkoutQueue.Count < maxCheckoutQueue && queueWaiters.Count > 0)
+        if (q == null) return;
+        q.waiters.RemoveAll(c => c == null);
+        while (q.line.Count < maxCheckoutQueue && q.waiters.Count > 0)
         {
-            CustomerAgent next = queueWaiters[0];
-            queueWaiters.RemoveAt(0);
+            CustomerAgent next = q.waiters[0];
+            q.waiters.RemoveAt(0);
             ReleaseQueueWaitingSpot(next);
             if (next == null || !next.HasProducts) continue;
-            checkoutQueue.Add(next);
+            q.line.Add(next);
+            customerStations[next] = q;
             next.MoveForwardInQueue(GetQueuePosition(next));
-            UpdateQueueNumbers();
         }
+        UpdateQueueNumbers(q);
     }
 
-    private void RefreshQueuePositions()
+    private void RefreshQueuePositions(StationQueue q)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        UpdateQueueNumbers();
-        for (int i = 1; i < checkoutQueue.Count; i++)
-            if (checkoutQueue[i] != null) checkoutQueue[i].MoveForwardInQueue(GetQueuePosition(checkoutQueue[i]));
+        if (q == null) return;
+        q.line.RemoveAll(customer => customer == null);
+        UpdateQueueNumbers(q);
+        for (int i = 1; i < q.line.Count; i++)
+            if (q.line[i] != null) q.line[i].MoveForwardInQueue(GetQueuePosition(q.line[i]));
     }
 
-    private void UpdateQueueNumbers()
+    private void UpdateQueueNumbers(StationQueue q)
     {
-        checkoutQueue.RemoveAll(customer => customer == null);
-        for (int i = 0; i < checkoutQueue.Count; i++)
-            checkoutQueue[i].SetQueueNumber(i + 1);
+        if (q == null) return;
+        q.line.RemoveAll(customer => customer == null);
+        for (int i = 0; i < q.line.Count; i++) q.line[i].SetQueueNumber(i + 1);
+        foreach (CustomerAgent waiter in q.waiters)
+            if (waiter != null) waiter.SetQueueNumber(0);
     }
 
     public void RemoveCustomer(CustomerAgent customer)
     {
         if (customer == null) return;
-        checkoutQueue.Remove(customer);
-        queueWaiters.Remove(customer);
+        foreach (StationQueue q in stationQueues)
+        {
+            q.line.Remove(customer);
+            q.waiters.Remove(customer);
+            PromoteQueueWaiter(q);
+            RefreshQueuePositions(q);
+            SendFrontCustomerToScanner(q);
+        }
+        customerStations.Remove(customer);
         ReleaseQueueWaitingSpot(customer);
-        PromoteQueueWaiter();
-        RefreshQueuePositions();
         customers.Remove(customer);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = FindFirstObjectByType<CustomerSystem>();
+    }
+}
     private void OnDestroy()
     {
         AllSystems.Remove(this);
