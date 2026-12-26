@@ -133,7 +133,7 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     public void OnPointerDown(PointerEventData eventData)
     {
         // In checkout mode the same button is a scanner.
-        if (CheckoutManager.Instance != null && CheckoutManager.Instance.IsActive)
+        if (CheckoutManager.ActiveCheckout != null && CheckoutManager.ActiveCheckout.IsActive)
         {
             isPressing = true;
             holdTriggered = false;
