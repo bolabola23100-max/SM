@@ -142,7 +142,7 @@ public class CheckoutManager : MonoBehaviour
             playerCamera = playerMovement.playerCamera.GetComponent<Camera>();
         if (playerCamera == null && productInteraction != null)
             playerCamera = productInteraction.playerCamera;
-        if (playerCamera == null) playerCamera = Camera.main;
+        if (isPrimaryManager && playerCamera == null) playerCamera = Camera.main;
 
         // Wire the discovered references back into the related components as well.
         if (playerMovement != null)
