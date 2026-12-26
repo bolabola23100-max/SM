@@ -668,7 +668,13 @@ public class CustomerAgent : MonoBehaviour
         }
 
         if (carriedProducts.Exists(p => p != null)) GoToQueue();
-        else LeaveWithoutPurchase();
+        else
+        {
+            // The shopper reached the store but could not collect any requested item.
+            hasEnteredStore = true;
+            SetShoppingBasketVisible(true);
+            LeaveWithoutPurchase();
+        }
     }
 
     private void CreateSpeechBubble()

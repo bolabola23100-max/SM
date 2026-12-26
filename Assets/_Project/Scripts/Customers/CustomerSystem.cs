@@ -410,7 +410,7 @@ public class CustomerSystem : MonoBehaviour
         foreach (ProductData product in database.Products)
         {
             if (product == null || string.IsNullOrWhiteSpace(product.productId) || product.productPrefab == null) continue;
-            if (bridge != null && !bridge.IsAvailableToBuy(product.productId)) continue;
+            if (bridge != null && !bridge.IsAvailableToBuy(product.productPrefab.name)) continue;
             available.Add(product.productId);
         }
 
