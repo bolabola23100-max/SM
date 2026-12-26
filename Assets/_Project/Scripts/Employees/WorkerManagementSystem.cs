@@ -136,7 +136,7 @@ public class WorkerManagementSystem : MonoBehaviour
             foreach (CheckoutStation candidate in stations)
             {
                 if (candidate == null || candidate.IsReservedByWorker || candidate.Manager == null) continue;
-                float distance = (candidate.transform.position - standHit.position).sqrMagnitude;
+                float distance = (candidate.StandPoint.position - standHit.position).sqrMagnitude;
                 if (distance < nearest) { nearest = distance; reservedStation = candidate; }
             }
             if (reservedStation == null) { message = "No free checkout register is available for this cashier."; return false; }
