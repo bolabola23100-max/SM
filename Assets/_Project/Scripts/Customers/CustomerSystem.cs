@@ -727,8 +727,3 @@ public class CustomerSystem : MonoBehaviour
         if (Instance == this) Instance = FindFirstObjectByType<CustomerSystem>();
     }
 }
-    private void OnDestroy()
-    {
-        if (Instance == this) Instance = FindFirstObjectByType<CustomerSystem>();
-    }
-}
