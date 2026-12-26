@@ -77,20 +77,24 @@ public class StockerEmployee : MonoBehaviour
                 break;
             }
 
+            GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, assignedBox.Data.productPrefab.transform.rotation);
+            if (productObject == null) break;
+
             Vector3 placePosition;
-            if (!destination.TryGetEmployeeStockingPosition(assignedBox.Data, out placePosition) ||
+            Quaternion placeRotation;
+            if (!destination.TryGetNextProductPlacement(assignedBox.Data, productObject.transform, 0f,
+                    out placePosition, out placeRotation) ||
                 !employee.IsPositionAllowed(placePosition))
             {
+                assignedBox.GiveBack(productObject);
                 employee.ReleaseCarried(cartonObject);
                 if (TryStoreInWarehouse(assignedBox)) assignedBox = null;
                 else { MarkCartonForRetry(assignedBox); RestoreCartonToGround(cartonObject); }
                 break;
             }
 
-            GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, assignedBox.Data.productPrefab.transform.rotation);
-            if (productObject == null) break;
             employee.ReleaseCarried(productObject);
-            productObject.transform.SetPositionAndRotation(placePosition, destination.transform.rotation);
+            productObject.transform.SetPositionAndRotation(placePosition, placeRotation);
 
             Rigidbody[] bodies = productObject.GetComponentsInChildren<Rigidbody>(true);
             foreach (Rigidbody body in bodies)
@@ -155,8 +159,6 @@ public class StockerEmployee : MonoBehaviour
         {
             if (zone == null || zone.ZoneCategory != ShelfZoneCategory.ProductShelf ||
                 zone.IsFull || !zone.CanAcceptData(data) || !employee.IsPositionAllowed(zone.transform.position)) continue;
-            Vector3 position;
-            if (!zone.TryGetEmployeeStockingPosition(data, out position) || !employee.IsPositionAllowed(position)) continue;
             float distance = Vector3.Distance(transform.position, zone.transform.position);
             if (distance < bestDistance) { best = zone; bestDistance = distance; }
         }
