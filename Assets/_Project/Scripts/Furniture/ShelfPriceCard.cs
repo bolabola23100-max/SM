@@ -13,7 +13,6 @@ public class ShelfPriceCard : MonoBehaviour
     private GameObject cardRoot;
     private Image iconImage;
     private TMP_Text countText, priceText;
-    private Button cardButton;
     private ProductData shownData;
     private Camera playerCamera;
 
@@ -139,15 +138,6 @@ public class ShelfPriceCard : MonoBehaviour
         Stretch(panelRect);
         panel.GetComponent<Image>().color = new Color(0.035f, 0.12f, 0.16f, 0.96f);
 
-        GameObject buttonObject = CreateUIObject("CardClickArea", panel.transform, typeof(Image), typeof(Button));
-        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
-        Stretch(buttonRect);
-        Image buttonImage = buttonObject.GetComponent<Image>();
-        buttonImage.color = new Color(1f, 1f, 1f, 0.001f);
-        cardButton = buttonObject.GetComponent<Button>();
-        cardButton.targetGraphic = buttonImage;
-        cardButton.onClick.AddListener(OpenEditor);
-
         GameObject iconObject = CreateUIObject("ProductIcon", panel.transform, typeof(Image));
         RectTransform iconRect = iconObject.GetComponent<RectTransform>();
         iconRect.anchorMin = new Vector2(0f, 0.5f); iconRect.anchorMax = new Vector2(0f, 0.5f);
@@ -216,11 +206,6 @@ public class ShelfPriceCard : MonoBehaviour
     {
         if (shownData != null && string.Equals(shownData.productId, productId, StringComparison.OrdinalIgnoreCase))
             Refresh(zone);
-    }
-
-    private void OpenEditor()
-    {
-        if (zone != null && shownData != null) ShelfPriceEditorUI.Show(zone, shownData);
     }
 
     private static GameObject CreateUIObject(string name, Transform parent, params Type[] components)
