@@ -730,7 +730,7 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
             body.angularVelocity = Vector3.zero;
             body.isKinematic = true;
             body.useGravity = false;
-            body.detectCollisions = originalDetectCollisions;
+            body.detectCollisions = true;
         }
 
         if (originalCartonColliders != null)
