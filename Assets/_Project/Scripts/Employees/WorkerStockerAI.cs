@@ -378,6 +378,8 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
         }
 
         heldCarton = null;
+        hasHeldCartonHalfDepth = false;
+        heldCartonHalfDepth = 0.25f;
         float duration = 0.55f;
         float elapsed = 0f;
         while (working && carton != null && elapsed < duration)
@@ -621,6 +623,8 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
   {
    RestoreCartonPhysics(carton,true);
    heldCarton=null;
+   hasHeldCartonHalfDepth=false;
+   heldCartonHalfDepth=0.25f;
    return true;
   }
   Transform anchor=GetCarryAnchor(carton);
