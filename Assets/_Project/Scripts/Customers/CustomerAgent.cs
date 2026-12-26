@@ -128,6 +128,12 @@ public class CustomerAgent : MonoBehaviour
             bodyRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        if (carryPoint != null) Destroy(carryPoint.gameObject);
+        carriedProducts.Clear();
+        conveyorProducts.Clear();
+        scannedConveyorProducts.Clear();
+        noPurchasePenaltyApplied = false;
+        hasPurchased = false;
         GameObject hand = new GameObject("CustomerCarryPoint");
         carryPoint = hand.transform;
         Transform rightHand = customerAnimator != null && customerAnimator.isHuman
@@ -472,8 +478,8 @@ public class CustomerAgent : MonoBehaviour
                 if (hasBasketParameter && customerAnimator != null)
                     customerAnimator.SetBool(HasBasketHash, false);
 
-                if (owner != null) owner.RemoveCustomer(this);
-                Destroy(gameObject);
+                if (owner != null) owner.ReturnCustomerToStreet(this);
+                else Destroy(gameObject);
             }
             return;
         }
