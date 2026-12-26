@@ -26,6 +26,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
 
     [HideInInspector] public bool MovementLocked;
+    [HideInInspector] public bool LookLocked;
 
     void Start()
     {
@@ -39,8 +40,8 @@ public class PlayerMovement : MonoBehaviour
         else
             jumpRequested = false;
 
-        // Keep camera look active while checkout locks character movement.
-        LookAround();
+        if (!LookLocked)
+            LookAround();
     }
 
     public void Jump()

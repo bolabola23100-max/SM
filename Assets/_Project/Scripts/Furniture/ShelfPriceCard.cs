@@ -1,0 +1,181 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// <summary>Small world-space price card attached to an individual ShelfZone.</summary>
+[DisallowMultipleComponent]
+public class ShelfPriceCard : MonoBehaviour
+{
+    private ShelfZone zone;
+    private GameObject cardRoot;
+    private Image iconImage;
+    private TMP_Text nameText, countText, priceText;
+    private Button cardButton;
+    private ProductData shownData;
+    private Camera playerCamera;
+
+    private void Awake()
+    {
+        zone = GetComponent<ShelfZone>();
+        if (zone == null) return;
+        BuildCard();
+    }
+
+    private void OnEnable()
+    {
+        if (zone == null) zone = GetComponent<ShelfZone>();
+        if (zone != null) zone.ContentsChanged += Refresh;
+        if (ProductDatabase.Instance != null) ProductDatabase.Instance.PricingChanged += OnPricingChanged;
+        Refresh(zone);
+    }
+
+    private void OnDisable()
+    {
+        if (zone != null) zone.ContentsChanged -= Refresh;
+        if (ProductDatabase.Instance != null) ProductDatabase.Instance.PricingChanged -= OnPricingChanged;
+    }
+
+    private void Start()
+    {
+        playerCamera = Camera.main;
+        Refresh(zone);
+    }
+
+    private void Update()
+    {
+        if (cardRoot == null || !cardRoot.activeInHierarchy || shownData == null) return;
+        if (ShelfPriceEditorUI.IsOpen) return;
+        if (playerCamera == null) playerCamera = Camera.main;
+        if (playerCamera == null) return;
+
+        bool pressed = false;
+        Vector2 screenPosition = Vector2.zero;
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            pressed = true;
+            screenPosition = Mouse.current.position.ReadValue();
+        }
+        else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+        {
+            pressed = true;
+            screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
+        }
+
+        if (!pressed) return;
+        Ray ray = playerCamera.ScreenPointToRay(screenPosition);
+        if (Physics.Raycast(ray, out RaycastHit hit, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide) &&
+            hit.collider != null && (hit.collider.transform == cardRoot.transform || hit.collider.transform.IsChildOf(cardRoot.transform)))
+        {
+            ShelfPriceEditorUI.Show(zone, shownData);
+        }
+    }
+
+    private void BuildCard()
+    {
+        cardRoot = new GameObject("ShelfPriceCard", typeof(RectTransform), typeof(BoxCollider));
+        cardRoot.transform.SetParent(transform, false);
+        Vector3 frontDirection = zone != null ? zone.CustomerStandPosition - transform.position : transform.forward;
+        frontDirection.y = 0f;
+        if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
+        Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
+        cardRoot.transform.localPosition = localFront * 0.18f + Vector3.up * 0.45f;
+        cardRoot.transform.localRotation = Quaternion.identity;
+        BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
+        cardCollider.size = new Vector3(300f, 110f, 2f);
+        cardCollider.isTrigger = true;
+
+        Canvas canvas = cardRoot.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.sortingOrder = 20;
+        cardRoot.AddComponent<GraphicRaycaster>();
+        RectTransform rect = cardRoot.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(300f, 110f);
+        cardRoot.transform.localScale = Vector3.one * 0.0025f;
+
+        GameObject panel = CreateUIObject("CardBackground", cardRoot.transform, typeof(Image));
+        RectTransform panelRect = panel.GetComponent<RectTransform>();
+        Stretch(panelRect);
+        panel.GetComponent<Image>().color = new Color(0.035f, 0.12f, 0.16f, 0.96f);
+
+        GameObject buttonObject = CreateUIObject("CardClickArea", panel.transform, typeof(Image), typeof(Button));
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        Stretch(buttonRect);
+        Image buttonImage = buttonObject.GetComponent<Image>();
+        buttonImage.color = new Color(1f, 1f, 1f, 0.001f);
+        cardButton = buttonObject.GetComponent<Button>();
+        cardButton.targetGraphic = buttonImage;
+        cardButton.onClick.AddListener(OpenEditor);
+
+        GameObject iconObject = CreateUIObject("ProductIcon", panel.transform, typeof(Image));
+        RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+        iconRect.anchorMin = new Vector2(0f, 0.5f); iconRect.anchorMax = new Vector2(0f, 0.5f);
+        iconRect.pivot = new Vector2(0f, 0.5f); iconRect.anchoredPosition = new Vector2(10f, 0f);
+        iconRect.sizeDelta = new Vector2(76f, 76f);
+        iconImage = iconObject.GetComponent<Image>();
+        iconImage.preserveAspect = true;
+        iconImage.raycastTarget = false;
+
+        nameText = MakeText(panel.transform, "Product", 22, new Vector2(96f, -10f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
+        countText = MakeText(panel.transform, "Count: 0", 18, new Vector2(96f, -42f), new Vector2(194f, 24f), TextAlignmentOptions.Left);
+        priceText = MakeText(panel.transform, "$0.00", 23, new Vector2(96f, -70f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
+        cardRoot.SetActive(false);
+    }
+
+    private void Refresh(ShelfZone changedZone)
+    {
+        if (zone == null || cardRoot == null) return;
+        ProductData data = zone.StoredProductData;
+        int count = zone.ProductCount;
+        shownData = count > 0 ? data : null;
+        bool visible = count > 0 && data != null;
+        cardRoot.SetActive(visible);
+        if (!visible) return;
+
+        iconImage.sprite = data.productIcon;
+        iconImage.enabled = data.productIcon != null;
+        nameText.text = data.productName;
+        countText.text = "على الرف: " + count;
+        float sell = ProductDatabase.Instance != null
+            ? ProductDatabase.Instance.GetSellPrice(data.productId)
+            : data.buyPrice;
+        priceText.text = "السعر: " + sell.ToString("0.00");
+    }
+
+    private void OnPricingChanged(string productId)
+    {
+        if (shownData != null && string.Equals(shownData.productId, productId, StringComparison.OrdinalIgnoreCase))
+            Refresh(zone);
+    }
+
+    private void OpenEditor()
+    {
+        if (zone != null && shownData != null) ShelfPriceEditorUI.Show(zone, shownData);
+    }
+
+    private static GameObject CreateUIObject(string name, Transform parent, params Type[] components)
+    {
+        GameObject go = new GameObject(name, components);
+        go.transform.SetParent(parent, false);
+        return go;
+    }
+
+    private static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+    }
+
+    private static TMP_Text MakeText(Transform parent, string value, int size, Vector2 pos, Vector2 dimensions, TextAlignmentOptions alignment)
+    {
+        GameObject go = CreateUIObject("Text_" + Guid.NewGuid().ToString("N"), parent, typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 1f); rect.anchorMax = new Vector2(0f, 1f);
+        rect.pivot = new Vector2(0f, 1f); rect.anchoredPosition = pos; rect.sizeDelta = dimensions;
+        TMP_Text text = go.GetComponent<TMP_Text>();
+        text.text = value; text.font = TMP_Settings.defaultFontAsset; text.fontSize = size;
+        text.alignment = alignment; text.color = Color.white; text.raycastTarget = false;
+        return text;
+    }
+}

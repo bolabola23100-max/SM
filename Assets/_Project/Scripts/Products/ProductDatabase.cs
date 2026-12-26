@@ -28,6 +28,7 @@ public class ProductDatabase : ScriptableObject
     private Dictionary<string, float> sellPricesById;
     private Dictionary<string, float> discountsById;
     private bool balancedPricesApplied;
+    public event Action<string> PricingChanged;
 
     public static ProductDatabase Instance { get; private set; }
     public IReadOnlyList<ProductData> Products => products;
@@ -236,6 +237,7 @@ public class ProductDatabase : ScriptableObject
             sellPriceOverrides.Add(new SellPriceEntry { productId = product.productId, price = basePrice });
         else priceEntry.price = basePrice;
 
+        PricingChanged?.Invoke(product.productId);
         return true;
     }
 

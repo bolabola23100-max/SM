@@ -125,6 +125,21 @@ public class ShelfZone : MonoBehaviour
 
     public event Action<ShelfZone, Transform> ProductEntered;
     public event Action<ShelfZone, Transform> ProductExited;
+    public event Action<ShelfZone> ContentsChanged;
+    private int lastNotifiedProductCount = -1;
+
+    private void Awake()
+    {
+        ShelfPriceCard card = GetComponent<ShelfPriceCard>();
+        if (card == null) card = gameObject.AddComponent<ShelfPriceCard>();
+        NotifyContentsChanged();
+    }
+
+    private void NotifyContentsChanged()
+    {
+        lastNotifiedProductCount = products.Count;
+        ContentsChanged?.Invoke(this);
+    }
 
     private void Reset()
     {
@@ -142,6 +157,7 @@ public class ShelfZone : MonoBehaviour
         {
             productOrder.Add(product);
             ProductEntered?.Invoke(this, product);
+            NotifyContentsChanged();
         }
     }
 
@@ -155,6 +171,7 @@ public class ShelfZone : MonoBehaviour
         {
             productOrder.Remove(product);
             ProductExited?.Invoke(this, product);
+            NotifyContentsChanged();
         }
     }
 
@@ -179,8 +196,11 @@ public class ShelfZone : MonoBehaviour
         cleanupTimer += Time.deltaTime;
         if (cleanupTimer < cleanupInterval) return;
         cleanupTimer = 0f;
+        int previousCount = products.Count;
         products.RemoveWhere(product => product == null);
         productOrder.RemoveAll(product => product == null || !products.Contains(product));
+        if (products.Count != previousCount || products.Count != lastNotifiedProductCount)
+            NotifyContentsChanged();
     }
 
     public bool ContainsProduct(Transform product)
@@ -198,6 +218,7 @@ public class ShelfZone : MonoBehaviour
         {
             productOrder.Add(product);
             ProductEntered?.Invoke(this, product);
+            NotifyContentsChanged();
         }
 
         return true;
@@ -209,6 +230,7 @@ public class ShelfZone : MonoBehaviour
         {
             productOrder.Remove(product);
             ProductExited?.Invoke(this, product);
+            NotifyContentsChanged();
         }
     }
 
