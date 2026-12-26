@@ -6,6 +6,22 @@ using UnityEngine.AI;
 public class CustomerSystem : MonoBehaviour
 {
     public static CustomerSystem Instance { get; private set; }
+    private static readonly List<CustomerSystem> AllSystems = new List<CustomerSystem>();
+    private CheckoutManager checkoutManager;
+    private bool stationConfigured;
+    public int QueueCount { get { checkoutQueue.RemoveAll(x => x == null); return checkoutQueue.Count; } }
+    public void ConfigureStation(CheckoutManager manager, Transform scanner, Transform queue)
+    {
+        checkoutManager = manager; if (scanner != null) ScannerPoint = scanner; if (queue != null) queuePoint = queue; stationConfigured = true;
+    }
+    private static CustomerSystem GetShortestQueue(CustomerSystem fallback)
+    {
+        CustomerSystem best = null; int count = int.MaxValue;
+        foreach (CustomerSystem candidate in AllSystems)
+            if (candidate != null && candidate.isActiveAndEnabled && candidate.ScannerPoint != null && candidate.QueueCount < candidate.maxCheckoutQueue && candidate.QueueCount < count)
+            { best = candidate; count = candidate.QueueCount; }
+        return best != null ? best : fallback;
+    }
 
     [Header("Customer Character Prefabs")]
     [Tooltip("Add all customer character prefabs here. One is selected randomly for each new customer.")]
@@ -66,8 +82,8 @@ public class CustomerSystem : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(this); return; }
-        Instance = this;
+        if (Instance == null) Instance = this;
+        if (!AllSystems.Contains(this)) AllSystems.Add(this);
     }
 
     private void Start()
@@ -78,19 +94,18 @@ public class CustomerSystem : MonoBehaviour
         legacySpawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
         legacyExitPoint = GameObject.Find("CustomerExitPoint")?.transform;
 
-        queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
-        if (queuePoint == null) queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
-        if (queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePint")?.transform;
+        if (!stationConfigured) queuePoint = GameObject.Find("CustomerQueuePoint")?.transform;
+        if (!stationConfigured && queuePoint == null) queuePoint = GameObject.Find("CustommerQueuePint")?.transform;
+        if (!stationConfigured && queuePoint == null) queuePoint = GameObject.Find("CustomerQueuePint")?.transform;
 
-        ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
-        if (ScannerPoint == null)
+        if (!stationConfigured) ScannerPoint = GameObject.Find("ScannerPoint")?.transform;
+        if (!stationConfigured && ScannerPoint == null)
             ScannerPoint = GameObject.Find("CustomerConveyorPoint")?.transform;
 
         // This scene has no dedicated scanner/queue anchors. Build separate runtime
         // positions from CheckoutPoint instead of sending customers to one location.
-        Transform checkoutPoint = GameObject.Find("CheckoutPoint")?.transform;
-        if (checkoutPoint == null && CheckoutManager.Instance != null)
-            checkoutPoint = CheckoutManager.Instance.cashierStandPoint;
+        Transform checkoutPoint = checkoutManager != null ? checkoutManager.cashierStandPoint : null;
+        if (!stationConfigured && checkoutPoint == null) checkoutPoint = GameObject.Find("CheckoutPoint")?.transform;
 
         if (checkoutPoint != null)
         {
@@ -439,6 +454,17 @@ public class CustomerSystem : MonoBehaviour
     public bool TryJoinQueue(CustomerAgent customer)
     {
         if (customer == null || !customer.HasProducts) return false;
+        CustomerSystem shortest = GetShortestQueue(this);
+        if (shortest != null && shortest != this)
+        {
+            customers.Remove(customer); if (!shortest.customers.Contains(customer)) shortest.customers.Add(customer);
+            customer.SetCheckoutOwner(shortest); return shortest.TryJoinQueueLocal(customer);
+        }
+        return TryJoinQueueLocal(customer);
+    }
+    private bool TryJoinQueueLocal(CustomerAgent customer)
+    {
+        if (customer == null || !customer.HasProducts) return false;
         if (checkoutQueue.Contains(customer)) return true;
         if (checkoutQueue.Count >= maxCheckoutQueue)
         {
@@ -579,6 +605,7 @@ public class CustomerSystem : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        AllSystems.Remove(this);
+        if (Instance == this) Instance = AllSystems.Count > 0 ? AllSystems[0] : null;
     }
 }
