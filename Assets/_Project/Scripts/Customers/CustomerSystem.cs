@@ -57,10 +57,15 @@ public class CustomerSystem : MonoBehaviour
             }
             customerStations[customer] = replacement;
             if (replacement.line.Count < maxCheckoutQueue)
+            {
                 replacement.line.Add(customer);
+                customer.RejoinCheckoutQueue();
+            }
             else
+            {
                 replacement.waiters.Add(customer);
-            customer.RejoinCheckoutQueue();
+                customer.WaitForQueueSlot();
+            }
             UpdateQueueNumbers(replacement);
         }
         foreach (StationQueue q in stationQueues)
