@@ -336,7 +336,7 @@ public class CustomerSystem : MonoBehaviour
     {
         if (queuePoint == null)
         {
-            CheckoutManager checkout = CheckoutManager.Instance;
+            CheckoutManager checkout = checkoutManager;
             if (checkout != null && checkout.cashierStandPoint != null)
                 return checkout.cashierStandPoint.position - checkout.cashierStandPoint.forward * 1.2f;
             return transform.position;
