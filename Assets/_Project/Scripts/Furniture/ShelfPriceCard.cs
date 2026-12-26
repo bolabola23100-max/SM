@@ -20,6 +20,8 @@ public class ShelfPriceCard : MonoBehaviour
     [Header("Price Card Layout (Inspector)")]
     [Tooltip("Position offset relative to the shelf. X = side-to-side, Y = height, Z = forward/backward.")]
     [SerializeField] private Vector3 cardLocalPosition = new Vector3(0f, 0.45f, 0.18f);
+    [Tooltip("Additional local rotation in degrees, applied after the automatic front-facing rotation.")]
+    [SerializeField] private Vector3 cardLocalRotation = Vector3.zero;
     [Tooltip("Width and height of the world-space price card in canvas units.")]
     [SerializeField] private Vector2 cardSize = new Vector2(300f, 110f);
     [Tooltip("Overall world-space scale of the price card.")]
@@ -110,7 +112,7 @@ public class ShelfPriceCard : MonoBehaviour
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
         Vector3 automaticFrontOffset = localFront * cardLocalPosition.z;
         cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + automaticFrontOffset;
-        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up) * Quaternion.Euler(cardLocalRotation);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
         cardCollider.isTrigger = true;
         ApplyCardLayout();
@@ -160,7 +162,7 @@ public class ShelfPriceCard : MonoBehaviour
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
         cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + localFront * cardLocalPosition.z;
-        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up) * Quaternion.Euler(cardLocalRotation);
         cardRoot.transform.localScale = Vector3.one * cardWorldScale;
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
         if (rect != null) rect.sizeDelta = cardSize;
