@@ -143,8 +143,14 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                productObject.transform.SetPositionAndRotation(hand.position, shelf.transform.rotation);
-                yield return MoveProductToShelf(productObject.transform, placePosition, shelf.transform.rotation);
+                Quaternion productRotation = shelf.transform.rotation * Quaternion.Euler(carton.Data.rotation);
+                Vector3 productOffset = shelf.transform.TransformVector(carton.Data.offset);
+                placePosition += productOffset;
+                productObject.transform.SetPositionAndRotation(hand.position, productRotation);
+                ProductItem spawnedItem = productObject.GetComponent<ProductItem>();
+                if (spawnedItem == null) spawnedItem = productObject.AddComponent<ProductItem>();
+                spawnedItem.SetData(carton.Data);
+                yield return MoveProductToShelf(productObject.transform, placePosition, productRotation);
 
                 if (!working)
                 {
@@ -173,8 +179,37 @@ public class WorkerStockerAI : MonoBehaviour
 
             if (carton != null && carton.IsEmpty)
             {
-                heldCarton = null;
-                Destroy(carton.gameObject);
+                // Keep the empty carton attached to the worker until it reaches the bin.
+                TrashBin bin = FindFirstObjectByType<TrashBin>();
+                if (bin != null)
+                {
+                    Vector3 binPoint = bin.GetDropPoint();
+                    if (NavMesh.SamplePosition(binPoint, out NavMeshHit binHit, 3f, agent.areaMask))
+                    {
+                        bool reachedBin = false;
+                        yield return MoveTo(binHit.position, result => reachedBin = result);
+                        if (working && carton != null && reachedBin)
+                        {
+                            yield return ThrowCartonIntoBin(carton, bin);
+                        }
+                        else if (carton != null)
+                        {
+                            RestoreCarton();
+                            retryAfter[carton] = Time.time + 15f;
+                        }
+                    }
+                    else
+                    {
+                        RestoreCarton();
+                        retryAfter[carton] = Time.time + 15f;
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning("[WorkerStockerAI] No TrashBin found. Empty carton was returned instead of being deleted.", this);
+                    RestoreCarton();
+                    retryAfter[carton] = Time.time + 15f;
+                }
             }
             else if (carton != null && !storedInWarehouse)
             {
@@ -216,8 +251,10 @@ public class WorkerStockerAI : MonoBehaviour
         // SetParent(..., true) preserves the carton world scale. Do not calculate
         // localScale from lossyScale: that can distort the carton under scaled hands.
         carton.transform.SetParent(hand, true);
-        carton.transform.position = hand.TransformPoint(cartonHandOffset);
-        carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
+        // Use a stable local hand pose so the carton follows the animated hand bone
+        // on every frame instead of being left at the one-time pickup world position.
+        carton.transform.localPosition = cartonHandOffset;
+        carton.transform.localRotation = Quaternion.Euler(cartonHandRotation);
 
         heldCarton = carton;
         return true;
@@ -228,6 +265,46 @@ public class WorkerStockerAI : MonoBehaviour
         if (workerController != null && workerController.HandPoint != null)
             return workerController.HandPoint;
         return transform;
+    }
+
+    private IEnumerator ThrowCartonIntoBin(ProductBox carton, TrashBin bin)
+    {
+        if (carton == null || bin == null) yield break;
+
+        Transform hand = GetHandPoint();
+        Vector3 start = carton.transform.position;
+        Vector3 end = bin.GetDropPoint();
+        Quaternion startRotation = carton.transform.rotation;
+        Quaternion endRotation = Quaternion.LookRotation(
+            (end - start).sqrMagnitude > 0.001f ? (end - start).normalized : transform.forward,
+            Vector3.up);
+
+        carton.transform.SetParent(null, true);
+        Rigidbody body = carton.GetComponent<Rigidbody>();
+        if (body != null)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+            body.useGravity = false;
+            body.detectCollisions = false;
+        }
+
+        heldCarton = null;
+        float duration = 0.55f;
+        float elapsed = 0f;
+        while (working && carton != null && elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            Vector3 position = Vector3.Lerp(start, end, t);
+            position.y += Mathf.Sin(t * Mathf.PI) * 0.45f;
+            carton.transform.SetPositionAndRotation(position, Quaternion.Slerp(startRotation, endRotation, t));
+            yield return null;
+        }
+
+        if (carton != null)
+            bin.Discard(carton);
     }
 
     private IEnumerator MoveProductToShelf(Transform product, Vector3 targetPosition, Quaternion targetRotation)
@@ -419,8 +496,8 @@ public class WorkerStockerAI : MonoBehaviour
             Transform hand = GetHandPoint();
             // Reattach with worldPositionStays so the carton keeps its exact size.
             carton.transform.SetParent(hand, true);
-            carton.transform.position = hand.TransformPoint(cartonHandOffset);
-            carton.transform.rotation = hand.rotation * Quaternion.Euler(cartonHandRotation);
+            carton.transform.localPosition = cartonHandOffset;
+            carton.transform.localRotation = Quaternion.Euler(cartonHandRotation);
         }
 
         return false;
