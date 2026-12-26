@@ -8,6 +8,10 @@ using UnityEngine.UI;
 public class CheckoutManager : MonoBehaviour
 {
     public static CheckoutManager Instance { get; private set; }
+    public static CheckoutManager ActiveCheckout { get; private set; }
+    public CustomerSystem Customers { get; private set; }
+    private CheckoutStation station;
+    public bool IsReservedByWorker => station != null && station.IsReservedByWorker;
 
     [Header("References")]
     public PlayerMovement playerMovement;
@@ -55,23 +59,25 @@ public class CheckoutManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
-        Instance = this;
+        if (Instance == null) Instance = this;
+    }
+
+    public void BindStation(CheckoutStation owner, Transform stand, Transform bagging, Transform ui)
+    {
+        station = owner;
+        if (stand != null) cashierStandPoint = stand;
+        if (bagging != null) baggingPoint = bagging;
+        if (ui != null) checkoutScreenPoint = ui;
     }
 
     void Start()
     {
         ResolveReferences();
 
-        // Customer flow is created automatically beside the checkout manager.
-        if (GetComponent<CustomerSystem>() == null)
-            gameObject.AddComponent<CustomerSystem>();
+        Customers = GetComponent<CustomerSystem>();
+        if (Customers == null) Customers = gameObject.AddComponent<CustomerSystem>();
+        if (station != null) Customers.ConfigureStation(this, station.ScannerPoint, station.QueuePoint);
 
-        if (!cashierStandPoint)
-        {
-            GameObject point = GameObject.Find("CheckoutPoint");
-            if (point) cashierStandPoint = point.transform;
-        }
         if (!exitButton)
         {
             GameObject buttonObject = GameObject.Find("ExitCheckoutButton");
@@ -137,8 +143,7 @@ public class CheckoutManager : MonoBehaviour
         // Scene objects are resolved by their agreed names.
         if (baggingPoint == null)
         {
-            GameObject point = GameObject.Find("BaggingPoint");
-            if (point != null) baggingPoint = point.transform;
+
         }
         if (checkoutScreenPoint == null)
         {
@@ -175,7 +180,9 @@ public class CheckoutManager : MonoBehaviour
         joystickWasEnabled = mobileJoystick != null && mobileJoystick.enabled;
         touchLookWasEnabled = touchLook != null && touchLook.enabled;
 
+        if (IsReservedByWorker) { SetStatus("الكاشير عليه عامل"); return; }
         active = true;
+        ActiveCheckout = this;
         playerMovement.MovementLocked = true;
 
         if (productInteraction) productInteraction.enabled = false;
@@ -208,6 +215,7 @@ public class CheckoutManager : MonoBehaviour
     {
         if (!active) return;
         active = false;
+        if (ActiveCheckout == this) ActiveCheckout = null;
 
         if (playerMovement) playerMovement.MovementLocked = false;
         if (productInteraction) productInteraction.enabled = interactionWasEnabled;
@@ -288,13 +296,13 @@ public class CheckoutManager : MonoBehaviour
 
         // Remove the scanned item from the belt queue immediately; the next waiting
         // product advances into the freed slot before the next interaction.
-        CustomerSystem.Instance?.NotifyProductScanned(product);
+        Customers?.NotifyProductScanned(product);
         MoveScannedProductToBaggingPoint(product);
         SetStatus("Scanned: " + product.ProductName);
         RefreshSalesUI();
 
         // The front customer's sale is automatic as soon as their last item is scanned.
-        CustomerSystem customerSystem = CustomerSystem.Instance;
+        CustomerSystem customerSystem = Customers;
         if (customerSystem != null && customerSystem.IsFrontCustomerProduct(product) &&
             customerSystem.AreAllFrontCustomerProductsScanned(new List<ProductItem>(scannedProducts.Keys)))
         {
@@ -528,8 +536,7 @@ public class CheckoutManager : MonoBehaviour
         // First use the Inspector reference; if it was not assigned, find the exact point name in the scene.
         if (checkoutScreenPoint == null)
         {
-            GameObject namedPoint = GameObject.Find("CheckoutUI_Point");
-            if (namedPoint != null) checkoutScreenPoint = namedPoint.transform;
+
         }
 
         Transform monitorSurface = checkoutScreenPoint != null
@@ -648,6 +655,7 @@ public class CheckoutManager : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (ActiveCheckout == this) ActiveCheckout = null;
+        if (Instance == this) Instance = FindFirstObjectByType<CheckoutManager>();
     }
 }
