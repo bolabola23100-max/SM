@@ -23,12 +23,24 @@ public class ShelfPriceCard : MonoBehaviour
     [SerializeField] private Vector2 cardSize = new Vector2(300f, 110f);
     [Tooltip("Overall world-space scale of the price card.")]
     [SerializeField, Min(0.0001f)] private float cardWorldScale = 0.0025f;
+    [Tooltip("Show a placement preview in the Unity Editor even when the shelf is empty. The preview is not shown in Play Mode unless the runtime option below is enabled.")]
+    [SerializeField] private bool showEditorPreviewWhenEmpty = true;
+    [Tooltip("Keep the card visible during Play Mode even when no products are on this shelf.")]
+    [SerializeField] private bool showInPlayModeWhenEmpty = false;
 
     private void Awake()
     {
         zone = GetComponent<ShelfZone>();
         if (zone == null) return;
         BuildCard();
+    }
+
+    private void OnValidate()
+    {
+        if (cardRoot != null)
+            ApplyCardLayout();
+        if (!Application.isPlaying && cardRoot != null)
+            cardRoot.SetActive(showEditorPreviewWhenEmpty);
     }
 
     private void OnEnable()
@@ -92,8 +104,8 @@ public class ShelfPriceCard : MonoBehaviour
         cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + automaticFrontOffset;
         cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
-        cardCollider.size = new Vector3(cardSize.x, cardSize.y, 2f);
         cardCollider.isTrigger = true;
+        ApplyCardLayout();
 
         Canvas canvas = cardRoot.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
@@ -129,7 +141,23 @@ public class ShelfPriceCard : MonoBehaviour
         nameText = MakeText(panel.transform, "Product", 22, new Vector2(96f, -10f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
         countText = MakeText(panel.transform, "Count: 0", 18, new Vector2(96f, -42f), new Vector2(194f, 24f), TextAlignmentOptions.Left);
         priceText = MakeText(panel.transform, "$0.00", 23, new Vector2(96f, -70f), new Vector2(194f, 28f), TextAlignmentOptions.Left);
-        cardRoot.SetActive(false);
+        cardRoot.SetActive(!Application.isPlaying && showEditorPreviewWhenEmpty);
+    }
+
+    private void ApplyCardLayout()
+    {
+        if (cardRoot == null) return;
+        Vector3 frontDirection = zone != null ? zone.CustomerStandPosition - transform.position : transform.forward;
+        frontDirection.y = 0f;
+        if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
+        Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
+        cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + localFront * cardLocalPosition.z;
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
+        cardRoot.transform.localScale = Vector3.one * cardWorldScale;
+        RectTransform rect = cardRoot.GetComponent<RectTransform>();
+        if (rect != null) rect.sizeDelta = cardSize;
+        BoxCollider box = cardRoot.GetComponent<BoxCollider>();
+        if (box != null) box.size = new Vector3(cardSize.x, cardSize.y, 2f);
     }
 
     private void Refresh(ShelfZone changedZone)
@@ -138,18 +166,26 @@ public class ShelfPriceCard : MonoBehaviour
         ProductData data = zone.StoredProductData;
         int count = zone.ProductCount;
         shownData = count > 0 ? data : null;
-        bool visible = count > 0 && data != null;
-        cardRoot.SetActive(visible);
-        if (!visible) return;
+        bool hasProduct = count > 0 && data != null;
+        bool showEmptyPreview = Application.isPlaying ? showInPlayModeWhenEmpty : showEditorPreviewWhenEmpty;
+        cardRoot.SetActive(hasProduct || showEmptyPreview);
+        if (!hasProduct)
+        {
+            iconImage.enabled = false;
+            nameText.text = "Empty Shelf";
+            countText.text = "On shelf: 0";
+            priceText.text = "Price: --";
+            return;
+        }
 
         iconImage.sprite = data.productIcon;
         iconImage.enabled = data.productIcon != null;
         nameText.text = data.productName;
-        countText.text = "على الرف: " + count;
+        countText.text = "On shelf: " + count;
         float sell = ProductDatabase.Instance != null
             ? ProductDatabase.Instance.GetSellPrice(data.productId)
             : data.buyPrice;
-        priceText.text = "السعر: " + sell.ToString("0.00");
+        priceText.text = "Price: $" + sell.ToString("0.00");
     }
 
     private void OnPricingChanged(string productId)
