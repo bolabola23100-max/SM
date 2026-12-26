@@ -534,7 +534,8 @@ public class CustomerSystem : MonoBehaviour
         }
         customerStations[customer] = q;
         if (q.line.Contains(customer)) return true;
-        if (q.waiters.Contains(customer)) return false;
+        if (q.waiters.Contains(customer) && q.line.Count >= maxCheckoutQueue) return false;
+        q.waiters.Remove(customer);
         if (q.line.Count >= maxCheckoutQueue)
         {
             q.waiters.Add(customer);
