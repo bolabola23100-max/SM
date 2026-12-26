@@ -143,7 +143,6 @@ public class WorkerStockerAI : MonoBehaviour
                 // Use the ONE shared standing point assigned to the whole shelf unit.
                 // Do not navigate to shelf.transform.position: that is usually inside/alongside the shelf.
                 Vector3 standingPosition = shelf.EmployeeStockingPosition;
-                Quaternion standingRotation = shelf.EmployeeStockingRotation;
                 if (!NavMesh.SamplePosition(standingPosition, out NavMeshHit shelfHit, 1.5f, agent.areaMask))
                 {
                     Debug.LogWarning("[WorkerStockerAI] Shared stocking point is not reachable on the NavMesh for shelf: " +
@@ -163,9 +162,9 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                // Face exactly as configured by the shared point's blue forward arrow.
+                // Face the shelf from the shared standing point, regardless of the point's rotation.
                 agent.updateRotation = false;
-                Vector3 flatForward = standingRotation * Vector3.forward;
+                Vector3 flatForward = shelf.transform.position - standingPosition;
                 flatForward.y = 0f;
                 if (flatForward.sqrMagnitude > 0.001f)
                     transform.rotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
@@ -276,6 +275,16 @@ public class WorkerStockerAI : MonoBehaviour
     {
         if (carton == null || heldCarton != null || reservedCarton != carton) return false;
 
+        // Cache the carton half-depth once, using its BoxCollider local size and world scale.
+        BoxCollider boxCollider = carton.GetComponent<BoxCollider>();
+        if (boxCollider == null)
+            boxCollider = carton.GetComponentInChildren<BoxCollider>(true);
+
+        heldCartonHalfDepth = boxCollider != null
+            ? Mathf.Max(0.05f, boxCollider.size.z * Mathf.Abs(boxCollider.transform.lossyScale.z) * 0.5f)
+            : 0.25f;
+        hasHeldCartonHalfDepth = true;
+
         Transform hand = GetCarryAnchor(carton);
         Rigidbody body = carton.GetComponent<Rigidbody>();
 
@@ -312,12 +321,24 @@ public class WorkerStockerAI : MonoBehaviour
         return true;
     }
 
+    private float heldCartonHalfDepth = 0.25f;
+    private bool hasHeldCartonHalfDepth;
+
     private Transform GetCarryAnchor(ProductBox carton)
-{
- if(carryAnchor==null){GameObject go=new GameObject("CarryAnchor");carryAnchor=go.transform;carryAnchor.SetParent(transform,false);}
- float halfDepth=.25f;if(carton!=null){Collider[] cs=carton.GetComponentsInChildren<Collider>(true);Bounds b=new Bounds(carton.transform.position,Vector3.one*.1f);bool found=false;foreach(Collider c in cs){if(c==null)continue;if(!found){b=c.bounds;found=true;}else b.Encapsulate(c.bounds);}if(found)halfDepth=Mathf.Max(.05f,b.extents.z);}
- carryAnchor.SetPositionAndRotation(transform.position+Vector3.up*carryHeight+transform.forward*(halfDepth+carryForwardOffset),transform.rotation*Quaternion.Euler(carryRotation));return carryAnchor;
-}
+    {
+        if (carryAnchor == null)
+        {
+            GameObject go = new GameObject("CarryAnchor");
+            carryAnchor = go.transform;
+            carryAnchor.SetParent(transform, false);
+        }
+
+        float halfDepth = hasHeldCartonHalfDepth ? heldCartonHalfDepth : 0.25f;
+        carryAnchor.SetPositionAndRotation(
+            transform.position + Vector3.up * carryHeight + transform.forward * (halfDepth + carryForwardOffset),
+            transform.rotation * Quaternion.Euler(carryRotation));
+        return carryAnchor;
+    }
 private void SetCartonHeldPhysics(ProductBox carton)
 {
  if(carton==null)return;Rigidbody b=carton.GetComponent<Rigidbody>();if(b!=null){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;b.isKinematic=true;b.useGravity=false;b.detectCollisions=false;b.interpolation=RigidbodyInterpolation.None;}
@@ -614,7 +635,7 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
 {
  ProductBox carton=heldCarton;if(carton==null)return;
  carton.transform.SetParent(originalParent,false);carton.transform.localPosition=originalLocalPosition;carton.transform.localRotation=originalLocalRotation;carton.transform.localScale=originalLocalScale;
- RestoreCartonPhysics(carton);heldCarton=null;
+ RestoreCartonPhysics(carton);heldCarton=null;hasHeldCartonHalfDepth=false;heldCartonHalfDepth=0.25f;
 }
 
     private void ReleaseReservation(ProductBox carton)
