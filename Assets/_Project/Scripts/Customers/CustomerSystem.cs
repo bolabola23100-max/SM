@@ -175,6 +175,7 @@ public class CustomerSystem : MonoBehaviour
     private float spawnTimer = 3f;
     private int maxInsideCustomers = 2;
     private int pendingEntries;
+    private bool useStreetPedestrians;
     public int MaxInsideCustomers => maxInsideCustomers;
     private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
@@ -255,12 +256,11 @@ public class CustomerSystem : MonoBehaviour
             enabled = false;
             return;
         }
-        if (streetWaypoints.Count < 2)
-        {
-            Debug.LogError("[CustomerSystem] Assign at least two Street Waypoints on the street NavMesh.", this);
-            enabled = false;
-            return;
-        }
+        // Street waypoints are optional for compatibility with scenes created before
+        // the pedestrian system was added. Missing waypoints must not disable all customers.
+        useStreetPedestrians = streetWaypoints.Count >= 2;
+        if (!useStreetPedestrians)
+            Debug.LogWarning("[CustomerSystem] No Street Waypoints assigned. Using direct customer spawning until at least two street waypoints are assigned.", this);
 
         // Register-specific ScannerPoint and CustommerQueuePint anchors are registered
         // by each CheckoutStation's CheckoutManager during Start.
@@ -271,7 +271,15 @@ public class CustomerSystem : MonoBehaviour
 
         LevelProgressionManager levelManager = LevelProgressionManager.Instance;
         if (levelManager != null) levelManager.LevelUp += HandleLevelUp;
-        InitializeStreetPedestrians();
+        if (useStreetPedestrians)
+        {
+            InitializeStreetPedestrians();
+            // If the waypoints are not close to a baked NavMesh, keep the shop usable
+            // by falling back to the configured customer spawn points.
+            useStreetPedestrians = streetPedestrians.Count > 0;
+            if (!useStreetPedestrians)
+                Debug.LogWarning("[CustomerSystem] No street pedestrians could be placed on the NavMesh. Falling back to direct customer spawning.", this);
+        }
         RefreshInsideCapacity();
         spawnTimer = GetNextEntryDelay();
     }
@@ -316,7 +324,10 @@ public class CustomerSystem : MonoBehaviour
         spawnTimer -= Time.deltaTime;
         if (spawnTimer <= 0f && customers.Count + pendingEntries < maxInsideCustomers)
         {
-            ConvertStreetPedestrianToCustomer();
+            if (useStreetPedestrians)
+                ConvertStreetPedestrianToCustomer();
+            else
+                SpawnCustomer();
             spawnTimer = GetNextEntryDelay();
         }
     }
@@ -458,8 +469,16 @@ public class CustomerSystem : MonoBehaviour
     {
         if (customer == null) return;
         RemoveCustomer(customer);
-        customer.enabled = false;
 
+        // Without a valid street route, remove the finished shopper instead of
+        // attaching a pedestrian that has nowhere to walk.
+        if (!useStreetPedestrians)
+        {
+            Destroy(customer.gameObject);
+            return;
+        }
+
+        customer.enabled = false;
         StreetPedestrian pedestrian = customer.GetComponent<StreetPedestrian>();
         if (pedestrian == null) pedestrian = customer.gameObject.AddComponent<StreetPedestrian>();
         pedestrian.Initialize(this, streetWaypoints, streetMoveSpeed, streetArrivalDistance, streetWaypointSampleRadius);
