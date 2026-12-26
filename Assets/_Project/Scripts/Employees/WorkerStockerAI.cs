@@ -838,6 +838,24 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
 
         carton.transform.SetParent(null, true);
         carton.transform.SetPositionAndRotation(dropPosition, dropRotation);
+
+        // The worker's NavMesh position is at floor level, while a carton pivot
+        // may be centred. Lift the carton so the bottom of its collider rests on
+        // the actual floor instead of allowing half of it to sink below it.
+        BoxCollider cartonBox = carton.GetComponent<BoxCollider>();
+        if (cartonBox != null)
+        {
+            float pivotToBottom = carton.transform.position.y - cartonBox.bounds.min.y;
+            Vector3 rayOrigin = dropPosition + Vector3.up * 2f;
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit floorHit, 5f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                Vector3 groundedPosition = carton.transform.position;
+                groundedPosition.y = floorHit.point.y + pivotToBottom + 0.01f;
+                carton.transform.position = groundedPosition;
+            }
+        }
+
         RestoreCartonPhysics(carton);
         heldCarton = null;
         hasHeldCartonHalfDepth = false;
