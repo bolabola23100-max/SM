@@ -45,8 +45,8 @@ public class ShelfPriceEditorUI : MonoBehaviour
         productName.text = data.productName;
         productImage.sprite = data.productIcon;
         productImage.enabled = data.productIcon != null;
-        buyPriceText.text = "سعر الشراء: " + data.buyPrice.ToString("0.00");
-        marketPriceText.text = "سعر السوق: " + data.marketPrice.ToString("0.00");
+        buyPriceText.text = "Cost: " + data.buyPrice.ToString("0.00");
+        marketPriceText.text = "Market price: " + data.marketPrice.ToString("0.00");
         priceInput.SetTextWithoutNotify(basePrice.ToString("0.00", CultureInfo.InvariantCulture));
         UpdatePreview();
         canvas.gameObject.SetActive(true);
@@ -85,7 +85,7 @@ public class ShelfPriceEditorUI : MonoBehaviour
         productName = Text(panel.transform,"Product",30,new Vector2(0,-190),new Vector2(580,55),TextAlignmentOptions.Center);
         buyPriceText = Text(panel.transform,"Buy",22,new Vector2(20,-260),new Vector2(560,42),TextAlignmentOptions.Left);
         marketPriceText = Text(panel.transform,"Market",22,new Vector2(20,-310),new Vector2(560,42),TextAlignmentOptions.Left);
-        Text(panel.transform,"سعر البيع قبل الخصم",22,new Vector2(20,-365),new Vector2(560,38),TextAlignmentOptions.Left);
+        Text(panel.transform,"Selling price",22,new Vector2(20,-365),new Vector2(560,38),TextAlignmentOptions.Left);
 
         GameObject inputObject=Create("PriceInput",panel.transform,typeof(Image),typeof(TMP_InputField));
         RectTransform inputRect=inputObject.GetComponent<RectTransform>();
@@ -100,13 +100,13 @@ public class ShelfPriceEditorUI : MonoBehaviour
         priceInput.contentType=TMP_InputField.ContentType.DecimalNumber;
         priceInput.onValueChanged.AddListener(_=>UpdatePreview());
 
-        discountedPriceText=Text(panel.transform,"بعد الخصم: 0.00",22,new Vector2(20,-490),new Vector2(560,42),TextAlignmentOptions.Left);
-        profitText=Text(panel.transform,"المكسب: 0.00",23,new Vector2(20,-540),new Vector2(560,45),TextAlignmentOptions.Left);
+        discountedPriceText=Text(panel.transform,"After discount: 0.00",22,new Vector2(20,-490),new Vector2(560,42),TextAlignmentOptions.Left);
+        profitText=Text(panel.transform,"Profit: 0.00",23,new Vector2(20,-540),new Vector2(560,45),TextAlignmentOptions.Left);
         warningText=Text(panel.transform,"",19,new Vector2(20,-590),new Vector2(560,54),TextAlignmentOptions.Left);
 
-        Button save=BuildButton(panel.transform,"حفظ",new Vector2(-145,-680),new Vector2(250,68));
+        Button save=BuildButton(panel.transform,"Save",new Vector2(-145,-680),new Vector2(250,68));
         save.onClick.AddListener(Save);
-        Button cancel=BuildButton(panel.transform,"إلغاء",new Vector2(145,-680),new Vector2(250,68));
+        Button cancel=BuildButton(panel.transform,"Cancel",new Vector2(145,-680),new Vector2(250,68));
         cancel.onClick.AddListener(Close);
         canvasGo.SetActive(false);
     }
@@ -116,29 +116,29 @@ public class ShelfPriceEditorUI : MonoBehaviour
         if(currentData==null||priceInput==null)return;
         if(!decimal.TryParse(priceInput.text,NumberStyles.Number,CultureInfo.InvariantCulture,out decimal entered))
         {
-            discountedPriceText.text="بعد الخصم: —";profitText.text="أدخل سعرًا صحيحًا";warningText.text="";return;
+            discountedPriceText.text="After discount: —";profitText.text="Enter a valid price";warningText.text="";return;
         }
         decimal discount=ProductDatabase.Instance!=null
             ? (decimal)ProductDatabase.Instance.GetDiscountPercent(currentData.productId) : 0m;
         decimal effective=entered*(1m-Math.Min(100m,Math.Max(0m,discount))/100m);
         decimal profit=effective-(decimal)currentData.buyPrice;
-        discountedPriceText.text="السعر بعد الخصم: "+effective.ToString("0.00",CultureInfo.InvariantCulture);
+        discountedPriceText.text="After discount: "+effective.ToString("0.00",CultureInfo.InvariantCulture);
         profitText.text=profit>=0m
-            ?"المكسب في القطعة: "+profit.ToString("0.00",CultureInfo.InvariantCulture)
-            :"خسارة: "+Math.Abs(profit).ToString("0.00",CultureInfo.InvariantCulture);
+            ?"Profit per item: "+profit.ToString("0.00",CultureInfo.InvariantCulture)
+            :"Loss: "+Math.Abs(profit).ToString("0.00",CultureInfo.InvariantCulture);
         profitText.color=profit>=0m?new Color(.2f,.9f,.35f):new Color(1f,.25f,.25f);
         warningText.text=effective>(decimal)currentData.marketPrice
-            ?"تحذير: السعر أعلى من سعر السوق؛ الزبائن ممكن متشتريش."
-            :(discount>0m?"الخصم الحالي: "+discount.ToString("0.#",CultureInfo.InvariantCulture)+"%":"");
+            ?"Warning: The price is above the market price. Customers may refuse to buy."
+            :(discount>0m?"Current discount: "+discount.ToString("0.#",CultureInfo.InvariantCulture)+"%":"");
         warningText.color=effective>(decimal)currentData.marketPrice?new Color(1f,.72f,.2f):Color.white;
     }
 
     private void Save()
     {
         if(currentData==null||!decimal.TryParse(priceInput.text,NumberStyles.Number,CultureInfo.InvariantCulture,out decimal amount)||amount<0m)
-        { warningText.text="اكتب سعر صحيح أكبر من أو يساوي صفر.";warningText.color=Color.red;return; }
+        { warningText.text="Enter a valid price greater than or equal to zero.";warningText.color=Color.red;return; }
         if(ProductDatabase.Instance==null||!ProductDatabase.Instance.SetSellPrice(currentData.productId,(float)amount))
-        { warningText.text="تعذر حفظ السعر.";warningText.color=Color.red;return; }
+        { warningText.text="Could not save the price.";warningText.color=Color.red;return; }
         Close();
     }
 

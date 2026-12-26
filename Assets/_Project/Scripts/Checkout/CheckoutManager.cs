@@ -203,7 +203,7 @@ public class CheckoutManager : MonoBehaviour
         joystickWasEnabled = mobileJoystick != null && mobileJoystick.enabled;
         touchLookWasEnabled = touchLook != null && touchLook.enabled;
 
-        if (IsReservedByWorker) { SetStatus("الكاشير عليه عامل"); return; }
+        if (IsReservedByWorker) { SetStatus("A worker is using this register"); return; }
         active = true;
         ActiveCheckout = this;
         playerMovement.MovementLocked = true;

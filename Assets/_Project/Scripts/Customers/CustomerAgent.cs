@@ -641,7 +641,7 @@ public class CustomerAgent : MonoBehaviour
         {
             ProductData missing = ProductDatabase.Instance != null
                 ? ProductDatabase.Instance.GetProduct(currentRequestedProductId) : null;
-            ShowSpeech("ملقتش " + (missing != null ? missing.productName : currentRequestedProductId));
+            ShowSpeech("Couldn't find " + (missing != null ? missing.productName : currentRequestedProductId));
             orderProductIds.Remove(currentRequestedProductId);
             currentRequestedProductId = null;
         }
@@ -747,7 +747,7 @@ public class CustomerAgent : MonoBehaviour
                     currentShelf.RegisterProduct(productTransform);
                     orderProductIds.Remove(currentRequestedProductId);
                     currentRequestedProductId = null;
-                    ShowSpeech("غالي!");
+                    ShowSpeech("Too expensive!");
                     return false;
                 }
             }

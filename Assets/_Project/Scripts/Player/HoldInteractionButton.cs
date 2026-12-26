@@ -205,7 +205,7 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
         {
             if (aimedStation.IsReservedByWorker)
             {
-                ShowInteractionMessage("الكاشير عليه عامل");
+                ShowInteractionMessage("A worker is using this register");
                 return;
             }
             aimedStation.TryInteract();

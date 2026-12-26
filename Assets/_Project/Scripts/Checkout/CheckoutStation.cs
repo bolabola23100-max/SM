@@ -137,7 +137,7 @@ public class CheckoutStation : MonoBehaviour
     public bool TryInteract()
     {
         ResolveReferences();
-        if (IsReservedByWorker) { Debug.LogWarning("الكاشير عليه عامل", this); return false; }
+        if (IsReservedByWorker) { Debug.LogWarning("A worker is using this register", this); return false; }
         if (checkoutManager == null || checkoutManager.IsActive || CheckoutManager.ActiveCheckout != null || !IsAimedAtThisStation()) return false;
 
         checkoutManager.EnterCheckout();

@@ -81,7 +81,7 @@ public class ShelfPriceCard : MonoBehaviour
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
         cardRoot.transform.localPosition = localFront * 0.18f + Vector3.up * 0.45f;
-        cardRoot.transform.localRotation = Quaternion.identity;
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
         cardCollider.size = new Vector3(300f, 110f, 2f);
         cardCollider.isTrigger = true;
