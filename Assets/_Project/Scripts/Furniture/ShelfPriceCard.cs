@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 /// <summary>Small world-space price card attached to an individual ShelfZone.</summary>
 [DisallowMultipleComponent]
+[ExecuteAlways]
 public class ShelfPriceCard : MonoBehaviour
 {
     private ShelfZone zone;
@@ -46,13 +47,19 @@ public class ShelfPriceCard : MonoBehaviour
     private void OnEnable()
     {
         if (zone == null) zone = GetComponent<ShelfZone>();
-        if (zone != null) zone.ContentsChanged += Refresh;
-        if (ProductDatabase.Instance != null) ProductDatabase.Instance.PricingChanged += OnPricingChanged;
+        // Build the card in Edit Mode so it is visible without entering Play Mode.
+        if (zone != null && cardRoot == null) BuildCard();
+        if (Application.isPlaying)
+        {
+            if (zone != null) zone.ContentsChanged += Refresh;
+            if (ProductDatabase.Instance != null) ProductDatabase.Instance.PricingChanged += OnPricingChanged;
+        }
         Refresh(zone);
     }
 
     private void OnDisable()
     {
+        if (!Application.isPlaying) return;
         if (zone != null) zone.ContentsChanged -= Refresh;
         if (ProductDatabase.Instance != null) ProductDatabase.Instance.PricingChanged -= OnPricingChanged;
     }
@@ -65,6 +72,7 @@ public class ShelfPriceCard : MonoBehaviour
 
     private void Update()
     {
+        if (!Application.isPlaying) return;
         if (cardRoot == null || !cardRoot.activeInHierarchy || shownData == null) return;
         if (ShelfPriceEditorUI.IsOpen) return;
         if (playerCamera == null) playerCamera = Camera.main;
