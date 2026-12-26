@@ -35,7 +35,10 @@ public class CheckoutStation : MonoBehaviour
 
     private void Awake()
     {
-        if (checkoutManager == null) checkoutManager = GetComponent<CheckoutManager>();
+        if (checkoutManager == null || checkoutManager.transform != transform)
+            checkoutManager = GetComponent<CheckoutManager>();
+        if (checkoutManager == null)
+            checkoutManager = gameObject.AddComponent<CheckoutManager>();
         checkoutPoint = ResolveChild(checkoutPoint, "CheckoutPoint");
         scannerPoint = ResolveChild(scannerPoint, "ScannerPoint");
         baggingPoint = ResolveChild(baggingPoint, "BaggingPoint");
