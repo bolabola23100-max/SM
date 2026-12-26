@@ -110,9 +110,12 @@ public class ShelfPriceCard : MonoBehaviour
         frontDirection.y = 0f;
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
+        Vector3 localUp = transform.InverseTransformDirection(Vector3.up);
+        localFront = Vector3.ProjectOnPlane(localFront, localUp).normalized;
+        if (localFront.sqrMagnitude < 0.001f) localFront = Vector3.forward;
         Vector3 automaticFrontOffset = localFront * cardLocalPosition.z;
         cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + automaticFrontOffset;
-        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up) * Quaternion.Euler(cardLocalRotation);
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront, localUp) * Quaternion.Euler(cardLocalRotation);
         BoxCollider cardCollider = cardRoot.GetComponent<BoxCollider>();
         cardCollider.isTrigger = true;
         ApplyCardLayout();
@@ -161,8 +164,11 @@ public class ShelfPriceCard : MonoBehaviour
         frontDirection.y = 0f;
         if (frontDirection.sqrMagnitude < 0.001f) frontDirection = transform.forward;
         Vector3 localFront = transform.InverseTransformDirection(frontDirection.normalized);
+        Vector3 localUp = transform.InverseTransformDirection(Vector3.up);
+        localFront = Vector3.ProjectOnPlane(localFront, localUp).normalized;
+        if (localFront.sqrMagnitude < 0.001f) localFront = Vector3.forward;
         cardRoot.transform.localPosition = new Vector3(cardLocalPosition.x, cardLocalPosition.y, 0f) + localFront * cardLocalPosition.z;
-        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront.normalized, Vector3.up) * Quaternion.Euler(cardLocalRotation);
+        cardRoot.transform.localRotation = Quaternion.LookRotation(localFront, localUp) * Quaternion.Euler(cardLocalRotation);
         cardRoot.transform.localScale = Vector3.one * cardWorldScale;
         RectTransform rect = cardRoot.GetComponent<RectTransform>();
         if (rect != null) rect.sizeDelta = cardSize;
