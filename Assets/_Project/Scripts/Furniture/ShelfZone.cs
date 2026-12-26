@@ -49,7 +49,11 @@ public class ShelfZone : MonoBehaviour
     {
         get
         {
-            Vector3 direction = transform.position - EmployeeStockingPosition;
+            ShelfStockingPoint sharedPoint = GetComponentInParent<ShelfStockingPoint>();
+            if (sharedPoint != null && sharedPoint.StandingPoint != null)
+                return sharedPoint.StandingPoint.rotation;
+
+            Vector3 direction = transform.position - CustomerStandPosition;
             direction.y = 0f;
             return direction.sqrMagnitude > 0.001f
                 ? Quaternion.LookRotation(direction.normalized)
