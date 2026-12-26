@@ -246,9 +246,7 @@ public class ShelfZone : MonoBehaviour
         float maxX = zone.max.x - worldExtents.x;
         float minZ = zone.min.z + worldExtents.z;
         float maxZ = zone.max.z - worldExtents.z;
-        float minY = zone.min.y + worldExtents.y;
-        float maxY = zone.max.y - worldExtents.y;
-        if (minX > maxX || minZ > maxZ || minY > maxY) return false;
+        if (minX > maxX || minZ > maxZ) return false;
 
         for (int index = startIndex; index < configuredCapacity; index++)
         {
@@ -257,7 +255,7 @@ public class ShelfZone : MonoBehaviour
             int layer = index / (columns * rows);
             Vector3 candidate = new Vector3(
                 columns == 1 ? (minX + maxX) * 0.5f : Mathf.Lerp(minX, maxX, (float)col / (columns - 1)),
-                layers == 1 ? (minY + maxY) * 0.5f : Mathf.Lerp(minY, maxY, (float)layer / (layers - 1)),
+                zone.min.y + worldExtents.y + layer * (worldExtents.y * 2f + 0.015f),
                 rows == 1 ? (minZ + maxZ) * 0.5f : Mathf.Lerp(minZ, maxZ, (float)row / (rows - 1)));
 
             Collider[] overlaps = Physics.OverlapBox(candidate, worldExtents * 0.88f,
