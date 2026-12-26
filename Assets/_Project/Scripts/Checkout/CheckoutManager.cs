@@ -45,7 +45,9 @@ public class CheckoutManager : MonoBehaviour
     private bool paymentBelongsToCustomer;
     private CheckoutPaymentUI paymentUI;
     public bool HasPendingPayment => paymentPending;
-    public Transform PaymentScreenPoint => checkoutScreenPoint;
+    public Transform PaymentScreenPoint => checkoutScreenPoint != null
+        ? checkoutScreenPoint
+        : (computerInteraction != null ? computerInteraction.screenSurface : null);
     public Camera PaymentCamera => playerCamera;
 
     private readonly Dictionary<ProductItem, ScannedProduct> scannedProducts = new Dictionary<ProductItem, ScannedProduct>();
