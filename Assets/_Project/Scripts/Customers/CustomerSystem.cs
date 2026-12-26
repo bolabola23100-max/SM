@@ -594,19 +594,33 @@ public class CustomerSystem : MonoBehaviour
     }
 
     public bool IsFrontCustomerProduct(ProductItem item) { return FindQueueForProduct(item) != null; }
-
-    public void NotifyProductScanned(ProductItem product)
+    public bool IsFrontCustomerProduct(ProductItem item, CheckoutManager manager)
     {
-        StationQueue q = FindQueueForProduct(product);
+        StationQueue q = stationQueues.Find(x => x.manager == manager);
+        return q != null && q.line.Count > 0 && q.line[0] != null &&
+               q.line[0].IsWaitingAtScanner && q.line[0].ConveyorProducts.Contains(item);
+    }
+
+    public void NotifyProductScanned(ProductItem product) { NotifyProductScanned(product, null); }
+    public void NotifyProductScanned(ProductItem product, CheckoutManager manager)
+    {
+        StationQueue q = manager != null ? stationQueues.Find(x => x.manager == manager) : FindQueueForProduct(product);
+        if (q != null && (q.line.Count == 0 || q.line[0] == null || !q.line[0].ConveyorProducts.Contains(product))) q = null;
         if (q == null) return;
         CustomerAgent front = q.line[0];
         if (front != null) front.OnProductScanned(product);
     }
 
     public bool AreAllFrontCustomerProductsScanned(ICollection<ProductItem> scannedItems)
+        => AreAllFrontCustomerProductsScanned(scannedItems, null);
+
+    public bool AreAllFrontCustomerProductsScanned(ICollection<ProductItem> scannedItems, CheckoutManager manager)
     {
         if (scannedItems == null) return false;
-        foreach (StationQueue q in stationQueues)
+        IEnumerable<StationQueue> queues = manager != null
+            ? stationQueues.Where(x => x.manager == manager)
+            : stationQueues;
+        foreach (StationQueue q in queues)
         {
             if (q.line.Count == 0) continue;
             CustomerAgent front = q.line[0];
@@ -624,9 +638,15 @@ public class CustomerSystem : MonoBehaviour
     }
 
     public void NotifySaleCompleted(bool frontCustomerProductsWereScanned)
+        => NotifySaleCompleted(frontCustomerProductsWereScanned, null);
+
+    public void NotifySaleCompleted(bool frontCustomerProductsWereScanned, CheckoutManager manager)
     {
         if (!frontCustomerProductsWereScanned) return;
-        foreach (StationQueue q in stationQueues)
+        IEnumerable<StationQueue> queues = manager != null
+            ? stationQueues.Where(x => x.manager == manager)
+            : stationQueues;
+        foreach (StationQueue q in queues)
         {
             if (q.line.Count == 0) continue;
             CustomerAgent front = q.line[0];
