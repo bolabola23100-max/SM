@@ -12,15 +12,15 @@ public class WorkerCashierAI : MonoBehaviour
     private WorkerController workerController;
     private CheckoutManager checkout;
     private bool working;
-    private static WorkerCashierAI activeCashier;
+    private CheckoutStation assignedStation;
 
-    public void Configure(WorkerController controller) { workerController = controller; }
+    public void Configure(WorkerController controller, CheckoutStation station) { workerController = controller; assignedStation = station; }
 
     public void BeginWork()
     {
         if (working) return;
         working = true;
-        checkout = CheckoutManager.Instance;
+        checkout = assignedStation != null ? assignedStation.Manager : null;
         if (checkout == null)
             Debug.LogError("[WorkerCashierAI] CheckoutManager is missing.", this);
         else
@@ -31,14 +31,14 @@ public class WorkerCashierAI : MonoBehaviour
     {
         while (working)
         {
-            if (checkout == null) checkout = CheckoutManager.Instance;
-            if (checkout == null || checkout.IsActive || (activeCashier != null && activeCashier != this) || IsStoreClosed())
+            if (checkout == null && assignedStation != null) checkout = assignedStation.Manager;
+            if (checkout == null || checkout.IsActive || IsStoreClosed())
             {
                 yield return new WaitForSeconds(retryDelay);
                 continue;
             }
 
-            CustomerSystem customers = CustomerSystem.Instance;
+            CustomerSystem customers = checkout.Customers;
             CustomerAgent customer;
             if (customers == null || !customers.TryGetFrontCustomerForEmployee(out customer) ||
                 customer == null || !customer.IsWaitingAtScanner)
@@ -58,7 +58,6 @@ public class WorkerCashierAI : MonoBehaviour
                 continue;
             }
 
-            activeCashier = this;
             for (int i = 0; i < products.Count; i++)
             {
                 if (!working || customer == null || !customer.IsWaitingAtScanner || checkout.IsActive) break;
@@ -75,9 +74,14 @@ public class WorkerCashierAI : MonoBehaviour
             if (working && customer != null && customer.IsWaitingAtScanner && !checkout.IsActive)
                 checkout.CompleteEmployeeSale();
 
-            if (activeCashier == this) activeCashier = null;
             yield return new WaitForSeconds(retryDelay);
         }
+    }
+
+    public void ReleaseAssignedStation()
+    {
+        if (assignedStation != null) assignedStation.ReleaseWorker(this);
+        assignedStation = null; checkout = null; working = false;
     }
 
     private bool IsStoreClosed()
@@ -89,6 +93,6 @@ public class WorkerCashierAI : MonoBehaviour
     private void OnDisable()
     {
         working = false;
-        if (activeCashier == this) activeCashier = null;
+        ReleaseAssignedStation();
     }
 }
