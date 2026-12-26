@@ -64,6 +64,7 @@ public class CustomerAgent : MonoBehaviour
     [Range(1f, 2f)] public float productLiftSpeedMultiplier = 3f;
 
     public int QueueNumber { get; private set; }
+    public void SetCheckoutOwner(CustomerSystem system) { if (system != null) owner = system; }
 
     // Hide the basket immediately when the customer prefab is instantiated,
     // before CustomerSystem calls Initialize or the customer starts moving.
@@ -912,7 +913,7 @@ public class CustomerAgent : MonoBehaviour
 
     private void FaceCashier()
     {
-        CheckoutManager checkout = CheckoutManager.Instance;
+        CheckoutManager checkout = owner != null ? owner.GetComponent<CheckoutManager>() : null;
         if (checkout == null || checkout.cashierStandPoint == null) return;
 
         Vector3 direction = checkout.cashierStandPoint.position - transform.position;
