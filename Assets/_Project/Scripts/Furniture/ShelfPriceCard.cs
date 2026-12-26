@@ -46,8 +46,12 @@ public class ShelfPriceCard : MonoBehaviour
     {
         if (cardRoot != null)
             ApplyCardLayout();
-        if (!Application.isPlaying && cardRoot != null)
-            cardRoot.SetActive(showEditorPreviewWhenEmpty);
+
+        // In Edit Mode, keep the placement preview visible when the shelf is empty.
+        // In Play Mode, visibility is controlled by Refresh and the runtime empty-shelf option.
+        if (zone == null) zone = GetComponent<ShelfZone>();
+        if (cardRoot != null)
+            Refresh(zone);
     }
 
     private void OnEnable()
