@@ -421,7 +421,13 @@ public class CustomerAgent : MonoBehaviour
             }
             else if (state == State.GoingToConveyor)
             {
-                if (PlaceProductOnConveyor())
+                // A customer reassigned after a register was removed may already have
+                // products on the old conveyor. Reposition those products at the new scanner.
+                bool alreadyOnConveyor = conveyorProducts.Exists(product => product != null);
+                if (alreadyOnConveyor)
+                    ArrangeConveyorProducts();
+
+                if (alreadyOnConveyor || PlaceProductOnConveyor())
                 {
                     FaceCashier();
                     state = State.WaitingAtScanner;
