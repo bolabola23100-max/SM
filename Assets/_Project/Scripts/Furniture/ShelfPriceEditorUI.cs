@@ -59,6 +59,7 @@ public class ShelfPriceEditorUI : MonoBehaviour
         if (EventSystem.current == null)
         {
             GameObject eventSystem = new GameObject("ShelfPriceEventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            eventSystem.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
             DontDestroyOnLoad(eventSystem);
         }
 
