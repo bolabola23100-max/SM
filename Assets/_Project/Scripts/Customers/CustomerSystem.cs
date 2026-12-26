@@ -134,9 +134,30 @@ public class CustomerSystem : MonoBehaviour
     [Tooltip("XP removed when a customer leaves without buying anything.")]
     [Min(0)] public int noPurchaseXP = 1;
 
-    [Header("Automatic Customer Flow")]
-    [Min(3f)] public float spawnInterval = 12f;
-    [Range(3, 8)] public int maxCustomers = 6;
+    [Header("Street Pedestrians")]
+    [Tooltip("Exactly this many pooled pedestrians walk outside while the store is open or closed.")]
+    [Min(1)] [SerializeField] private int streetPedestrianCount = 6;
+    [Tooltip("NavMesh waypoints along the public street. Pedestrians walk between these points.")]
+    [SerializeField] private List<Transform> streetWaypoints = new List<Transform>();
+    [Min(0.1f)] [SerializeField] private float streetArrivalDistance = 0.6f;
+    [Min(0.1f)] [SerializeField] private float streetMoveSpeed = 1.25f;
+    [Min(0.1f)] [SerializeField] private float streetWaypointSampleRadius = 2f;
+
+    [Header("Inside Customer Capacity")]
+    [Min(0)] [SerializeField] private int baseInsideCustomers = 2;
+    [Min(1)] [SerializeField] private int levelsPerCapacityIncrease = 3;
+    [Min(0)] [SerializeField] private int capacityIncreasePerLevelMilestone = 1;
+    [Min(0)] [SerializeField] private int capacityPerPurchasedExpansion = 2;
+    [Min(1)] [SerializeField] private int maximumInsideCustomers = 15;
+    [Min(0)] [SerializeField] private int extraCapacityPerStockedShelf = 2;
+
+    [Header("Customer Entry Timing")]
+    [Min(0.1f)] [SerializeField] private float levelOneEntryInterval = 12f;
+    [Min(0.1f)] [SerializeField] private float fastestEntryInterval = 5f;
+    [Min(1)] [SerializeField] private int intervalProgressionLastLevel = 100;
+    [Min(0f)] [SerializeField] private float entryIntervalRandomness = 0.8f;
+
+    [Header("Checkout Queue")]
     [Min(1)] public int maxCheckoutQueue = 3;
     [Min(0.8f)] public float queueSpacing = 1.15f;
     [Tooltip("Runtime scanner fallback offset in front of CheckoutPoint.")]
@@ -148,7 +169,10 @@ public class CustomerSystem : MonoBehaviour
     public Transform ScannerPoint { get; private set; }
 
     private readonly List<CustomerAgent> customers = new List<CustomerAgent>();
+    private readonly List<StreetPedestrian> streetPedestrians = new List<StreetPedestrian>();
     private float spawnTimer = 3f;
+    private int maxInsideCustomers = 2;
+    public int MaxInsideCustomers => maxInsideCustomers;
     private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
     {
@@ -174,7 +198,6 @@ public class CustomerSystem : MonoBehaviour
 
     private void Start()
     {
-        maxCustomers = Mathf.Clamp(maxCustomers, 3, 8);
         maxCheckoutQueue = Mathf.Max(1, maxCheckoutQueue);
 
         legacySpawnPoint = GameObject.Find("CustomerSpawnPoint")?.transform;
@@ -214,6 +237,7 @@ public class CustomerSystem : MonoBehaviour
         RemoveNullEntries(customerSpawnPoints);
         RemoveNullEntries(customerExitPoints);
         RemoveNullEntries(queueWaitingPoints);
+        RemoveNullEntries(streetWaypoints);
 
         if (customerPrefabs.Count == 0 && customerPrefab == null)
         {
@@ -228,6 +252,12 @@ public class CustomerSystem : MonoBehaviour
             enabled = false;
             return;
         }
+        if (streetWaypoints.Count < 2)
+        {
+            Debug.LogError("[CustomerSystem] Assign at least two Street Waypoints on the street NavMesh.", this);
+            enabled = false;
+            return;
+        }
 
         // Register-specific ScannerPoint and CustommerQueuePint anchors are registered
         // by each CheckoutStation's CheckoutManager during Start.
@@ -236,7 +266,11 @@ public class CustomerSystem : MonoBehaviour
         if (dayNightCycle == null)
             Debug.LogError("[CustomerSystem] DayNightCycle is required to control store hours.", this);
 
-        spawnTimer = 2f;
+        LevelProgressionManager levelManager = LevelProgressionManager.Instance;
+        if (levelManager != null) levelManager.LevelUp += HandleLevelUp;
+        InitializeStreetPedestrians();
+        RefreshInsideCapacity();
+        spawnTimer = GetNextEntryDelay();
     }
 
     private static void RemoveNullEntries<T>(List<T> list) where T : Object
@@ -248,17 +282,140 @@ public class CustomerSystem : MonoBehaviour
     private void Update()
     {
         customers.RemoveAll(customer => customer == null);
+        streetPedestrians.RemoveAll(pedestrian => pedestrian == null);
 
-        // New customers enter only while the store is open. Existing customers can finish shopping after closing.
+        // Stocked shelf count can change at runtime, so keep the cap synchronized.
+        RefreshInsideCapacity();
+
+        // Street pedestrians keep walking regardless of store hours. Only conversion
+        // into a shopping customer is gated by the store-open state.
         if (dayNightCycle == null || !dayNightCycle.IsOpen())
             return;
 
         spawnTimer -= Time.deltaTime;
-        if (spawnTimer <= 0f && customers.Count < maxCustomers)
+        if (spawnTimer <= 0f && customers.Count < maxInsideCustomers)
         {
-            SpawnCustomer();
-            spawnTimer = spawnInterval;
+            ConvertStreetPedestrianToCustomer();
+            spawnTimer = GetNextEntryDelay();
         }
+    }
+
+    private void HandleLevelUp(int oldLevel, int newLevel)
+    {
+        RefreshInsideCapacity();
+        spawnTimer = Mathf.Min(spawnTimer, GetNextEntryDelay());
+    }
+
+    public void RefreshInsideCapacity()
+    {
+        int level = LevelProgressionManager.Instance != null
+            ? Mathf.Max(1, LevelProgressionManager.Instance.CurrentLevel) : 1;
+        int milestoneCount = Mathf.Max(0, (level - 1) / Mathf.Max(1, levelsPerCapacityIncrease));
+        int purchasedMarketExpansions = 0;
+        ExpansionManager expansionManager = FindObjectOfType<ExpansionManager>();
+        if (expansionManager != null)
+        {
+            foreach (ExpansionManager.Expansion expansion in expansionManager.Expansions)
+                if (expansion != null &&
+                    expansion.type == ExpansionManager.ExpansionType.Supermarket &&
+                    expansionManager.IsPurchased(expansion))
+                    purchasedMarketExpansions++;
+        }
+
+        int formulaCapacity = baseInsideCustomers
+            + milestoneCount * capacityIncreasePerLevelMilestone
+            + purchasedMarketExpansions * capacityPerPurchasedExpansion;
+        int stockedShelves = 0;
+        foreach (ShelfZone zone in FindObjectsOfType<ShelfZone>())
+            if (zone != null && zone.CustomerAccessible && zone.ProductCount > 0)
+                stockedShelves++;
+
+        int shelfLimitedCapacity = stockedShelves + extraCapacityPerStockedShelf;
+        maxInsideCustomers = Mathf.Clamp(Mathf.Min(formulaCapacity, shelfLimitedCapacity), 0, Mathf.Max(1, maximumInsideCustomers));
+    }
+
+    private float GetNextEntryDelay()
+    {
+        int level = LevelProgressionManager.Instance != null
+            ? Mathf.Max(1, LevelProgressionManager.Instance.CurrentLevel) : 1;
+        float progress = Mathf.Clamp01((float)(level - 1) / Mathf.Max(1, intervalProgressionLastLevel - 1));
+        float interval = Mathf.Lerp(levelOneEntryInterval, fastestEntryInterval, progress);
+        return Mathf.Max(0.1f, interval + Random.Range(-entryIntervalRandomness, entryIntervalRandomness));
+    }
+
+    private void InitializeStreetPedestrians()
+    {
+        int count = Mathf.Max(1, streetPedestrianCount);
+        for (int i = 0; i < count; i++)
+        {
+            GameObject prefab = GetRandomCustomerPrefab();
+            if (prefab == null) continue;
+
+            Transform point = streetWaypoints[Random.Range(0, streetWaypoints.Count)];
+            if (!TrySampleStreetPoint(point.position, out Vector3 position)) continue;
+
+            GameObject body = Instantiate(prefab, position, point.rotation);
+            body.name = "Street Pedestrian";
+            CustomerAgent customer = body.GetComponent<CustomerAgent>();
+            if (customer == null)
+            {
+                Debug.LogError("[CustomerSystem] Street pedestrian prefab is missing CustomerAgent.", body);
+                Destroy(body);
+                continue;
+            }
+
+            customer.enabled = false;
+            StreetPedestrian pedestrian = body.GetComponent<StreetPedestrian>();
+            if (pedestrian == null) pedestrian = body.AddComponent<StreetPedestrian>();
+            pedestrian.Initialize(this, streetWaypoints, streetMoveSpeed, streetArrivalDistance, streetWaypointSampleRadius);
+            streetPedestrians.Add(pedestrian);
+        }
+
+        if (streetPedestrians.Count != count)
+            Debug.LogWarning("[CustomerSystem] Created " + streetPedestrians.Count + " of " + count +
+                " street pedestrians. Check that street waypoints are on the street NavMesh.");
+    }
+
+    private bool TrySampleStreetPoint(Vector3 source, out Vector3 position)
+    {
+        if (NavMesh.SamplePosition(source, out NavMeshHit hit, streetWaypointSampleRadius, NavMesh.AllAreas))
+        {
+            position = hit.position;
+            return true;
+        }
+        position = Vector3.zero;
+        return false;
+    }
+
+    private void ConvertStreetPedestrianToCustomer()
+    {
+        StreetPedestrian pedestrian = streetPedestrians
+            .Where(p => p != null && p.IsAvailable)
+            .OrderBy(p => Random.value)
+            .FirstOrDefault();
+        if (pedestrian == null) return;
+
+        CustomerAgent customer = pedestrian.GetComponent<CustomerAgent>();
+        if (customer == null) return;
+
+        Vector3 entryPosition = customer.transform.position;
+        pedestrian.enabled = false;
+        customer.enabled = true;
+        customers.Add(customer);
+        IgnoreExistingCustomerCollisions(customer);
+        customer.Initialize(this, entryPosition, customerColors[Random.Range(0, customerColors.Length)]);
+    }
+
+    public void ReturnCustomerToStreet(CustomerAgent customer)
+    {
+        if (customer == null) return;
+        RemoveCustomer(customer);
+        customer.enabled = false;
+
+        StreetPedestrian pedestrian = customer.GetComponent<StreetPedestrian>();
+        if (pedestrian == null) pedestrian = customer.gameObject.AddComponent<StreetPedestrian>();
+        pedestrian.Initialize(this, streetWaypoints, streetMoveSpeed, streetArrivalDistance, streetWaypointSampleRadius);
+        pedestrian.enabled = true;
     }
 
     private GameObject GetRandomCustomerPrefab()
@@ -778,6 +935,8 @@ public class CustomerSystem : MonoBehaviour
 
     private void OnDestroy()
     {
+        LevelProgressionManager levelManager = LevelProgressionManager.Instance;
+        if (levelManager != null) levelManager.LevelUp -= HandleLevelUp;
         if (Instance == this) Instance = FindFirstObjectByType<CustomerSystem>();
     }
 }
