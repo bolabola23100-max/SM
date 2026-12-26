@@ -66,6 +66,8 @@ public class StockerEmployee : MonoBehaviour
             yield break;
         }
 
+        ShelfZone currentShelf = null;
+
         while (assignedBox != null && !assignedBox.IsEmpty)
         {
             ShelfZone destination = FindAvailableProductShelf(assignedBox.Data);
@@ -75,6 +77,39 @@ public class StockerEmployee : MonoBehaviour
                 if (TryStoreInWarehouse(assignedBox)) assignedBox = null;
                 else { MarkCartonForRetry(assignedBox); RestoreCartonToGround(cartonObject); }
                 break;
+            }
+
+            // Always approach the shelf from its configured front standing point.
+            if (currentShelf != destination)
+            {
+                Vector3 frontPosition = destination.CustomerStandPosition;
+                Vector3 faceDirection = destination.transform.position - frontPosition;
+                faceDirection.y = 0f;
+                Quaternion faceRotation = faceDirection.sqrMagnitude > 0.001f
+                    ? Quaternion.LookRotation(faceDirection.normalized)
+                    : destination.transform.rotation;
+
+                if (!employee.IsPositionAllowed(frontPosition))
+                {
+                    MarkCartonForRetry(assignedBox);
+                    employee.ReleaseCarried(cartonObject);
+                    RestoreCartonToGround(cartonObject);
+                    assignedBox = null;
+                    break;
+                }
+
+                yield return employee.MoveToWorkPoint(frontPosition, faceRotation);
+
+                if (Vector3.Distance(transform.position, frontPosition) > 1.25f)
+                {
+                    MarkCartonForRetry(assignedBox);
+                    employee.ReleaseCarried(cartonObject);
+                    RestoreCartonToGround(cartonObject);
+                    assignedBox = null;
+                    break;
+                }
+
+                currentShelf = destination;
             }
 
             GameObject productObject = assignedBox.TakeOne(employee.HandPoint.position, assignedBox.Data.productPrefab.transform.rotation);
@@ -158,8 +193,9 @@ public class StockerEmployee : MonoBehaviour
         foreach (ShelfZone zone in zones)
         {
             if (zone == null || zone.ZoneCategory != ShelfZoneCategory.ProductShelf ||
-                zone.IsFull || !zone.CanAcceptData(data) || !employee.IsPositionAllowed(zone.transform.position)) continue;
-            float distance = Vector3.Distance(transform.position, zone.transform.position);
+                zone.IsFull || !zone.CanAcceptData(data) ||
+                !employee.IsPositionAllowed(zone.CustomerStandPosition)) continue;
+            float distance = Vector3.Distance(transform.position, zone.CustomerStandPosition);
             if (distance < bestDistance) { best = zone; bestDistance = distance; }
         }
         return best;
