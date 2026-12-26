@@ -168,12 +168,7 @@ public class CheckoutManager : MonoBehaviour
         {
 
         }
-        if (exitButton == null)
-        {
-            GameObject buttonObject = GameObject.Find("ExitCheckoutButton");
-            if (!buttonObject) buttonObject = GameObject.Find("CheckoutExitButton");
-            if (buttonObject) exitButton = buttonObject;
-        }
+        // Exit button is assigned on the primary CheckoutManager and shared by all stations.
     }
 
     void Update()
