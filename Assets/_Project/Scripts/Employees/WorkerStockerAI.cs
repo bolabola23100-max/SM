@@ -15,8 +15,10 @@ public class WorkerStockerAI : MonoBehaviour
     [SerializeField] private bool useWarehouseWhenStoreIsFull = true;
 
     [Header("Carrying")]
-    [SerializeField] private Vector3 cartonHandOffset = Vector3.zero;
-    [SerializeField] private Vector3 cartonHandRotation = Vector3.zero;
+    [SerializeField] private Transform carryAnchor;
+    [SerializeField, Min(0f)] private float carryHeight = 1.15f;
+    [SerializeField, Min(0f)] private float carryForwardOffset = 0.25f;
+    [SerializeField] private Vector3 carryRotation = Vector3.zero;
     [SerializeField, Min(0.05f)] private float productPlaceDuration = 0.22f;
     [SerializeField, Min(0.1f)] private float movementTimeout = 45f;
 
@@ -36,6 +38,9 @@ public class WorkerStockerAI : MonoBehaviour
     private bool originalWasKinematic;
     private bool originalUseGravity;
     private bool originalDetectCollisions;
+    private RigidbodyInterpolation originalInterpolation;
+    private Collider[] originalCartonColliders;
+    private bool[] originalColliderEnabled;
 
     public void Configure(WorkerController controller) { workerController = controller; }
 
@@ -154,7 +159,7 @@ public class WorkerStockerAI : MonoBehaviour
 
                 // Re-check capacity after the worker arrives; another worker may have filled the shelf.
                 if (shelf == null || shelf.IsFull || !shelf.CanAcceptData(carton.Data) ||
-                    !shelf.TryGetEmployeeStockingPosition(carton.Data, out Vector3 placePosition))
+                    carton.Data == null || shelf.ProductCount >= carton.Data.ShelfLimit)
                 {
                     Debug.LogWarning("[WorkerStockerAI] Shelf rejected placement for " +
                         (carton.Data != null ? carton.Data.productName : "NULL") +
@@ -163,7 +168,7 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                Transform hand = GetHandPoint();
+                Transform hand = GetCarryAnchor(carton);
                 GameObject productObject = carton.TakeOne(hand.position, hand.rotation);
                 if (productObject == null)
                 {
@@ -171,11 +176,12 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                Quaternion productRotation = shelf.transform.rotation * Quaternion.Euler(carton.Data.rotation);
-                productObject.transform.SetPositionAndRotation(hand.position, productRotation);
+                productObject.transform.SetPositionAndRotation(hand.position, hand.rotation);
                 ProductItem spawnedItem = productObject.GetComponent<ProductItem>();
                 if (spawnedItem == null) spawnedItem = productObject.AddComponent<ProductItem>();
                 spawnedItem.SetData(carton.Data);
+                productObject.tag = "Product";
+                if (!shelf.TryGetNextProductPlacement(carton.Data, productObject.transform, 0.015f, out Vector3 placePosition, out Quaternion productRotation)) { carton.GiveBack(productObject); storedInWarehouse = TryStoreInWarehouse(carton); break; }
                 yield return MoveProductToShelf(productObject.transform, placePosition, productRotation);
 
                 if (!working)
@@ -197,6 +203,7 @@ public class WorkerStockerAI : MonoBehaviour
                     body.useGravity = false;
                 }
 
+                productObject.transform.SetParent(shelf.transform, true);
                 if (shelf == null || !shelf.RegisterProduct(productObject.transform))
                 {
                     if (carton != null) carton.GiveBack(productObject);
@@ -256,7 +263,7 @@ public class WorkerStockerAI : MonoBehaviour
     {
         if (carton == null || heldCarton != null || reservedCarton != carton) return false;
 
-        Transform hand = GetHandPoint();
+        Transform hand = GetCarryAnchor(carton);
         Rigidbody body = carton.GetComponent<Rigidbody>();
 
         originalParent = carton.transform.parent;
@@ -269,39 +276,52 @@ public class WorkerStockerAI : MonoBehaviour
             originalWasKinematic = body.isKinematic;
             originalUseGravity = body.useGravity;
             originalDetectCollisions = body.detectCollisions;
+            originalInterpolation = body.interpolation;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.isKinematic = true;
             body.useGravity = false;
             body.detectCollisions = false;
+            body.interpolation = RigidbodyInterpolation.None;
         }
+        originalCartonColliders = carton.GetComponentsInChildren<Collider>(true);
+        originalColliderEnabled = new bool[originalCartonColliders.Length];
+        for (int i=0;i<originalCartonColliders.Length;i++){originalColliderEnabled[i]=originalCartonColliders[i]!=null&&originalCartonColliders[i].enabled;if(originalCartonColliders[i]!=null)originalCartonColliders[i].enabled=false;}
 
         // Keep the carton at its original world size. SetParent(hand, false) inherited
         // the worker/hand scale and made the carton shrink or grow.
         // SetParent(..., true) preserves the carton world scale. Do not calculate
         // localScale from lossyScale: that can distort the carton under scaled hands.
         carton.transform.SetParent(hand, true);
-        // Use a stable local hand pose so the carton follows the animated hand bone
-        // on every frame instead of being left at the one-time pickup world position.
-        carton.transform.localPosition = cartonHandOffset;
-        carton.transform.localRotation = Quaternion.Euler(cartonHandRotation);
+        carton.transform.SetPositionAndRotation(hand.position, hand.rotation);
 
         heldCarton = carton;
         return true;
     }
 
-    private Transform GetHandPoint()
-    {
-        if (workerController != null && workerController.HandPoint != null)
-            return workerController.HandPoint;
-        return transform;
-    }
+    private Transform GetCarryAnchor(ProductBox carton)
+{
+ if(carryAnchor==null){GameObject go=new GameObject("CarryAnchor");carryAnchor=go.transform;carryAnchor.SetParent(transform,false);}
+ float halfDepth=.25f;if(carton!=null){Collider[] cs=carton.GetComponentsInChildren<Collider>(true);Bounds b=new Bounds(carton.transform.position,Vector3.one*.1f);bool found=false;foreach(Collider c in cs){if(c==null)continue;if(!found){b=c.bounds;found=true;}else b.Encapsulate(c.bounds);}if(found)halfDepth=Mathf.Max(.05f,b.extents.z);}
+ carryAnchor.SetPositionAndRotation(transform.position+Vector3.up*carryHeight+transform.forward*(halfDepth+carryForwardOffset),transform.rotation*Quaternion.Euler(carryRotation));return carryAnchor;
+}
+private void SetCartonHeldPhysics(ProductBox carton)
+{
+ if(carton==null)return;Rigidbody b=carton.GetComponent<Rigidbody>();if(b!=null){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;b.isKinematic=true;b.useGravity=false;b.detectCollisions=false;b.interpolation=RigidbodyInterpolation.None;}
+ foreach(Collider c in carton.GetComponentsInChildren<Collider>(true))if(c!=null)c.enabled=false;
+}
+private void RestoreCartonPhysics(ProductBox carton)
+{
+ if(carton==null)return;Rigidbody b=carton.GetComponent<Rigidbody>();if(b!=null){b.isKinematic=originalWasKinematic;b.useGravity=originalUseGravity;b.detectCollisions=originalDetectCollisions;b.interpolation=originalInterpolation;if(!b.isKinematic){b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;}}
+ if(originalCartonColliders!=null)for(int i=0;i<originalCartonColliders.Length;i++)if(originalCartonColliders[i]!=null)originalCartonColliders[i].enabled=originalColliderEnabled!=null&&i<originalColliderEnabled.Length&&originalColliderEnabled[i];
+ originalCartonColliders=null;originalColliderEnabled=null;
+}
 
     private IEnumerator ThrowCartonIntoBin(ProductBox carton, TrashBin bin)
     {
         if (carton == null || bin == null) yield break;
 
-        Transform hand = GetHandPoint();
+        Transform hand = GetCarryAnchor(carton);
         Vector3 start = carton.transform.position;
         Vector3 end = bin.GetDropPoint();
         Quaternion startRotation = carton.transform.rotation;
@@ -318,6 +338,7 @@ public class WorkerStockerAI : MonoBehaviour
             body.isKinematic = true;
             body.useGravity = false;
             body.detectCollisions = false;
+            body.interpolation = RigidbodyInterpolation.None;
         }
 
         heldCarton = null;
@@ -333,8 +354,7 @@ public class WorkerStockerAI : MonoBehaviour
             yield return null;
         }
 
-        if (carton != null)
-            bin.Discard(carton);
+        if (carton != null) { RestoreCartonPhysics(carton); bin.Discard(carton); }
     }
 
     private IEnumerator MoveProductToShelf(Transform product, Vector3 targetPosition, Quaternion targetRotation)
@@ -441,7 +461,8 @@ public class WorkerStockerAI : MonoBehaviour
                     BoxCollider zone = shelf.GetComponent<BoxCollider>();
                     bool categoryMatch = shelf.AcceptedCategory == box.Data.category;
                     bool accepts = shelf.CanAcceptData(box.Data);
-                    bool hasPosition = shelf.TryGetEmployeeStockingPosition(box.Data, out Vector3 testPosition);
+                    bool hasPosition = shelf.CanAcceptData(box.Data) && !shelf.IsFull && shelf.ProductCount < box.Data.ShelfLimit;
+                    Vector3 testPosition = shelf.transform.position;
                     details.Append("{").Append(shelf.name)
                         .Append(", type=").Append(shelf.ZoneCategory)
                         .Append(", accepts=").Append(shelf.AcceptedCategory)
@@ -520,7 +541,7 @@ public class WorkerStockerAI : MonoBehaviour
                 shelf.IsFull || !shelf.CanAcceptData(data))
                 continue;
 
-            if (!shelf.TryGetEmployeeStockingPosition(data, out Vector3 ignored))
+            if (shelf.ProductCount >= data.ShelfLimit)
                 continue;
 
             float distance = (shelf.transform.position - transform.position).sqrMagnitude;
@@ -561,6 +582,7 @@ public class WorkerStockerAI : MonoBehaviour
 
             // Detach without changing world scale before handing it to the warehouse zone.
             carton.transform.SetParent(null, true);
+            RestoreCartonPhysics(carton);
             Rigidbody body = carton.GetComponent<Rigidbody>();
             if (body != null)
             {
@@ -578,41 +600,21 @@ public class WorkerStockerAI : MonoBehaviour
             }
 
             // TryStore failed; put it back in the worker's hand so the normal restore path can run.
-            Transform hand = GetHandPoint();
-            // Reattach with worldPositionStays so the carton keeps its exact size.
+            Transform hand = GetCarryAnchor(carton);
             carton.transform.SetParent(hand, true);
-            carton.transform.localPosition = cartonHandOffset;
-            carton.transform.localRotation = Quaternion.Euler(cartonHandRotation);
+            carton.transform.SetPositionAndRotation(hand.position, hand.rotation);
+            SetCartonHeldPhysics(carton);
         }
 
         return false;
     }
 
     private void RestoreCarton()
-    {
-        ProductBox carton = heldCarton;
-        if (carton == null) return;
-
-        carton.transform.SetParent(originalParent, false);
-        carton.transform.localPosition = originalLocalPosition;
-        carton.transform.localRotation = originalLocalRotation;
-        carton.transform.localScale = originalLocalScale;
-
-        Rigidbody body = carton.GetComponent<Rigidbody>();
-        if (body != null)
-        {
-            body.isKinematic = originalWasKinematic;
-            body.useGravity = originalUseGravity;
-            body.detectCollisions = originalDetectCollisions;
-            if (!body.isKinematic)
-            {
-                body.linearVelocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
-        }
-
-        heldCarton = null;
-    }
+{
+ ProductBox carton=heldCarton;if(carton==null)return;
+ carton.transform.SetParent(originalParent,false);carton.transform.localPosition=originalLocalPosition;carton.transform.localRotation=originalLocalRotation;carton.transform.localScale=originalLocalScale;
+ RestoreCartonPhysics(carton);heldCarton=null;
+}
 
     private void ReleaseReservation(ProductBox carton)
     {

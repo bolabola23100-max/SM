@@ -199,132 +199,21 @@ public class ShelfZone : MonoBehaviour
     /// Finds a free position inside this product shelf trigger for an employee-stocked item.
     /// Products are checked against existing colliders so staff do not stack them on top of each other.
     /// </summary>
-    public bool TryGetEmployeeStockingPosition(ProductData data, out Vector3 position)
-    {
-        position = Vector3.zero;
-        if (!CanAcceptData(data) || IsFull || data.productPrefab == null)
-            return false;
-
-        BoxCollider area = GetComponent<BoxCollider>();
-        if (area == null)
-            return false;
-
-        // Build the product bounds in the prefab ROOT'S LOCAL SPACE.
-        // Renderer.bounds is a world-space AABB and is unreliable for prefab assets;
-        // using it here can produce oversized/incorrect bounds and reject every slot.
-        Quaternion configuredRotation = Quaternion.Euler(data.rotation);
-        Bounds prefabBounds = new Bounds(Vector3.zero, Vector3.one * 0.12f);
-        bool hasBounds = false;
-        Renderer[] renderers = data.productPrefab.GetComponentsInChildren<Renderer>(true);
-
-        foreach (Renderer item in renderers)
-        {
-            if (item == null)
-                continue;
-
-            Bounds localBounds = item.localBounds;
-            Matrix4x4 rendererToRoot = data.productPrefab.transform.worldToLocalMatrix *
-                                      item.transform.localToWorldMatrix;
-
-            for (int cornerIndex = 0; cornerIndex < 8; cornerIndex++)
-            {
-                Vector3 corner = localBounds.center + Vector3.Scale(localBounds.extents,
-                    new Vector3(
-                        (cornerIndex & 1) == 0 ? -1f : 1f,
-                        (cornerIndex & 2) == 0 ? -1f : 1f,
-                        (cornerIndex & 4) == 0 ? -1f : 1f));
-
-                Vector3 rootLocalCorner = rendererToRoot.MultiplyPoint3x4(corner);
-                Vector3 rotatedCorner = configuredRotation * rootLocalCorner;
-
-                if (!hasBounds)
-                {
-                    prefabBounds = new Bounds(rotatedCorner, Vector3.zero);
-                    hasBounds = true;
-                }
-                else
-                {
-                    prefabBounds.Encapsulate(rotatedCorner);
-                }
-            }
-        }
-
-        Vector3 productHalfSize = Vector3.Max(prefabBounds.extents, Vector3.one * 0.025f);
-        Vector3 zoneSize = area.size;
-        Vector3 zoneCenter = area.center;
-
-        // Convert product dimensions to the shelf zone's local coordinate space.
-        Vector3 scaledHalfSize = Vector3.Scale(productHalfSize,
-            new Vector3(
-                Mathf.Abs(data.productPrefab.transform.localScale.x),
-                Mathf.Abs(data.productPrefab.transform.localScale.y),
-                Mathf.Abs(data.productPrefab.transform.localScale.z)));
-
-        if (scaledHalfSize.x * 2f > zoneSize.x ||
-            scaledHalfSize.y * 2f > zoneSize.y ||
-            scaledHalfSize.z * 2f > zoneSize.z)
-            return false;
-
-        int columns = Mathf.Max(1, data.columns);
-        int rows = Mathf.Max(1, data.rows);
-        int layers = Mathf.Max(1, data.layers);
-        int capacity = columns * rows * layers;
-        int startIndex = Mathf.Max(0, ProductCount);
-        if (startIndex >= capacity)
-            return false;
-
-        float minX = zoneCenter.x - zoneSize.x * 0.5f + scaledHalfSize.x;
-        float maxX = zoneCenter.x + zoneSize.x * 0.5f - scaledHalfSize.x;
-        float minZ = zoneCenter.z - zoneSize.z * 0.5f + scaledHalfSize.z;
-        float maxZ = zoneCenter.z + zoneSize.z * 0.5f - scaledHalfSize.z;
-        float baseY = zoneCenter.y - zoneSize.y * 0.5f + scaledHalfSize.y;
-
-        for (int index = startIndex; index < capacity; index++)
-        {
-            int col = index % columns;
-            int row = (index / columns) % rows;
-            int layer = index / (columns * rows);
-
-            Vector3 localCandidate = new Vector3(
-                columns == 1 ? (minX + maxX) * 0.5f : Mathf.Lerp(minX, maxX, (float)col / (columns - 1)),
-                baseY + layer * (scaledHalfSize.y * 2f + 0.015f),
-                rows == 1 ? (minZ + maxZ) * 0.5f : Mathf.Lerp(minZ, maxZ, (float)row / (rows - 1)));
-
-            Vector3 worldCandidate = transform.TransformPoint(localCandidate);
-            Vector3 worldHalfSize = Vector3.Scale(scaledHalfSize,
-                new Vector3(Mathf.Abs(transform.lossyScale.x),
-                            Mathf.Abs(transform.lossyScale.y),
-                            Mathf.Abs(transform.lossyScale.z)));
-
-            Collider[] overlaps = Physics.OverlapBox(worldCandidate, worldHalfSize * 0.88f,
-                transform.rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-
-            bool blocked = false;
-            for (int i = 0; i < overlaps.Length; i++)
-            {
-                Collider overlap = overlaps[i];
-                if (overlap == null || overlap == area)
-                    continue;
-
-                ProductItem existing = overlap.GetComponentInParent<ProductItem>();
-                if (existing != null)
-                {
-                    blocked = true;
-                    break;
-                }
-            }
-
-            if (!blocked)
-            {
-                Vector3 localCenterOffset = configuredRotation * prefabBounds.center;
-                position = worldCandidate - transform.TransformVector(localCenterOffset) +
-                           transform.TransformVector(data.offset);
-                return true;
-            }
-        }
-
-        return false;
-    }
+    public bool TryGetNextProductPlacement(ProductData data, Transform product, float surfaceOffset, out Vector3 position, out Quaternion rotation)
+{
+ position=Vector3.zero;rotation=Quaternion.identity;if(product==null||data==null||!CanAcceptData(data)||IsFull||data.productPrefab==null||ProductCount>=data.ShelfLimit)return false;
+ BoxCollider area=GetComponent<BoxCollider>();if(area==null)return false;rotation=transform.rotation*Quaternion.Euler(data.rotation);product.rotation=rotation;
+ Bounds bounds=new Bounds(product.position,Vector3.one*.1f);bool found=false;
+ foreach(Renderer r in product.GetComponentsInChildren<Renderer>(true)){if(r==null)continue;if(!found){bounds=r.bounds;found=true;}else bounds.Encapsulate(r.bounds);}
+ if(!found)foreach(Collider c in product.GetComponentsInChildren<Collider>(true)){if(c==null||c.isTrigger)continue;if(!found){bounds=c.bounds;found=true;}else bounds.Encapsulate(c.bounds);}
+ Vector3 visualOffset=bounds.center-product.position;int index=ProductCount,columns=Mathf.Max(1,data.columns),rows=Mathf.Max(1,data.rows);if(index>=columns*rows*Mathf.Max(1,data.layers))return false;
+ int col=index%columns,row=(index/columns)%rows,layer=index/(columns*rows);Vector3 size=area.size,center=area.center;
+ float x=center.x-size.x*.5f+size.x/columns*(col+.5f),z=center.z-size.z*.5f+size.z/rows*(row+.5f);
+ float clearance=transform.InverseTransformVector(Vector3.up*(bounds.extents.y+surfaceOffset)).y;
+ float step=transform.InverseTransformVector(Vector3.up*Mathf.Max(.01f,data.productHeight)).y;
+ float y=center.y-size.y*.5f+clearance+layer*step;
+ position=transform.TransformPoint(new Vector3(x,y,z))+transform.TransformVector(data.offset)-visualOffset;return true;
+}
 
     public void SetMaxProducts(int amount)
     {

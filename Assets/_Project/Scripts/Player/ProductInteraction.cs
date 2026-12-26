@@ -302,114 +302,21 @@ public class ProductInteraction : MonoBehaviour
     }
 
     private bool TryPlaceOneProductFromHeldBox(ProductBox box)
-    {
-        if (box == null || box.IsEmpty || playerCamera == null)
-            return false;
-
-        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward,
-                out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore))
-            return false;
-
-        ShelfPlacement shelf = hit.collider.GetComponentInParent<ShelfPlacement>();
-        if (shelf == null || shelf.IsHeld())
-            return false;
-
-        ProductData data = box.Data;
-        if (data == null || data.productPrefab == null)
-            return false;
-
-        ShelfZone zone = FindBestShelfZone(shelf, hit.point, data);
-        if (zone == null || zone.IsFull || !zone.CanAcceptData(data))
-            return false;
-
-        // The shelf limit is defined by this product's columns x rows x layers.
-        // Do not allow another item to spill into an extra layer.
-        int shelfLimit = data.ShelfLimit;
-        if (zone.ProductCount >= shelfLimit)
-        {
-            Debug.Log($"Shelf zone is full for {data.productName}. Capacity: {shelfLimit}.");
-            return false;
-        }
-
-        GameObject product = box.TakeOne();
-        if (product == null)
-            return false;
-
-        product.tag = "Product";
-
-        // Freeze every Rigidbody immediately. Some product prefabs contain
-        // child rigidbodies; leaving one dynamic can launch the item when it
-        // overlaps the shelf or another collider during placement.
-        bodyBuffer.Clear();
-        product.GetComponentsInChildren(true, bodyBuffer);
-        for (int i = 0; i < bodyBuffer.Count; i++)
-        {
-            Rigidbody body = bodyBuffer[i];
-            if (body == null) continue;
-            body.isKinematic = true;
-            body.useGravity = false;
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-        }
-        bodyBuffer.Clear();
-
-        // Product layout is defined in the ShelfZone's LOCAL X/Z axes.
-        // Using world Bounds here swaps rows/columns whenever the shelf is rotated.
-        BoxCollider zoneCollider = zone.GetComponent<BoxCollider>();
-        if (zoneCollider == null)
-        {
-            Destroy(product);
-            return false;
-        }
-
-        Transform zoneTransform = zone.transform;
-        product.transform.rotation = zoneTransform.rotation * Quaternion.Euler(data.rotation);
-
-        Bounds productBounds = GetWorldBounds(product);
-        Vector3 visualCenterOffset = productBounds.center - product.transform.position;
-
-        int index = zone.ProductCount;
-        int columns = Mathf.Max(1, data.columns);
-        int rows = Mathf.Max(1, data.rows);
-        int col = index % columns;
-        int row = (index / columns) % rows;
-        int layer = index / (columns * rows);
-
-        Vector3 zoneSize = zoneCollider.size;
-        Vector3 zoneCenter = zoneCollider.center;
-        float cellWidth = zoneSize.x / columns;
-        float cellDepth = zoneSize.z / rows;
-        float localX = zoneCenter.x - zoneSize.x * 0.5f + cellWidth * (col + 0.5f);
-        float localZ = zoneCenter.z - zoneSize.z * 0.5f + cellDepth * (row + 0.5f);
-
-        // Convert world vertical clearances into the zone's local space so
-        // rotated/scaled shelf transforms keep the products sitting on the surface.
-        float verticalClearance = productBounds.extents.y + placementSurfaceOffset;
-        float localVerticalClearance = zoneTransform.InverseTransformVector(Vector3.up * verticalClearance).y;
-        float localLayerStep = zoneTransform.InverseTransformVector(
-            Vector3.up * Mathf.Max(0.01f, data.productHeight)).y;
-        float localY = zoneCenter.y - zoneSize.y * 0.5f
-            + localVerticalClearance + layer * localLayerStep;
-
-        Vector3 targetVisualCenter = zoneTransform.TransformPoint(new Vector3(localX, localY, localZ))
-            + zoneTransform.TransformVector(data.offset);
-        product.transform.position = targetVisualCenter - visualCenterOffset;
-        product.transform.SetParent(zoneTransform, true);
-
-        // Apply the final transform to physics before registering the item.
-        if (!zone.RegisterProduct(product.transform))
-        {
-            Destroy(product);
-            return false;
-        }
-
-        // Award XP once, only when the final product has been removed from this carton.
-        if (box.IsEmpty)
-            LevelProgressionManager.Instance?.AwardProductStockingXP();
-        Debug.Log($"Stocked {data.productName} on {zone.name}. Remaining in carton: {box.RemainingCount}");
-        return true;
-    }
+{
+ if(box==null||box.IsEmpty||playerCamera==null)return false;
+ if(!Physics.Raycast(playerCamera.transform.position,playerCamera.transform.forward,out RaycastHit hit,interactionDistance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))return false;
+ ShelfPlacement shelf=hit.collider.GetComponentInParent<ShelfPlacement>();if(shelf==null||shelf.IsHeld())return false;
+ ProductData data=box.Data;if(data==null||data.productPrefab==null)return false;
+ ShelfZone zone=FindBestShelfZone(shelf,hit.point,data);if(zone==null||zone.IsFull||!zone.CanAcceptData(data)||zone.ProductCount>=data.ShelfLimit)return false;
+ GameObject product=box.TakeOne();if(product==null)return false;product.tag="Product";
+ bodyBuffer.Clear();product.GetComponentsInChildren(true,bodyBuffer);
+ for(int i=0;i<bodyBuffer.Count;i++){Rigidbody b=bodyBuffer[i];if(b==null)continue;b.isKinematic=true;b.useGravity=false;b.linearVelocity=Vector3.zero;b.angularVelocity=Vector3.zero;}bodyBuffer.Clear();
+ if(!zone.TryGetNextProductPlacement(data,product.transform,placementSurfaceOffset,out Vector3 pos,out Quaternion rot)){Destroy(product);return false;}
+ product.transform.SetPositionAndRotation(pos,rot);product.transform.SetParent(zone.transform,true);
+ if(!zone.RegisterProduct(product.transform)){Destroy(product);return false;}
+ if(box.IsEmpty)LevelProgressionManager.Instance?.AwardProductStockingXP();
+ Debug.Log($"Stocked {data.productName} on {zone.name}. Remaining in carton: {box.RemainingCount}");return true;
+}
 
     private static Bounds GetWorldBounds(GameObject target)
     {
