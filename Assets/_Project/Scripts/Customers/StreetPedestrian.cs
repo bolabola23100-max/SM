@@ -14,6 +14,7 @@ public class StreetPedestrian : MonoBehaviour
     private float arrivalDistance = 0.6f;
     private float sampleRadius = 2f;
     private int targetIndex = -1;
+    private bool enteringStore;
 
     public bool IsAvailable { get; private set; } = true;
 
@@ -32,6 +33,7 @@ public class StreetPedestrian : MonoBehaviour
         arrivalDistance = Mathf.Max(0.1f, arrival);
         sampleRadius = Mathf.Max(0.1f, sample);
         IsAvailable = true;
+        enteringStore = false;
 
         agent = GetComponent<NavMeshAgent>();
         if (agent == null) agent = gameObject.AddComponent<NavMeshAgent>();
@@ -60,9 +62,19 @@ public class StreetPedestrian : MonoBehaviour
 
     private void Update()
     {
-        if (!IsAvailable || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
 
-        if (!agent.pathPending && (!agent.hasPath || agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance + 0.1f)))
+        if (enteringStore)
+        {
+            if (!agent.pathPending && (!agent.hasPath ||
+                agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance + 0.1f)))
+            {
+                enteringStore = false;
+                if (owner != null) owner.OnStreetPedestrianReachedEntrance(this);
+            }
+        }
+        else if (IsAvailable && !agent.pathPending &&
+            (!agent.hasPath || agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance + 0.1f)))
             ChooseNextWaypoint();
 
         if (animator != null)
@@ -72,6 +84,40 @@ public class StreetPedestrian : MonoBehaviour
             SetAnimatorFloat("Speed", velocity.magnitude);
             SetAnimatorBool("HasBasket", false);
         }
+    }
+
+    public bool BeginEnteringStore(List<Transform> entrances)
+    {
+        if (!IsAvailable || entrances == null || entrances.Count == 0 ||
+            agent == null || !agent.enabled || !agent.isOnNavMesh)
+            return false;
+
+        Transform closest = null;
+        float closestDistance = float.MaxValue;
+        foreach (Transform entrance in entrances)
+        {
+            if (entrance == null) continue;
+            float distance = (entrance.position - transform.position).sqrMagnitude;
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closest = entrance;
+            }
+        }
+        if (closest == null || !NavMesh.SamplePosition(closest.position, out NavMeshHit hit, sampleRadius, NavMesh.AllAreas))
+            return false;
+
+        IsAvailable = false;
+        enteringStore = true;
+        agent.SetDestination(hit.position);
+        return true;
+    }
+
+    public void CancelEnteringStore()
+    {
+        enteringStore = false;
+        IsAvailable = true;
+        ChooseNextWaypoint();
     }
 
     private void ChooseNextWaypoint()
