@@ -300,7 +300,18 @@ public class CustomerSystem : MonoBehaviour
         // Street pedestrians keep walking regardless of store hours. Only conversion
         // into a shopping customer is gated by the store-open state.
         if (dayNightCycle == null || !dayNightCycle.IsOpen())
+        {
+            // If the store closes while a passerby is walking to the entrance,
+            // cancel that pending entry immediately and send them back to the street.
+            if (pendingEntries > 0)
+            {
+                foreach (StreetPedestrian pedestrian in streetPedestrians)
+                    if (pedestrian != null && pedestrian.IsEnteringStore)
+                        pedestrian.CancelEnteringStore();
+                pendingEntries = 0;
+            }
             return;
+        }
 
         spawnTimer -= Time.deltaTime;
         if (spawnTimer <= 0f && customers.Count + pendingEntries < maxInsideCustomers)
