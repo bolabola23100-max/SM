@@ -125,12 +125,17 @@ public class CheckoutManager : MonoBehaviour
 
     private void ResolveReferences()
     {
-        // Find scene components automatically so the Inspector can stay mostly empty.
-        if (!playerMovement) playerMovement = FindFirstObjectByType<PlayerMovement>();
-        if (!productInteraction) productInteraction = FindFirstObjectByType<ProductInteraction>();
-        if (!mobileJoystick) mobileJoystick = FindFirstObjectByType<MobileJoystick>();
-        if (!touchLook) touchLook = FindFirstObjectByType<TouchLook>();
-        if (!computerInteraction) computerInteraction = FindFirstObjectByType<ComputerInteraction>();
+        // Only the primary CheckoutManager resolves player-wide scene references.
+        // Register managers receive those exact references from the primary manager.
+        bool isPrimaryManager = GetComponent<CustomerSystem>() != null;
+        if (isPrimaryManager)
+        {
+            if (!playerMovement) playerMovement = FindFirstObjectByType<PlayerMovement>();
+            if (!productInteraction) productInteraction = FindFirstObjectByType<ProductInteraction>();
+            if (!mobileJoystick) mobileJoystick = FindFirstObjectByType<MobileJoystick>();
+            if (!touchLook) touchLook = FindFirstObjectByType<TouchLook>();
+            if (!computerInteraction) computerInteraction = FindFirstObjectByType<ComputerInteraction>();
+        }
 
         // Resolve the player camera from the player, product interaction, then MainCamera.
         if (playerCamera == null && playerMovement != null && playerMovement.playerCamera != null)
