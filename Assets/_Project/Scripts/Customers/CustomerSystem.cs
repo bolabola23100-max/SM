@@ -23,7 +23,8 @@ public class CustomerSystem : MonoBehaviour
 
     public void RegisterCheckoutStation(CheckoutManager manager, Transform scanner, Transform queue, Transform stand)
     {
-        if (manager == null || scanner == null) return;
+        // The primary manager owns spawning and player references; it is never a cashier.
+        if (manager == null || scanner == null || manager.GetComponent<CustomerSystem>() == this) return;
         StationQueue data = stationQueues.Find(q => q.manager == manager);
         if (data == null) { data = new StationQueue(); data.manager = manager; stationQueues.Add(data); }
         data.scanner = scanner;
@@ -155,7 +156,15 @@ public class CustomerSystem : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance != null && Instance != this)
+        {
+            Debug.LogError("[CustomerSystem] More than one CustomerSystem exists. Only the CustomerSystem on the primary CheckoutManager may run.", this);
+            enabled = false;
+            return;
+        }
+        Instance = this;
+        if (GetComponent<CheckoutManager>() == null)
+            Debug.LogError("[CustomerSystem] Attach the single CustomerSystem to the primary CheckoutManager.", this);
     }
 
     private void Start()
