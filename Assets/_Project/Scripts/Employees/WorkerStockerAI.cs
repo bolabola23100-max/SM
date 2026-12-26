@@ -776,7 +776,8 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
         {
             bool reachedHome = false;
             yield return MoveTo(homePosition, result => reachedHome = result);
-            if (!reachedHome) yield break;
+            if (!reachedHome || Vector3.Distance(transform.position, homePosition) > 0.45f)
+                yield break;
         }
 
         agent.isStopped = true;
@@ -846,11 +847,18 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
     }
 
     private void RestoreCarton()
-{
- ProductBox carton=heldCarton;if(carton==null)return;
- carton.transform.SetParent(originalParent,false);carton.transform.localPosition=originalLocalPosition;carton.transform.localRotation=originalLocalRotation;carton.transform.localScale=originalLocalScale;
- RestoreCartonPhysics(carton);heldCarton=null;hasHeldCartonHalfDepth=false;heldCartonHalfDepth=0.25f;
-}
+    {
+        ProductBox carton = heldCarton;
+        if (carton == null) return;
+
+        // Emergency disable/dismissal: release at the worker's current position.
+        // Never teleport a carried carton back to its old location.
+        carton.transform.SetParent(null, true);
+        RestoreCartonPhysics(carton);
+        heldCarton = null;
+        hasHeldCartonHalfDepth = false;
+        heldCartonHalfDepth = 0.25f;
+    }
 
     private void ReleaseReservation(ProductBox carton)
     {
