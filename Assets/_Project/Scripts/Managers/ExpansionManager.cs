@@ -308,6 +308,8 @@ public class ExpansionManager : MonoBehaviour
 
         purchased.Add(e.id);
         ApplyExpansionState(e, true);
+        if (e.type == ExpansionType.Supermarket && CustomerSystem.Instance != null)
+            CustomerSystem.Instance.RefreshInsideCapacity();
         Physics.SyncTransforms();
         QueueNavMeshRebuild();
         message = "Expansion purchased!";
