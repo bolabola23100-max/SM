@@ -45,8 +45,8 @@ public class CheckoutStation : MonoBehaviour
         baggingPoint = ResolveChild(baggingPoint, "BaggingPoint");
         checkoutUIPoint = ResolveChild(checkoutUIPoint, "CheckoutUI_Point");
         queuePoint = ResolveChild(queuePoint, "CustommerQueuePint");
-        if (queuePoint == null) queuePoint = ResolveChild(null, "CustomerQueuePoint");
-        if (queuePoint == null) queuePoint = ResolveChild(null, "QueuePoint");
+        if (queuePoint == null)
+            Debug.LogError("[CheckoutStation] Missing child point named CustommerQueuePint. This register needs its own queue anchor.", this);
         if (checkoutManager != null) checkoutManager.BindStation(this, checkoutPoint, baggingPoint, checkoutUIPoint);
         renderers = GetComponentsInChildren<Renderer>(true);
         if (renderers == null || renderers.Length == 0)
