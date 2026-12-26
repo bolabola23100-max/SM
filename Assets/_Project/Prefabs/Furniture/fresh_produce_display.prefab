@@ -3954,7 +3954,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3755143800354655741}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.11051496, y: -0, z: -0, w: 0.9938745}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -0.026, y: 0.3631599, z: 1.0641818}
   m_LocalScale: {x: 1.28, y: 1.28, z: 1.28}
   m_ConstrainProportionsScale: 0
@@ -9099,6 +9099,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -4831291409980992762, guid: 9fe8c16d35e4cfa4a9867decda81fa4e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 170084067477222222}
+    - targetCorrespondingSourceObject: {fileID: -4831291409980992762, guid: 9fe8c16d35e4cfa4a9867decda81fa4e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4201162908272915661}
   m_SourcePrefab: {fileID: -8037938140082288066, guid: 9fe8c16d35e4cfa4a9867decda81fa4e, type: 3}
 --- !u!4 &2755245407287849072 stripped
 Transform:
@@ -9212,6 +9215,19 @@ MonoBehaviour:
   checkoutTag: Checkout
   outlineWidth: 0.025
   maxSlideIterations: 3
+--- !u!114 &4201162908272915661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4872788920460904449}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8363d5458b8702741bfbd4a4b1e5cbdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfStockingPoint
+  standingPoint: {fileID: 4813484671600028111}
 --- !u!4 &6302604846012311057 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -6333459598667678442, guid: 9fe8c16d35e4cfa4a9867decda81fa4e, type: 3}

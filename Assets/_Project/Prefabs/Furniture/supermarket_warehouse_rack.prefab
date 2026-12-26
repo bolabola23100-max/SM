@@ -90,9 +90,39 @@ MonoBehaviour:
   storageArea: {fileID: 304569837148152418}
   surfaceOffset: 0.005
   spacing: 0.04
-  verticalSpacing: 0.02
   heightOffset: 0
   alignCartonsToShelf: 1
+--- !u!1 &4145079238338541053
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1582640255217090647}
+  m_Layer: 0
+  m_Name: CustomerStandPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1582640255217090647
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4145079238338541053}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0.481}
+  m_LocalScale: {x: 0.9386468, y: 1.0888087, z: 0.7686184}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6568502116973264767}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!1 &5783455218136608915
 GameObject:
   m_ObjectHideFlags: 0
@@ -183,7 +213,6 @@ MonoBehaviour:
   storageArea: {fileID: 5312474103773708096}
   surfaceOffset: 0.005
   spacing: 0.04
-  verticalSpacing: 0.02
   heightOffset: 0
   alignCartonsToShelf: 1
 --- !u!1 &5891367186129386974
@@ -276,7 +305,6 @@ MonoBehaviour:
   storageArea: {fileID: 4223316153427160490}
   surfaceOffset: 0.005
   spacing: 0.04
-  verticalSpacing: 0.02
   heightOffset: 0
   alignCartonsToShelf: 1
 --- !u!1 &7343093299912170949
@@ -369,7 +397,6 @@ MonoBehaviour:
   storageArea: {fileID: 677831714541534791}
   surfaceOffset: 0.005
   spacing: 0.04
-  verticalSpacing: 0.02
   heightOffset: 0
   alignCartonsToShelf: 1
 --- !u!1 &7714111493520739208
@@ -462,7 +489,6 @@ MonoBehaviour:
   storageArea: {fileID: 4357629743618963110}
   surfaceOffset: 0.005
   spacing: 0.04
-  verticalSpacing: 0.02
   heightOffset: 0
   alignCartonsToShelf: 1
 --- !u!1001 &8717392739209311444
@@ -538,18 +564,21 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 0
-      addedObject: {fileID: 3193562044945461260}
+      addedObject: {fileID: 1582640255217090647}
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 1
-      addedObject: {fileID: 3280789187222050831}
+      addedObject: {fileID: 3193562044945461260}
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 2
-      addedObject: {fileID: 992727628971960875}
+      addedObject: {fileID: 3280789187222050831}
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 3
-      addedObject: {fileID: 4966667957568548011}
+      addedObject: {fileID: 992727628971960875}
     - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: 4
+      addedObject: {fileID: 4966667957568548011}
+    - targetCorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      insertIndex: 5
       addedObject: {fileID: 8790862763750832843}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
@@ -564,6 +593,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4788084377759177860}
+    - targetCorrespondingSourceObject: {fileID: -280366090965089229, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6494366731014337113}
   m_SourcePrefab: {fileID: -8037938140082288066, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}
 --- !u!1 &351727193607762151 stripped
 GameObject:
@@ -672,6 +704,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &6494366731014337113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 351727193607762151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8363d5458b8702741bfbd4a4b1e5cbdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfStockingPoint
+  standingPoint: {fileID: 1582640255217090647}
 --- !u!4 &6568502116973264767 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -6642132847921181781, guid: 83e99d1f7940701459e9fff6f5c6fcbf, type: 3}

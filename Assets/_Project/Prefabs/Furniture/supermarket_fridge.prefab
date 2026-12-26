@@ -466,6 +466,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2792752706490448566, guid: a96964829cd104749ad569d7a386eb06, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6312405218256892798}
+    - targetCorrespondingSourceObject: {fileID: 2792752706490448566, guid: a96964829cd104749ad569d7a386eb06, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8206614997109618748}
   m_SourcePrefab: {fileID: -8037938140082288066, guid: a96964829cd104749ad569d7a386eb06, type: 3}
 --- !u!1 &8874928811433912596 stripped
 GameObject:
@@ -574,6 +577,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.7676953, y: 2.2993164, z: 0.99591494}
   m_Center: {x: 0.03280006, y: 1.1112862, z: -0.011274576}
+--- !u!114 &8206614997109618748
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8874928811433912596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8363d5458b8702741bfbd4a4b1e5cbdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfStockingPoint
+  standingPoint: {fileID: 6221656618218705432}
 --- !u!4 &9211657229987130439 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2467317287970996197, guid: a96964829cd104749ad569d7a386eb06, type: 3}

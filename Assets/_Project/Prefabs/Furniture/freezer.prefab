@@ -67,6 +67,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 0
   acceptedCategory: 2
   customerAccessible: 1
   customerStandPoint: {fileID: 805200449806359638}
@@ -140,6 +141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShelfZone
   productTag: Product
+  shelfZoneCategory: 0
   acceptedCategory: 2
   customerAccessible: 1
   customerStandPoint: {fileID: 805200449806359638}
@@ -258,6 +260,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6156902042414624892, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2643345898502266578}
+    - targetCorrespondingSourceObject: {fileID: 6156902042414624892, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7777353919230842667}
   m_SourcePrefab: {fileID: -4161369568681901532, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
 --- !u!1 &2045241866482413314 stripped
 GameObject:
@@ -306,6 +311,9 @@ MonoBehaviour:
   validColor: {r: 0, g: 1, b: 0, a: 1}
   invalidColor: {r: 1, g: 0, b: 0, a: 1}
   wallClearance: 0.03
+  wallTag: ShelfWall
+  furnitureTag: Furniture
+  checkoutTag: Checkout
   outlineWidth: 0.025
   maxSlideIterations: 3
 --- !u!114 &7071783856581705908
@@ -326,6 +334,8 @@ MonoBehaviour:
     m_Bits: 4294967295
   floorTag: ShelfFloor
   wallTag: ShelfWall
+  furnitureTag: Furniture
+  checkoutTag: Checkout
   floorSampleInset: 0.85
   minimumFloorNormalY: 0.65
   floorRayStartOffset: 0.25
@@ -361,6 +371,19 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &7777353919230842667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045241866482413314}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8363d5458b8702741bfbd4a4b1e5cbdd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShelfStockingPoint
+  standingPoint: {fileID: 805200449806359638}
 --- !u!4 &3981013916166618825 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -131454873273130569, guid: e98e8838d9999a045ac67173a95ab254, type: 3}
