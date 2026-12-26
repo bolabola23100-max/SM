@@ -9,7 +9,7 @@ public class CustomerSystem : MonoBehaviour
     private static readonly List<CustomerSystem> AllSystems = new List<CustomerSystem>();
     private CheckoutManager checkoutManager;
     private bool stationConfigured;
-    public int QueueCount { get { checkoutQueue.RemoveAll(x => x == null); return checkoutQueue.Count; } }
+    public int QueueCount { get { checkoutQueue.RemoveAll(x => x == null); queueWaiters.RemoveAll(x => x == null); return checkoutQueue.Count + queueWaiters.Count; } }
     public void ConfigureStation(CheckoutManager manager, Transform scanner, Transform queue)
     {
         checkoutManager = manager; if (scanner != null) ScannerPoint = scanner; if (queue != null) queuePoint = queue; stationConfigured = true;
