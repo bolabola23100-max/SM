@@ -21,6 +21,7 @@ public class WorkerCashierAI : MonoBehaviour
         if (working) return;
         working = true;
         checkout = assignedStation != null ? assignedStation.Manager : null;
+        if (assignedStation != null) assignedStation.MarkWorkerArrived(this);
         if (checkout == null)
             Debug.LogError("[WorkerCashierAI] CheckoutManager is missing.", this);
         else
