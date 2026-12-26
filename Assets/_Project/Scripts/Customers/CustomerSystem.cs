@@ -174,6 +174,7 @@ public class CustomerSystem : MonoBehaviour
     private readonly List<StreetPedestrian> streetPedestrians = new List<StreetPedestrian>();
     private float spawnTimer = 3f;
     private int maxInsideCustomers = 2;
+    private int pendingEntries;
     public int MaxInsideCustomers => maxInsideCustomers;
     private DayNightCycle dayNightCycle;
     private readonly Color[] customerColors =
@@ -302,7 +303,7 @@ public class CustomerSystem : MonoBehaviour
             return;
 
         spawnTimer -= Time.deltaTime;
-        if (spawnTimer <= 0f && customers.Count < maxInsideCustomers)
+        if (spawnTimer <= 0f && customers.Count + pendingEntries < maxInsideCustomers)
         {
             ConvertStreetPedestrianToCustomer();
             spawnTimer = GetNextEntryDelay();
@@ -404,8 +405,30 @@ public class CustomerSystem : MonoBehaviour
             .FirstOrDefault();
         if (pedestrian == null) return;
 
+        List<Transform> entrances = customerSpawnPoints.Count > 0
+            ? customerSpawnPoints
+            : (legacySpawnPoint != null ? new List<Transform> { legacySpawnPoint } : new List<Transform>());
+        if (entrances.Count == 0) return;
+        if (pedestrian.BeginEnteringStore(entrances)) pendingEntries++;
+    }
+
+    public void OnStreetPedestrianReachedEntrance(StreetPedestrian pedestrian)
+    {
+        pendingEntries = Mathf.Max(0, pendingEntries - 1);
+        if (pedestrian == null) return;
+
+        if (dayNightCycle == null || !dayNightCycle.IsOpen() || customers.Count >= maxInsideCustomers)
+        {
+            pedestrian.CancelEnteringStore();
+            return;
+        }
+
         CustomerAgent customer = pedestrian.GetComponent<CustomerAgent>();
-        if (customer == null) return;
+        if (customer == null)
+        {
+            pedestrian.CancelEnteringStore();
+            return;
+        }
 
         Vector3 entryPosition = customer.transform.position;
         pedestrian.SetInStore();
