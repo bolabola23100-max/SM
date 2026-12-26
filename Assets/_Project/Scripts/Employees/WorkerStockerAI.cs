@@ -173,7 +173,7 @@ public class WorkerStockerAI : MonoBehaviour
                 {
                     Debug.LogWarning("[WorkerStockerAI] Could not reach the shared front stocking point for shelf: " + shelf.name +
                         ". Check that the point is on the NavMesh and not blocked.", shelf);
-                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                     break;
                 }
 
@@ -191,7 +191,7 @@ public class WorkerStockerAI : MonoBehaviour
                     Debug.LogWarning("[WorkerStockerAI] Shelf rejected placement for " +
                         (carton.Data != null ? carton.Data.productName : "NULL") +
                         ". Check ShelfZone accepted category, ProductData category, and free shelf space.", shelf);
-                    storedInWarehouse = TryStoreInWarehouse(carton);
+                    yield return TryStoreInWarehouse(carton, result => storedInWarehouse = result);
                     break;
                 }
 
