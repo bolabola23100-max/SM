@@ -140,8 +140,14 @@ public class WorkerStockerAI : MonoBehaviour
                     break;
                 }
 
-                if (!NavMesh.SamplePosition(shelf.transform.position, out NavMeshHit shelfHit, 2.5f, agent.areaMask))
+                // Use the ONE shared standing point assigned to the whole shelf unit.
+                // Do not navigate to shelf.transform.position: that is usually inside/alongside the shelf.
+                Vector3 standingPosition = shelf.EmployeeStockingPosition;
+                Quaternion standingRotation = shelf.EmployeeStockingRotation;
+                if (!NavMesh.SamplePosition(standingPosition, out NavMeshHit shelfHit, 1.5f, agent.areaMask))
                 {
+                    Debug.LogWarning("[WorkerStockerAI] Shared stocking point is not reachable on the NavMesh for shelf: " +
+                        shelf.name + ". Move the unit's StockingPoint onto the walkable floor in front of the shelf.", shelf);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
@@ -149,13 +155,20 @@ public class WorkerStockerAI : MonoBehaviour
                 bool reachedShelf = false;
                 yield return MoveTo(shelfHit.position, result => reachedShelf = result);
                 if (!working || carton == null) break;
-                if (!reachedShelf || Vector3.Distance(transform.position, shelfHit.position) > interactionDistance + 0.5f)
+                if (!reachedShelf || Vector3.Distance(transform.position, shelfHit.position) > 0.75f)
                 {
-                    Debug.LogWarning("[WorkerStockerAI] Could not reach shelf: " + shelf.name +
-                        ". Check that the shelf is reachable from the NavMesh.", shelf);
+                    Debug.LogWarning("[WorkerStockerAI] Could not reach the shared front stocking point for shelf: " + shelf.name +
+                        ". Check that the point is on the NavMesh and not blocked.", shelf);
                     storedInWarehouse = TryStoreInWarehouse(carton);
                     break;
                 }
+
+                // Face exactly as configured by the shared point's blue forward arrow.
+                agent.updateRotation = false;
+                Vector3 flatForward = standingRotation * Vector3.forward;
+                flatForward.y = 0f;
+                if (flatForward.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
 
                 // Re-check capacity after the worker arrives; another worker may have filled the shelf.
                 if (shelf == null || shelf.IsFull || !shelf.CanAcceptData(carton.Data) ||
@@ -397,6 +410,7 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
             yield break;
         }
 
+        agent.updateRotation = true;
         agent.isStopped = false;
         if (!agent.SetPath(path))
         {
@@ -546,7 +560,7 @@ private void RestoreCartonPhysics(ProductBox carton, bool clearSavedState = true
             if (shelf.ProductCount >= data.ShelfLimit)
                 continue;
 
-            float distance = (shelf.transform.position - transform.position).sqrMagnitude;
+            float distance = (shelf.EmployeeStockingPosition - transform.position).sqrMagnitude;
             if (distance < bestDistance)
             {
                 best = shelf;
