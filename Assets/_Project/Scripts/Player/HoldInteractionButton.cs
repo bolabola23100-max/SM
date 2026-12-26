@@ -9,7 +9,6 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     public ProductInteraction productInteraction;
     public FurnitureController furnitureController;
     public ComputerInteraction computerInteraction;
-    public CheckoutStation checkoutStation;
     public Image holdProgressImage;
 
     [Header("Settings")]
@@ -74,13 +73,11 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
     {
         ConfigureProgressRing();
         SetProgress(0f);
-        if (checkoutStation == null)
-            checkoutStation = FindFirstObjectByType<CheckoutStation>();
     }
 
     private void Update()
     {
-        if (CheckoutManager.Instance != null && CheckoutManager.Instance.IsActive)
+        if (CheckoutManager.ActiveCheckout != null && CheckoutManager.ActiveCheckout.IsActive)
         {
             targetShelf = null;
             SetProgress(0f);
@@ -170,7 +167,7 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
         isPressing = false;
         SetProgress(0f);
 
-        CheckoutManager checkout = CheckoutManager.Instance;
+        CheckoutManager checkout = CheckoutManager.ActiveCheckout;
         if (checkout != null && checkout.IsActive)
         {
             checkout.TryScanAimedProduct();
@@ -200,8 +197,8 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
             return;
         }
 
-        if (checkoutStation != null && checkoutStation.TryInteract())
-            return;
+        CheckoutStation aimedStation = GetStationUnderAim();
+        if (aimedStation != null) { aimedStation.TryInteract(); return; }
 
         if (computerInteraction != null && computerInteraction.TryInteract())
             return;
@@ -214,6 +211,14 @@ public class HoldInteractionButton : MonoBehaviour, IPointerDownHandler, IPointe
             productInteraction.Interact();
     }
 
+
+
+    private CheckoutStation GetStationUnderAim()
+    {
+        if (playerCamera == null) return null;
+        if (!Physics.Raycast(playerCamera.transform.position, playerCamera.transform.forward, out RaycastHit hit, interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return null;
+        return hit.collider.GetComponentInParent<CheckoutStation>();
+    }
 
     private bool TryInteractWithStoreSign()
     {
