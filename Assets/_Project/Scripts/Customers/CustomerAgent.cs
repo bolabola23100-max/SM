@@ -265,6 +265,9 @@ public class CustomerAgent : MonoBehaviour
         // or another gameplay callback cannot leave it visible outside the store.
         SetShoppingBasketVisible(hasEnteredStore);
         UpdateAnimation();
+        bool isMoving = navAgent != null && navAgent.enabled && navAgent.isOnNavMesh &&
+                        !navAgent.isStopped && navAgent.velocity.sqrMagnitude > 0.04f;
+        AudioManager.SetMovementLoop(gameObject, isMoving, false);
         if (speechText != null && speechText.gameObject.activeSelf)
         {
             speechTimer -= Time.deltaTime;
@@ -595,6 +598,11 @@ public class CustomerAgent : MonoBehaviour
             bool shouldPick = state == State.TakingProducts && !pickAnimationStartedThisVisit;
             customerAnimator.SetBool(IsPickingProductHash, shouldPick);
         }
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     private bool HasReachedDestination()
