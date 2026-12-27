@@ -18,8 +18,6 @@ public class PlayerMovement : MonoBehaviour
     public float gravity = -20f;
     public float jumpHeight = 1.2f;
     [Min(1f)] public float sprintSpeedMultiplier = 1.65f;
-    [Min(0.05f)] public float walkingFootstepInterval = 0.48f;
-    [Min(0.05f)] public float runningFootstepInterval = 0.32f;
 
     [Header("Sprint Button")]
     [SerializeField] private bool createSprintButton = true;
@@ -39,7 +37,6 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private bool sprintButtonHeld;
     private bool wasAirborneAfterJump;
-    private float nextFootstepTime;
     private GameObject sprintButtonObject;
 
     [HideInInspector] public bool MovementLocked;
@@ -63,6 +60,7 @@ public class PlayerMovement : MonoBehaviour
         {
             jumpRequested = false;
             sprintButtonHeld = false;
+            AudioManager.StopMovementLoop(gameObject);
         }
 
         if (!LookLocked)
@@ -226,11 +224,12 @@ public class PlayerMovement : MonoBehaviour
         }
 
         bool movingOnGround = groundedAfterMove && direction.sqrMagnitude > 0.04f;
-        if (movingOnGround && Time.time >= nextFootstepTime)
-        {
-            AudioManager.PlayFootstep(sprinting);
-            nextFootstepTime = Time.time + (sprinting ? runningFootstepInterval : walkingFootstepInterval);
-        }
+        AudioManager.SetMovementLoop(gameObject, movingOnGround, sprinting);
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     void LookAround()
