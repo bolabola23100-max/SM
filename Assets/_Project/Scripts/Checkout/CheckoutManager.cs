@@ -320,6 +320,7 @@ public class CheckoutManager : MonoBehaviour
             : product.MarketPrice;
         long priceCents = ToCents(configuredSellPrice);
         scannedProducts.Add(product, new ScannedProduct { item = product, priceCents = priceCents });
+        AudioManager.PlayCashierScan();
 
         // Remove the scanned item from the belt queue immediately; the next waiting
         // product advances into the freed slot before the next interaction.
@@ -357,6 +358,7 @@ public class CheckoutManager : MonoBehaviour
             item = product,
             priceCents = ToCents(configuredSellPrice)
         });
+        AudioManager.PlayCashierScan();
 
         Customers?.NotifyProductScanned(product, this);
         MoveScannedProductToBaggingPoint(product);
