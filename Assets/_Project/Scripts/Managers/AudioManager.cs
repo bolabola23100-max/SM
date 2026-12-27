@@ -53,6 +53,8 @@ public sealed class AudioManager : MonoBehaviour
 
     private AudioSource musicSource, sfxSource, saleSource;
     private float nextScanTime, lastSaleSoundTime = -100f;
+    private readonly Dictionary<GameObject, AudioSource> movementSources = new Dictionary<GameObject, AudioSource>();
+    private float nextMovementCleanupTime;
     private readonly HashSet<Button> hookedButtons = new HashSet<Button>();
     private readonly HashSet<ProductBox> hookedCartons = new HashSet<ProductBox>();
     private readonly HashSet<LevelProgressionManager> hookedLevels = new HashSet<LevelProgressionManager>();
@@ -87,6 +89,7 @@ public sealed class AudioManager : MonoBehaviour
         nextScanTime = Time.unscaledTime + 0.35f;
         HookButtons();
         HookEventSources();
+        CleanupMovementSources();
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode) { HookSceneObjects(); }
@@ -154,9 +157,83 @@ public sealed class AudioManager : MonoBehaviour
     }
 
     public void SetMusicEnabled(bool enabled) { musicEnabled = enabled; ApplyMusicSettings(); }
-    public void SetSoundEffectsEnabled(bool enabled) { soundEffectsEnabled = enabled; }
+    public void SetSoundEffectsEnabled(bool enabled)
+    {
+        soundEffectsEnabled = enabled;
+        if (!enabled)
+            foreach (AudioSource source in movementSources.Values)
+                if (source != null) source.Stop();
+    }
     public void SetMusicVolume(float volume) { musicVolume = Mathf.Clamp01(volume); ApplyMusicSettings(); }
-    public void SetSoundEffectsVolume(float volume) { soundEffectsVolume = Mathf.Clamp01(volume); }
+    public void SetSoundEffectsVolume(float volume)
+    {
+        soundEffectsVolume = Mathf.Clamp01(volume);
+        foreach (AudioSource source in movementSources.Values)
+            if (source != null) source.volume = soundEffectsVolume;
+    }
+
+    public static void SetMovementLoop(GameObject actor, bool moving, bool running = false)
+    {
+        if (Instance != null) Instance.UpdateMovementLoop(actor, moving, running);
+    }
+
+    public static void StopMovementLoop(GameObject actor)
+    {
+        if (Instance != null) Instance.UpdateMovementLoop(actor, false, false);
+    }
+
+    private void UpdateMovementLoop(GameObject actor, bool moving, bool running)
+    {
+        if (actor == null) return;
+
+        AudioSource source = null;
+        movementSources.TryGetValue(actor, out source);
+
+        AudioClip clip = running ? runningFootstep : walkingFootstep;
+        if (!moving || !soundEffectsEnabled || clip == null)
+        {
+            if (source != null && source.isPlaying) source.Stop();
+            return;
+        }
+
+        if (source == null)
+        {
+            // A dedicated source keeps each character's movement audio independent.
+            source = actor.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.spatialBlend = 1f;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 1.5f;
+            source.maxDistance = 14f;
+            movementSources[actor] = source;
+        }
+
+        source.volume = soundEffectsVolume;
+        if (source.clip != clip)
+        {
+            source.Stop();
+            source.clip = clip;
+            source.loop = true;
+        }
+        if (!source.isPlaying) source.Play();
+    }
+
+    private void CleanupMovementSources()
+    {
+        if (Time.unscaledTime < nextMovementCleanupTime) return;
+        nextMovementCleanupTime = Time.unscaledTime + 2f;
+        List<GameObject> destroyedActors = null;
+        foreach (KeyValuePair<GameObject, AudioSource> pair in movementSources)
+        {
+            if (pair.Key != null) continue;
+            if (destroyedActors == null) destroyedActors = new List<GameObject>();
+            destroyedActors.Add(pair.Key);
+        }
+        if (destroyedActors != null)
+            foreach (GameObject actor in destroyedActors) movementSources.Remove(actor);
+    }
 
     public static void PlayJump() { if (Instance != null) Instance.PlayClip(Instance.jump); }
     public static void PlayLanding() { if (Instance != null) Instance.PlayClip(Instance.landing); }
@@ -197,6 +274,13 @@ public sealed class AudioManager : MonoBehaviour
             if (cycle == null) continue;
             cycle.StoreOpenChanged -= HandleStoreOpenChanged;
         }
+        foreach (AudioSource source in movementSources.Values)
+        {
+            if (source == null) continue;
+            source.Stop();
+            Destroy(source);
+        }
+        movementSources.Clear();
         Instance = null;
     }
 }
