@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private bool sprintButtonHeld;
     private bool wasGrounded;
+    private bool wasAirborneAfterJump;
     private float nextFootstepTime;
     private GameObject sprintButtonObject;
 
@@ -202,6 +203,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 AudioManager.PlayJump();
+                wasAirborneAfterJump = true;
             }
         }
 
@@ -213,8 +215,11 @@ public class PlayerMovement : MonoBehaviour
         controller.Move(velocity * Time.deltaTime);
 
         bool groundedAfterMove = controller.isGrounded;
-        if (!wasGrounded && groundedAfterMove)
+        if (wasAirborneAfterJump && groundedAfterMove)
+        {
             AudioManager.PlayLanding();
+            wasAirborneAfterJump = false;
+        }
         wasGrounded = groundedAfterMove;
 
         bool movingOnGround = groundedAfterMove && direction.sqrMagnitude > 0.04f;
