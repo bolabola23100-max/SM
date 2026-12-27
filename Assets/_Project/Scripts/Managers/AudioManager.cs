@@ -12,6 +12,16 @@ public sealed class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip backgroundMusic;
     [Header("UI - Button Press")]
     [SerializeField] private AudioClip buttonPress;
+    [Header("Player Movement")]
+    [SerializeField] private AudioClip jump;
+    [SerializeField] private AudioClip landing;
+    [SerializeField] private AudioClip walkingFootstep;
+    [SerializeField] private AudioClip runningFootstep;
+    [Header("Player Interaction")]
+    [SerializeField] private AudioClip productPickup;
+    [SerializeField] private AudioClip productDrop;
+    [Header("Cashier")]
+    [SerializeField] private AudioClip cashierScan;
     [Header("Shopping")]
     [SerializeField] private AudioClip addToCart;
     [SerializeField] private AudioClip orderConfirmed;
@@ -146,6 +156,12 @@ public sealed class AudioManager : MonoBehaviour
     public void SetMusicVolume(float volume) { musicVolume = Mathf.Clamp01(volume); ApplyMusicSettings(); }
     public void SetSoundEffectsVolume(float volume) { soundEffectsVolume = Mathf.Clamp01(volume); }
 
+    public static void PlayJump() { if (Instance != null) Instance.PlayClip(Instance.jump); }
+    public static void PlayLanding() { if (Instance != null) Instance.PlayClip(Instance.landing); }
+    public static void PlayFootstep(bool running) { if (Instance != null) Instance.PlayClip(running ? Instance.runningFootstep : Instance.walkingFootstep); }
+    public static void PlayProductPickup() { if (Instance != null) Instance.PlayClip(Instance.productPickup); }
+    public static void PlayProductDrop() { if (Instance != null) Instance.PlayClip(Instance.productDrop); }
+    public static void PlayCashierScan() { if (Instance != null) Instance.PlayClip(Instance.cashierScan); }
     public static void PlayAddToCart() { if (Instance != null) Instance.PlayClip(Instance.addToCart); }
     public static void PlayOrderConfirmed() { if (Instance != null) Instance.PlayClip(Instance.orderConfirmed); }
     public static void PlaySaleCompleted() { if (Instance != null) Instance.PlaySaleClip(); }
