@@ -24,6 +24,7 @@ public class StreetPedestrian : MonoBehaviour
         IsAvailable = false;
         if (agent != null && agent.enabled && agent.isOnNavMesh)
             agent.ResetPath();
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     public void Initialize(CustomerSystem system, List<Transform> streetPoints, float speed, float arrival, float sample)
@@ -63,7 +64,11 @@ public class StreetPedestrian : MonoBehaviour
 
     private void Update()
     {
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+        {
+            AudioManager.StopMovementLoop(gameObject);
+            return;
+        }
 
         if (enteringStore)
         {
@@ -78,11 +83,13 @@ public class StreetPedestrian : MonoBehaviour
             (!agent.hasPath || agent.remainingDistance <= Mathf.Max(arrivalDistance, agent.stoppingDistance + 0.1f)))
             ChooseNextWaypoint();
 
+        Vector3 movementVelocity = agent.velocity;
+        movementVelocity.y = 0f;
+        AudioManager.SetMovementLoop(gameObject, movementVelocity.sqrMagnitude > 0.04f, false);
+
         if (animator != null)
         {
-            Vector3 velocity = agent.velocity;
-            velocity.y = 0f;
-            SetAnimatorFloat("Speed", velocity.magnitude);
+            SetAnimatorFloat("Speed", movementVelocity.magnitude);
             SetAnimatorBool("HasBasket", false);
         }
     }
@@ -137,6 +144,11 @@ public class StreetPedestrian : MonoBehaviour
 
         targetIndex = next;
         agent.SetDestination(hit.position);
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     private void SetAnimatorFloat(string parameter, float value)
