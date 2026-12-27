@@ -2,6 +2,7 @@
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.UI;
 using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
@@ -37,7 +38,6 @@ public class PlayerMovement : MonoBehaviour
 
     private bool jumpRequested;
     private bool sprintButtonHeld;
-    private bool wasGrounded;
     private bool wasAirborneAfterJump;
     private float nextFootstepTime;
     private GameObject sprintButtonObject;
@@ -48,7 +48,6 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         controller = GetComponent<CharacterController>();
-        wasGrounded = controller != null && controller.isGrounded;
         if (createSprintButton)
             CreateSprintButton();
     }
@@ -82,6 +81,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void CreateSprintButton()
     {
+        if (EventSystem.current == null)
+        {
+            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+
         Canvas canvas = null;
         Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (Canvas candidate in canvases)
@@ -220,7 +224,6 @@ public class PlayerMovement : MonoBehaviour
             AudioManager.PlayLanding();
             wasAirborneAfterJump = false;
         }
-        wasGrounded = groundedAfterMove;
 
         bool movingOnGround = groundedAfterMove && direction.sqrMagnitude > 0.04f;
         if (movingOnGround && Time.time >= nextFootstepTime)
