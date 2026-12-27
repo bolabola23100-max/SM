@@ -22,6 +22,8 @@ public sealed class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip productDrop;
     [Header("Cashier")]
     [SerializeField] private AudioClip cashierScan;
+    [Header("Customers")]
+    [SerializeField] private AudioClip customerSpawn;
     [Header("Shopping")]
     [SerializeField] private AudioClip addToCart;
     [SerializeField] private AudioClip orderConfirmed;
@@ -162,6 +164,7 @@ public sealed class AudioManager : MonoBehaviour
     public static void PlayProductPickup() { if (Instance != null) Instance.PlayClip(Instance.productPickup); }
     public static void PlayProductDrop() { if (Instance != null) Instance.PlayClip(Instance.productDrop); }
     public static void PlayCashierScan() { if (Instance != null) Instance.PlayClip(Instance.cashierScan); }
+    public static void PlayCustomerSpawn() { if (Instance != null) Instance.PlayClip(Instance.customerSpawn); }
     public static void PlayAddToCart() { if (Instance != null) Instance.PlayClip(Instance.addToCart); }
     public static void PlayOrderConfirmed() { if (Instance != null) Instance.PlayClip(Instance.orderConfirmed); }
     public static void PlaySaleCompleted() { if (Instance != null) Instance.PlaySaleClip(); }
