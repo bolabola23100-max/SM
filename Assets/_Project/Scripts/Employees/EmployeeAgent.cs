@@ -69,11 +69,19 @@ public class EmployeeAgent : MonoBehaviour
 
     private void Update()
     {
+        float speed = agent != null && agent.enabled && agent.isOnNavMesh && !agent.isStopped
+            ? agent.velocity.magnitude : 0f;
+        AudioManager.SetMovementLoop(gameObject, speed > 0.2f, false);
+
         if (animator == null || agent == null) return;
-        float speed = agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : 0f;
         if (hasSpeed) animator.SetFloat(speedHash, speed);
         if (hasMoveSpeed) animator.SetFloat(moveSpeedHash, speed);
         if (hasMoving) animator.SetBool(movingHash, speed > 0.08f);
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     public bool IsAt(Vector3 position)
