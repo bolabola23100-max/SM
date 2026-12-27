@@ -83,7 +83,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (EventSystem.current == null)
         {
-            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
         }
 
         Canvas canvas = null;
