@@ -480,6 +480,7 @@ public class ProductInteraction : MonoBehaviour
         heldProduct.linearVelocity = Vector3.zero;
         heldProduct.angularVelocity = Vector3.zero;
         heldProduct.transform.SetPositionAndRotation(holdPoint.position, holdPoint.rotation);
+        AudioManager.PlayProductPickup();
     }
 
     private void PlaceProductOnShelf(Vector3 aimPoint, ShelfZone zone)
@@ -519,6 +520,7 @@ public class ProductInteraction : MonoBehaviour
         heldProduct.angularVelocity = Vector3.zero;
 
         Debug.Log("Product placed on shelf zone: " + zone.name);
+        AudioManager.PlayProductDrop();
         ClearHeldState();
     }
 
@@ -581,6 +583,7 @@ public class ProductInteraction : MonoBehaviour
         box.linearVelocity = forward * throwForwardForce + Vector3.up * throwUpwardForce;
         box.angularVelocity = Vector3.zero;
 
+        AudioManager.PlayProductDrop();
         ClearHeldState();
     }
 
