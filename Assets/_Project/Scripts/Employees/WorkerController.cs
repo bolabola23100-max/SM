@@ -50,7 +50,15 @@ public class WorkerController : MonoBehaviour
     private void Update()
     {
         NavMeshAgent agent = GetComponent<NavMeshAgent>();
-        SetMoving(agent != null && agent.enabled && agent.isOnNavMesh && agent.velocity.sqrMagnitude > 0.01f);
+        bool moving = agent != null && agent.enabled && agent.isOnNavMesh && !agent.isStopped &&
+                      agent.velocity.sqrMagnitude > 0.04f;
+        SetMoving(moving);
+        AudioManager.SetMovementLoop(gameObject, moving, false);
+    }
+
+    private void OnDisable()
+    {
+        AudioManager.StopMovementLoop(gameObject);
     }
 
     public void SetMoving(bool moving)
