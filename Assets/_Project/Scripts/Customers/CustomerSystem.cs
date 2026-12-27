@@ -546,6 +546,7 @@ public class CustomerSystem : MonoBehaviour
         IgnoreExistingCustomerCollisions(agent);
         customers.Add(agent);
         agent.Initialize(this, body.transform.position, customerColors[Random.Range(0, customerColors.Length)]);
+        AudioManager.PlayCustomerSpawn();
         Debug.Log("[CustomerSystem] Spawned customer prefab: " + selectedPrefab.name);
     }
 
