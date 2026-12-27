@@ -223,7 +223,9 @@ public class PlayerMovement : MonoBehaviour
             wasAirborneAfterJump = false;
         }
 
-        bool movingOnGround = groundedAfterMove && direction.sqrMagnitude > 0.04f;
+        Vector3 actualHorizontalVelocity = controller.velocity;
+        actualHorizontalVelocity.y = 0f;
+        bool movingOnGround = groundedAfterMove && actualHorizontalVelocity.sqrMagnitude > 0.04f;
         AudioManager.SetMovementLoop(gameObject, movingOnGround, sprinting);
     }
 
