@@ -1464,6 +1464,7 @@ public class ComputerShopUI : MonoBehaviour
             if(stored+cartons>perLevel*maxLevels){SetStatus("RECEIVING AREA HEIGHT LIMIT REACHED.");return;}
         }
         if(!money.TryPurchaseStock(raw,"Supplier order (products and furniture)",out final)){SetStatus("INSUFFICIENT FUNDS.");RefreshHeader();return;}
+        AudioManager.PlayOrderConfirmed();
         int index=stored,perRow2=Mathf.Max(1,cartonsPerRow),perLevel2=perRow2*10;float step2=Mathf.Max(.45f,cartonSpacingY);
         foreach(var e in cart){
             ProductData d=e.Key;orderHistory.Add(new OrderEntry{productName=d.productName,quantity=e.Value,total=money.ApplySupplierDiscount(d.PackCost*e.Value),time=DateTime.Now.ToString("HH:mm")});

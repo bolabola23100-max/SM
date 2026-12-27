@@ -207,6 +207,7 @@ public class WorkerManagementSystem : MonoBehaviour
         });
 
         StartCoroutine(MoveWorkerToStandingPoint(agent, instance.transform, animator, standHit.position, job.standingPoint.rotation));
+        AudioManager.PlayEmployeeAssigned();
         message = job.displayName + " hired. The worker is walking to the assigned standing point.";
         return true;
     }
@@ -309,6 +310,7 @@ public class WorkerManagementSystem : MonoBehaviour
             if (cashier != null) cashier.ReleaseAssignedStation();
             Destroy(workerObject);
         }
+        AudioManager.PlayEmployeeFired();
         message = worker.workerName + " has been dismissed.";
         return true;
     }

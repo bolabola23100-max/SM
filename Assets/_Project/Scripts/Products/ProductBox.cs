@@ -63,6 +63,7 @@ public class ProductBox : MonoBehaviour
 
     // ------------------------------------------------------------------ events
     public event System.Action<ProductBox> Opened;
+    public event System.Action<ProductBox> Closed;
     public event System.Action<ProductBox> Emptied;
     public event System.Action<ProductBox, int> CountChanged;
 
@@ -191,6 +192,7 @@ public class ProductBox : MonoBehaviour
         isOpen = false;
         RefreshSlotVisibility();
         AnimateFlaps(false);
+        Closed?.Invoke(this);
         return true;
     }
 

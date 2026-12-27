@@ -759,6 +759,7 @@ public class CustomerAgent : MonoBehaviour
             }
 
             carriedProducts.Add(item);
+            AudioManager.PlayAddToCart();
 
             Rigidbody body = item.GetComponent<Rigidbody>();
             if (body != null)

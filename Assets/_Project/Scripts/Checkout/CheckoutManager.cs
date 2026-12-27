@@ -475,13 +475,13 @@ public class CheckoutManager : MonoBehaviour
     {
         if (!paymentPending || saleProcessing) return;
         MoneyManager money = MoneyManager.Instance;
-        if (money == null) { paymentUI?.ShowError("MoneyManager missing."); return; }
+        if (money == null) { AudioManager.PlayTransactionRejected(); paymentUI?.ShowError("MoneyManager missing."); return; }
         long originalCents = GetCartTotalCents();
         long finalCents = money.ApplyCustomerDiscountCents(originalCents);
         if (cardPayment && tenderedCents != finalCents)
-        { paymentUI?.ShowError("Card amount must match the total exactly."); return; }
+        { AudioManager.PlayTransactionRejected(); paymentUI?.ShowError("Card amount must match the total exactly."); return; }
         if (!cardPayment && tenderedCents < finalCents)
-        { paymentUI?.ShowError("Cash received is less than the total."); return; }
+        { AudioManager.PlayTransactionRejected(); paymentUI?.ShowError("Cash received is less than the total."); return; }
 
         int soldCount = 0;
         List<ProductItem> soldProducts = new List<ProductItem>();
@@ -493,7 +493,7 @@ public class CheckoutManager : MonoBehaviour
                 if (itemCollider != null) itemCollider.enabled = false;
             soldProducts.Add(item); soldCount++;
         }
-        if (soldCount == 0) { paymentUI?.ShowError("Scanned products are no longer available."); return; }
+        if (soldCount == 0) { AudioManager.PlayTransactionRejected(); paymentUI?.ShowError("Scanned products are no longer available."); return; }
 
         saleProcessing = true;
         paymentPending = false;
@@ -506,6 +506,7 @@ public class CheckoutManager : MonoBehaviour
             if (soldProduct != null) Destroy(soldProduct.gameObject);
         baggedProductCount = 0;
         paymentBelongsToCustomer = false;
+        AudioManager.PlaySaleCompleted();
         paymentUI?.PaymentFinished(!cardPayment ? tenderedCents - finalCents : 0);
         SetStatus("Payment successful. Received " + (finalCents / 100m).ToString("0.00") + ".");
         RefreshSalesUI();

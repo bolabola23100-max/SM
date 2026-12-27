@@ -297,6 +297,7 @@ public class ProductInteraction : MonoBehaviour
         // Clear references first so no other interaction can use the carton while it is destroyed.
         ClearHeldState();
         Destroy(carton);
+        AudioManager.PlayCartonThrown();
 
         Debug.Log("Carton discarded in trash bin.");
     }

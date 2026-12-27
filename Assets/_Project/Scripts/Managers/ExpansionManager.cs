@@ -166,6 +166,7 @@ public class ExpansionManager : MonoBehaviour
         }
 
         storageUnlocked = true;
+        AudioManager.PlayExpansionPurchased();
 
         // First purchase automatically plays the door/camera reveal. No door controls are exposed.
         AutoFindStorageDoorPivots();
@@ -307,6 +308,7 @@ public class ExpansionManager : MonoBehaviour
         if (!MoneyManager.Instance.TrySpend(e.price, "Expansion: " + e.displayName, "Expansion")) { message = "Not enough money."; return false; }
 
         purchased.Add(e.id);
+        AudioManager.PlayExpansionPurchased();
         ApplyExpansionState(e, true);
         if (e.type == ExpansionType.Supermarket && CustomerSystem.Instance != null)
             CustomerSystem.Instance.RefreshInsideCapacity();
