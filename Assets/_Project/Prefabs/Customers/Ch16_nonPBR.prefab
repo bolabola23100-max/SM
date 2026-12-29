@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -4728426434207774260, guid: de39800215a25344080dde9f9ae27b95, type: 3}
+      propertyPath: m_Name
+      value: LeftHand
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: de39800215a25344080dde9f9ae27b95, type: 3}
       propertyPath: m_Name
       value: Ch16_nonPBR
@@ -76,7 +80,7 @@ PrefabInstance:
     m_RemovedGameObjects:
     - {fileID: -4886326939885974450, guid: de39800215a25344080dde9f9ae27b95, type: 3}
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: -6857788192064577062, guid: de39800215a25344080dde9f9ae27b95, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 6502182839619065283, guid: de39800215a25344080dde9f9ae27b95, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7468304374134865764}
     m_AddedComponents:
@@ -131,9 +135,9 @@ MonoBehaviour:
   productPickupAnimationPoint: 0.95
   productBasketHideAnimationPoint: 0.82
   productLiftSpeedMultiplier: 2
---- !u!4 &2674853602625720883 stripped
+--- !u!4 &6914894612772677162 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: -6857788192064577062, guid: de39800215a25344080dde9f9ae27b95, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6502182839619065283, guid: de39800215a25344080dde9f9ae27b95, type: 3}
   m_PrefabInstance: {fileID: 417357935634641897}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6130438252656843172
@@ -142,47 +146,47 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 2674853602625720883}
+    m_TransformParent: {fileID: 6914894612772677162}
     m_Modifications:
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalScale.x
-      value: 3.1500008
+      value: 3.1500006
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalScale.y
-      value: 3.1500008
+      value: 3.150001
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalScale.z
-      value: 3.1500008
+      value: 3.1499999
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.165
+      value: 0.06222183
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.214
+      value: 0.3579358
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.137
+      value: 0.001352068
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.35940972
+      value: 0.012678023
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.60858625
+      value: -0.6861376
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.00651505
+      value: 0.05995987
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.70739317
+      value: 0.72488576
       objectReference: {fileID: 0}
     - target: {fileID: 3654405420897674944, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -202,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_Name
-      value: shopping_basket_reverse_grip_1
+      value: shopping_basket_reverse_grip
       objectReference: {fileID: 0}
     - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_IsActive

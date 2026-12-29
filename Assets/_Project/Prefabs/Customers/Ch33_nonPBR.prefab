@@ -64,6 +64,10 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 819453359113396107, guid: 84c6be570ff9a804b9967b3fb24e2464, type: 3}
+      propertyPath: m_Name
+      value: LeftHand
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 84c6be570ff9a804b9967b3fb24e2464, type: 3}
       propertyPath: m_Name
       value: Ch33_nonPBR
@@ -76,7 +80,7 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 885812793627245485, guid: 84c6be570ff9a804b9967b3fb24e2464, type: 3}
-      insertIndex: 2
+      insertIndex: -1
       addedObject: {fileID: 5406659226869402339}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 84c6be570ff9a804b9967b3fb24e2464, type: 3}
@@ -201,7 +205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_Name
-      value: shopping_basket_reverse_grip_1
+      value: shopping_basket_reverse_grip
       objectReference: {fileID: 0}
     - target: {fileID: 4107575097335610953, guid: 9ed2d2e1de842fd4aab1348d162267e2, type: 3}
       propertyPath: m_IsActive
