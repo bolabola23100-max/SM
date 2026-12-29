@@ -131,6 +131,7 @@ public class CustomerAgent : MonoBehaviour
         carriedProducts.Clear();
         conveyorProducts.Clear();
         scannedConveyorProducts.Clear();
+        originalProductWorldScales.Clear();
         noPurchasePenaltyApplied = false;
         hasPurchased = false;
         GameObject hand = new GameObject("CustomerCarryPoint");
