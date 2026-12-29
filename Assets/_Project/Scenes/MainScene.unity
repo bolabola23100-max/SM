@@ -3411,6 +3411,8 @@ MonoBehaviour:
   streetArrivalDistance: 0.6
   streetMoveSpeed: 1.25
   streetWaypointSampleRadius: 2
+  minimumStreetPedestrianSpawnInterval: 5
+  maximumStreetPedestrianSpawnInterval: 10
   baseInsideCustomers: 2
   levelsPerCapacityIncrease: 3
   capacityIncreasePerLevelMilestone: 1
@@ -3744,7 +3746,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.05
   far clip plane: 1000
   field of view: 60
   orthographic: 0
