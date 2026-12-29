@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -31,8 +30,6 @@ public class CustomerAgent : MonoBehaviour
     private readonly List<string> orderProductIds = new List<string>();
     private readonly HashSet<string> decidedProductIds = new HashSet<string>();
     private string currentRequestedProductId;
-    private TMP_Text speechText;
-    private float speechTimer;
     private bool noPurchasePenaltyApplied;
     private float moveSpeed = 1.35f;
     private float arriveDistance = 0.35f;
@@ -58,6 +55,8 @@ public class CustomerAgent : MonoBehaviour
     private Quaternion pickupStartRotation;
     private bool pickAnimationStartedThisVisit;
     private readonly Dictionary<ProductItem, Renderer[]> hiddenCarriedRenderers = new Dictionary<ProductItem, Renderer[]>();
+    // Keep each product's original world size while it is parented to scaled hand/basket objects.
+    private readonly Dictionary<ProductItem, Vector3> originalProductWorldScales = new Dictionary<ProductItem, Vector3>();
     [Header("Checkout Conveyor")]
     [Tooltip("Maximum number of unscanned products visible on the conveyor. Remaining products stay hidden in the shopping basket until a slot opens.")]
     [Min(1)] public int maxVisibleConveyorProducts = 3;
@@ -173,7 +172,6 @@ public class CustomerAgent : MonoBehaviour
         desiredProductCount = owner.GetRandomProductCount();
         orderProductIds.Clear();
         orderProductIds.AddRange(owner.GetRandomAvailableProductIds(desiredProductCount));
-        CreateSpeechBubble();
         if (orderProductIds.Count > 0) BeginNextOrderItem();
         else LeaveWithoutPurchase();
     }
@@ -268,11 +266,6 @@ public class CustomerAgent : MonoBehaviour
         bool isMoving = navAgent != null && navAgent.enabled && navAgent.isOnNavMesh &&
                         !navAgent.isStopped && navAgent.velocity.sqrMagnitude > 0.04f;
         AudioManager.SetMovementLoop(gameObject, isMoving, false);
-        if (speechText != null && speechText.gameObject.activeSelf)
-        {
-            speechTimer -= Time.deltaTime;
-            if (speechTimer <= 0f) speechText.gameObject.SetActive(false);
-        }
         if (state == State.WaitingInQueue || state == State.WaitingAtScanner)
         {
             // Keep every customer in the checkout line facing the cashier,
@@ -655,7 +648,6 @@ public class CustomerAgent : MonoBehaviour
         {
             ProductData missing = ProductDatabase.Instance != null
                 ? ProductDatabase.Instance.GetProduct(currentRequestedProductId) : null;
-            ShowSpeech("Couldn't find " + (missing != null ? missing.productName : currentRequestedProductId));
             orderProductIds.Remove(currentRequestedProductId);
             currentRequestedProductId = null;
         }
@@ -676,7 +668,6 @@ public class CustomerAgent : MonoBehaviour
 
             ProductData missing = ProductDatabase.Instance != null
                 ? ProductDatabase.Instance.GetProduct(currentRequestedProductId) : null;
-            ShowSpeech("ملقتش " + (missing != null ? missing.productName : currentRequestedProductId));
             orderProductIds.RemoveAt(0);
             currentRequestedProductId = null;
         }
@@ -689,29 +680,6 @@ public class CustomerAgent : MonoBehaviour
             SetShoppingBasketVisible(true);
             LeaveWithoutPurchase();
         }
-    }
-
-    private void CreateSpeechBubble()
-    {
-        GameObject bubble = new GameObject("CustomerSpeech");
-        bubble.transform.SetParent(transform, false);
-        bubble.transform.localPosition = new Vector3(0f, 2.15f, 0f);
-        speechText = bubble.AddComponent<TextMeshPro>();
-        speechText.alignment = TextAlignmentOptions.Center;
-        speechText.fontSize = 4f;
-        speechText.color = Color.white;
-        speechText.outlineWidth = 0.2f;
-        speechText.outlineColor = Color.black;
-        speechText.text = "";
-        bubble.SetActive(false);
-    }
-
-    private void ShowSpeech(string message)
-    {
-        if (speechText == null) CreateSpeechBubble();
-        speechText.text = message;
-        speechText.gameObject.SetActive(true);
-        speechTimer = 2.4f;
     }
 
     private bool IsPickFruitAnimationPlaying()
@@ -761,7 +729,6 @@ public class CustomerAgent : MonoBehaviour
                     currentShelf.RegisterProduct(productTransform);
                     orderProductIds.Remove(currentRequestedProductId);
                     currentRequestedProductId = null;
-                    ShowSpeech("Too expensive!");
                     return false;
                 }
             }
@@ -788,6 +755,7 @@ public class CustomerAgent : MonoBehaviour
 
             pickupStartPosition = item.transform.position;
             pickupStartRotation = item.transform.rotation;
+            originalProductWorldScales[item] = item.transform.lossyScale;
             item.transform.SetParent(null, true);
             animatedPickupProduct = item;
             return true;
@@ -810,6 +778,7 @@ public class CustomerAgent : MonoBehaviour
     {
         if (animatedPickupProduct == null || carryPoint == null) return;
         animatedPickupProduct.transform.SetParent(carryPoint, true);
+        RestoreProductWorldScale(animatedPickupProduct);
         animatedPickupProduct = null;
     }
 
@@ -829,6 +798,22 @@ public class CustomerAgent : MonoBehaviour
     private static float SafeScaleDivide(float value, float divisor)
     {
         return Mathf.Abs(divisor) < 0.0001f ? value : value / divisor;
+    }
+
+    // Restore the product's shelf-sized world scale after parenting it to a hand or basket.
+    private void RestoreProductWorldScale(ProductItem product)
+    {
+        if (product == null || !originalProductWorldScales.TryGetValue(product, out Vector3 desiredWorldScale))
+            return;
+
+        Vector3 parentScale = product.transform.parent != null
+            ? product.transform.parent.lossyScale
+            : Vector3.one;
+
+        product.transform.localScale = new Vector3(
+            SafeScaleDivide(desiredWorldScale.x, parentScale.x),
+            SafeScaleDivide(desiredWorldScale.y, parentScale.y),
+            SafeScaleDivide(desiredWorldScale.z, parentScale.z));
     }
 
     private void WaitForStock()
@@ -948,6 +933,7 @@ public class CustomerAgent : MonoBehaviour
         itemTransform.SetParent(GetBasketStorageParent(), false);
         itemTransform.localPosition = Vector3.zero;
         itemTransform.localRotation = Quaternion.identity;
+        RestoreProductWorldScale(product);
         SetProductRenderersVisible(product, false);
         SetProductCollidersEnabled(product, false);
     }
@@ -1024,6 +1010,7 @@ public class CustomerAgent : MonoBehaviour
 
             Transform itemTransform = product.transform;
             itemTransform.SetParent(null, true);
+            RestoreProductWorldScale(product);
 
             // Preserve the familiar left / centre / right layout for the default capacity of 3.
             float sideOffset = (visibleBeltIndex - (visibleCapacity - 1) * 0.5f) * 0.32f;
@@ -1057,6 +1044,7 @@ public class CustomerAgent : MonoBehaviour
         scannedConveyorProducts.Clear();
         carriedProducts.Clear();
         hiddenCarriedRenderers.Clear();
+        originalProductWorldScales.Clear();
         SetDestination(owner != null ? owner.GetExitPosition() : transform.position);
     }
 }
