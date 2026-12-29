@@ -142,6 +142,11 @@ public class CustomerSystem : MonoBehaviour
     [Min(0.1f)] [SerializeField] private float streetArrivalDistance = 0.6f;
     [Min(0.1f)] [SerializeField] private float streetMoveSpeed = 1.25f;
     [Min(0.1f)] [SerializeField] private float streetWaypointSampleRadius = 2f;
+    [Header("Street Pedestrian Spawn Timing")]
+    [Tooltip("Minimum random delay between spawning street pedestrians, in seconds.")]
+    [Min(0f)] [SerializeField] private float minimumStreetPedestrianSpawnInterval = 5f;
+    [Tooltip("Maximum random delay between spawning street pedestrians, in seconds.")]
+    [Min(0f)] [SerializeField] private float maximumStreetPedestrianSpawnInterval = 10f;
 
     [Header("Inside Customer Capacity")]
     [Min(0)] [SerializeField] private int baseInsideCustomers = 2;
@@ -270,7 +275,7 @@ public class CustomerSystem : MonoBehaviour
 
         LevelProgressionManager levelManager = LevelProgressionManager.Instance;
         if (levelManager != null) levelManager.LevelUp += HandleLevelUp;
-        InitializeStreetPedestrians();
+        StartCoroutine(InitializeStreetPedestrians());
         RefreshInsideCapacity();
         spawnTimer = GetNextEntryDelay();
     }
@@ -365,32 +370,42 @@ public class CustomerSystem : MonoBehaviour
         return Random.Range(min, max);
     }
 
-    private void InitializeStreetPedestrians()
+    private IEnumerator InitializeStreetPedestrians()
     {
         int count = Mathf.Max(1, streetPedestrianCount);
+        float minDelay = Mathf.Max(0f, Mathf.Min(minimumStreetPedestrianSpawnInterval, maximumStreetPedestrianSpawnInterval));
+        float maxDelay = Mathf.Max(minDelay, Mathf.Max(minimumStreetPedestrianSpawnInterval, maximumStreetPedestrianSpawnInterval));
+
         for (int i = 0; i < count; i++)
         {
             GameObject prefab = GetRandomCustomerPrefab();
-            if (prefab == null) continue;
-
-            Transform point = streetWaypoints[Random.Range(0, streetWaypoints.Count)];
-            if (!TrySampleStreetPoint(point.position, out Vector3 position)) continue;
-
-            GameObject body = Instantiate(prefab, position, point.rotation);
-            body.name = "Street Pedestrian";
-            CustomerAgent customer = body.GetComponent<CustomerAgent>();
-            if (customer == null)
+            if (prefab != null)
             {
-                Debug.LogError("[CustomerSystem] Street pedestrian prefab is missing CustomerAgent.", body);
-                Destroy(body);
-                continue;
+                Transform point = streetWaypoints[Random.Range(0, streetWaypoints.Count)];
+                if (TrySampleStreetPoint(point.position, out Vector3 position))
+                {
+                    GameObject body = Instantiate(prefab, position, point.rotation);
+                    body.name = "Street Pedestrian";
+                    CustomerAgent customer = body.GetComponent<CustomerAgent>();
+                    if (customer == null)
+                    {
+                        Debug.LogError("[CustomerSystem] Street pedestrian prefab is missing CustomerAgent.", body);
+                        Destroy(body);
+                    }
+                    else
+                    {
+                        customer.enabled = false;
+                        StreetPedestrian pedestrian = body.GetComponent<StreetPedestrian>();
+                        if (pedestrian == null) pedestrian = body.AddComponent<StreetPedestrian>();
+                        pedestrian.Initialize(this, streetWaypoints, streetMoveSpeed, streetArrivalDistance, streetWaypointSampleRadius);
+                        streetPedestrians.Add(pedestrian);
+                    }
+                }
             }
 
-            customer.enabled = false;
-            StreetPedestrian pedestrian = body.GetComponent<StreetPedestrian>();
-            if (pedestrian == null) pedestrian = body.AddComponent<StreetPedestrian>();
-            pedestrian.Initialize(this, streetWaypoints, streetMoveSpeed, streetArrivalDistance, streetWaypointSampleRadius);
-            streetPedestrians.Add(pedestrian);
+            // The first pedestrian is spawned immediately; wait only between subsequent spawn attempts.
+            if (i < count - 1)
+                yield return new WaitForSeconds(Random.Range(minDelay, maxDelay));
         }
 
         if (streetPedestrians.Count != count)
