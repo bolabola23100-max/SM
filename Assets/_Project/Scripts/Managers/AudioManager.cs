@@ -59,6 +59,8 @@ public sealed class AudioManager : MonoBehaviour
     private readonly HashSet<ProductBox> hookedCartons = new HashSet<ProductBox>();
     private readonly HashSet<LevelProgressionManager> hookedLevels = new HashSet<LevelProgressionManager>();
     private readonly HashSet<DayNightCycle> hookedCycles = new HashSet<DayNightCycle>();
+    private readonly Dictionary<DayNightCycle, bool> lastStoreOpenStates = new Dictionary<DayNightCycle, bool>();
+    private readonly Dictionary<DayNightCycle, System.Action<bool>> storeStateHandlers = new Dictionary<DayNightCycle, System.Action<bool>>();
 
     private void Awake()
     {
@@ -140,7 +142,14 @@ public sealed class AudioManager : MonoBehaviour
         foreach (DayNightCycle cycle in FindObjectsByType<DayNightCycle>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (cycle == null || !hookedCycles.Add(cycle)) continue;
-            cycle.StoreOpenChanged += HandleStoreOpenChanged;
+
+            // Remember the current state before subscribing. The initial
+            // StoreOpenChanged(false) event at scene startup is not a real
+            // closing action and must not play the store-closed sound.
+            lastStoreOpenStates[cycle] = cycle.IsStoreOpen;
+            System.Action<bool> handler = isOpen => HandleStoreOpenChanged(cycle, isOpen);
+            storeStateHandlers[cycle] = handler;
+            cycle.StoreOpenChanged += handler;
         }
     }
 
@@ -149,7 +158,22 @@ public sealed class AudioManager : MonoBehaviour
     private void HandleCartonClosed(ProductBox box) { PlayClip(cartonClosed); }
     private void HandleLevelUp(int oldLevel, int newLevel) { PlayClip(levelUp); }
     private void HandleRewardClaimed(int rewardLevel) { PlayClip(rewardClaimed); }
-    private void HandleStoreOpenChanged(bool isOpen) { PlayClip(isOpen ? storeOpened : storeClosed); }
+    private void HandleStoreOpenChanged(DayNightCycle cycle, bool isOpen)
+    {
+        if (cycle == null) return;
+
+        bool previousState;
+        if (!lastStoreOpenStates.TryGetValue(cycle, out previousState))
+        {
+            lastStoreOpenStates[cycle] = isOpen;
+            return;
+        }
+
+        if (previousState == isOpen) return;
+
+        lastStoreOpenStates[cycle] = isOpen;
+        PlayClip(isOpen ? storeOpened : storeClosed);
+    }
 
     private void PlayClip(AudioClip clip)
     {
@@ -298,11 +322,13 @@ public sealed class AudioManager : MonoBehaviour
             levels.LevelUp -= HandleLevelUp;
             levels.RewardClaimed -= HandleRewardClaimed;
         }
-        foreach (DayNightCycle cycle in hookedCycles)
+        foreach (KeyValuePair<DayNightCycle, System.Action<bool>> pair in storeStateHandlers)
         {
-            if (cycle == null) continue;
-            cycle.StoreOpenChanged -= HandleStoreOpenChanged;
+            if (pair.Key != null)
+                pair.Key.StoreOpenChanged -= pair.Value;
         }
+        storeStateHandlers.Clear();
+        lastStoreOpenStates.Clear();
         foreach (AudioSource source in movementSources.Values)
         {
             if (source == null) continue;
