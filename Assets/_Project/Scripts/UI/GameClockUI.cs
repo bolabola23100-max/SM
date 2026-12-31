@@ -9,7 +9,9 @@ using TMPro;
 public class GameClockUI : MonoBehaviour
 {
     [SerializeField] private DayNightCycle clock;
+    [Header("Separate UI Texts")]
     [SerializeField] private TextMeshProUGUI clockText;
+    [SerializeField] private TextMeshProUGUI dayText;
 
     private void Awake()
     {
@@ -19,9 +21,9 @@ public class GameClockUI : MonoBehaviour
         if (clock == null)
             clock = FindObjectOfType<DayNightCycle>();
 
-        if (clock == null || clockText == null)
+        if (clock == null || clockText == null || dayText == null)
         {
-            Debug.LogError("GameClockUI: Assign a DayNightCycle and the MobileControls TextMeshProUGUI.");
+            Debug.LogError("GameClockUI: Assign DayNightCycle, Clock Text, and Day Text in the Inspector.");
             enabled = false;
             return;
         }
@@ -48,8 +50,12 @@ public class GameClockUI : MonoBehaviour
 
     private void RefreshDisplay()
     {
-        if (clock == null || clockText == null) return;
+        if (clock == null) return;
 
-        clockText.text = clock.GetTimeText() + "\nDay " + clock.Day.ToString("00");
+        if (clockText != null)
+            clockText.text = clock.GetTimeText();
+
+        if (dayText != null)
+            dayText.text = "Day " + clock.Day.ToString("00");
     }
 }
