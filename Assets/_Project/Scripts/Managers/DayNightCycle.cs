@@ -123,7 +123,8 @@ public class DayNightCycle : MonoBehaviour
     private void Start()
     {
         DayStarted?.Invoke(Day);
-        StoreOpenChanged?.Invoke(IsStoreOpen);
+        // Do not emit StoreOpenChanged during startup. The initial closed state
+        // is not a player action and must not play the store-closed sound.
         EmitClockChanges(true);
         Debug.Log("DAY/NIGHT CYCLE READY — Day " + Day + ", " + GetTimeText());
     }
