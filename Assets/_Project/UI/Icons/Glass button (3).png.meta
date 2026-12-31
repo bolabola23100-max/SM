@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: bc59be7a8274335429b94d94ee7b9078
+guid: e08e902e6ffc5e1468158658cd4bb488
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3561148701943319872
-    second: target_0
+      213: 5617422226722003340
+    second: Glass button (3)_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 512
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 3
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: target_0
+      name: Glass button (3)_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 512
+        width: 64
+        height: 72
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0c233549f12449ec0800000000000000
-      internalID: -3561148701943319872
+      spriteID: c891629b0c715fd40800000000000000
+      internalID: 5617422226722003340
       vertices: []
       indices: 
       edges: []
@@ -163,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      target_0: -3561148701943319872
+      Glass button (3)_0: 5617422226722003340
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

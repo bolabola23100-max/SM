@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: b8259c1e3e2460c4ea2da3f7c534b3da
+guid: 8a5b378a6aa7669469b97ef7ea065d40
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6737724048487822203
-    second: man_0
+      213: -2077786531108209132
+    second: Glass button_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: man_0
+      name: Glass button_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 512
+        width: 64
+        height: 64
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b7339b8f254318d50800000000000000
-      internalID: 6737724048487822203
+      spriteID: 41e343698283a23e0800000000000000
+      internalID: -2077786531108209132
       vertices: []
       indices: 
       edges: []
@@ -163,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      man_0: 6737724048487822203
+      Glass button_0: -2077786531108209132
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

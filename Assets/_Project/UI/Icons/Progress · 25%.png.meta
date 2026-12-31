@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 16f1b43c408b6e64aab175518b22443b
+guid: 622174314e1db5a419683c15ef65f2ce
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6861894420282137670
-    second: person_0
+      213: 6765445558780007619
+    second: "Progress \xB7 25%_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: person_0
+      name: "Progress \xB7 25%_0"
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 512
+        width: 46
+        height: 10
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 64cd62f8e985a3f50800000000000000
-      internalID: 6861894420282137670
+      spriteID: 3c4935e04e0b3ed50800000000000000
+      internalID: 6765445558780007619
       vertices: []
       indices: 
       edges: []
@@ -163,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      person_0: 6861894420282137670
+      "Progress \xB7 25%_0": 6765445558780007619
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
