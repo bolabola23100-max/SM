@@ -189,6 +189,15 @@ public sealed class AudioManager : MonoBehaviour
         AudioSource source = null;
         movementSources.TryGetValue(actor, out source);
 
+        // Movement footsteps belong to the player only. NPCs (customers,
+        // employees and pedestrians) must stay silent even if their AI calls
+        // SetMovementLoop by mistake.
+        if (actor.GetComponent<PlayerMovement>() == null)
+        {
+            if (source != null && source.isPlaying) source.Stop();
+            return;
+        }
+
         AudioClip clip = running ? runningFootstep : walkingFootstep;
         if (!moving || !soundEffectsEnabled || clip == null)
         {
