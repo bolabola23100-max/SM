@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(CharacterController))]
@@ -45,9 +46,6 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (sprintButton != null)
-            sprintButton.gameObject.SetActive(!MovementLocked);
-
         if (!MovementLocked)
             MovePlayer();
         else
