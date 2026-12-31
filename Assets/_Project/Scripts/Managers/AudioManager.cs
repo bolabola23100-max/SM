@@ -99,8 +99,28 @@ public sealed class AudioManager : MonoBehaviour
     {
         Button[] buttons = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (Button button in buttons)
-            if (button != null && hookedButtons.Add(button))
+        {
+            // Only buttons belonging to the in-game computer UI should play
+            // the generic button click sound. HUD and other world buttons stay silent.
+            if (button == null || !IsComputerButton(button)) continue;
+
+            if (hookedButtons.Add(button))
                 button.onClick.AddListener(HandleButtonPressed);
+        }
+    }
+
+    private bool IsComputerButton(Button button)
+    {
+        Transform current = button.transform;
+        while (current != null)
+        {
+            if (current.name.ToLowerInvariant().Contains("computer"))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     private void HookEventSources()
