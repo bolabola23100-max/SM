@@ -1,9 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using UnityEngine.InputSystem.UI;
-using TMPro;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
@@ -20,10 +17,8 @@ public class PlayerMovement : MonoBehaviour
     [Min(1f)] public float sprintSpeedMultiplier = 1.65f;
 
     [Header("Sprint Button")]
-    [SerializeField] private bool createSprintButton = true;
-    [SerializeField] private Vector2 sprintButtonSize = new Vector2(150f, 105f);
-    [SerializeField] private Vector2 sprintButtonOffset = new Vector2(-185f, 165f);
-    [SerializeField] private string sprintButtonLabel = "RUN";
+    [Tooltip("Drag the manually created RUN UI Button here. Hold to sprint.")]
+    [SerializeField] private Button sprintButton;
 
     [Header("Look")]
     public float mouseSensitivity = 0.05f;
@@ -37,7 +32,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private bool sprintButtonHeld;
     private bool wasAirborneAfterJump;
-    private GameObject sprintButtonObject;
+    private EventTrigger sprintButtonTrigger;
 
     [HideInInspector] public bool MovementLocked;
     [HideInInspector] public bool LookLocked;
@@ -45,14 +40,13 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         controller = GetComponent<CharacterController>();
-        if (createSprintButton)
-            CreateSprintButton();
+        SetupSprintButton();
     }
 
     void Update()
     {
-        if (sprintButtonObject != null)
-            sprintButtonObject.SetActive(!MovementLocked);
+        if (sprintButton != null)
+            sprintButton.gameObject.SetActive(!MovementLocked);
 
         if (!MovementLocked)
             MovePlayer();
@@ -77,81 +71,31 @@ public class PlayerMovement : MonoBehaviour
         sprintButtonHeld = held;
     }
 
-    private void CreateSprintButton()
+    private void SetupSprintButton()
     {
-        if (EventSystem.current == null)
+        if (sprintButton == null)
         {
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            Debug.LogWarning("PlayerMovement: Assign the manually created RUN Button in the Inspector.");
+            return;
         }
 
-        Canvas canvas = null;
-        Canvas[] canvases = FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        foreach (Canvas candidate in canvases)
-        {
-            if (candidate != null && candidate.isRootCanvas && candidate.renderMode == RenderMode.ScreenSpaceOverlay)
-            {
-                canvas = candidate;
-                break;
-            }
-        }
+        sprintButtonTrigger = sprintButton.GetComponent<EventTrigger>();
+        if (sprintButtonTrigger == null)
+            sprintButtonTrigger = sprintButton.gameObject.AddComponent<EventTrigger>();
 
-        if (canvas == null)
-        {
-            GameObject canvasObject = new GameObject("SprintButtonCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 80;
-            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-        }
+        if (sprintButtonTrigger.triggers == null)
+            sprintButtonTrigger.triggers = new System.Collections.Generic.List<EventTrigger.Entry>();
 
-        sprintButtonObject = new GameObject("SprintButton", typeof(RectTransform), typeof(Image), typeof(Button), typeof(EventTrigger));
-        RectTransform rect = sprintButtonObject.GetComponent<RectTransform>();
-        rect.SetParent(canvas.transform, false);
-        rect.anchorMin = new Vector2(1f, 0f);
-        rect.anchorMax = new Vector2(1f, 0f);
-        rect.pivot = new Vector2(1f, 0f);
-        rect.anchoredPosition = sprintButtonOffset;
-        rect.sizeDelta = sprintButtonSize;
-
-        Image image = sprintButtonObject.GetComponent<Image>();
-        image.color = new Color(0.08f, 0.48f, 0.18f, 0.88f);
-        Button button = sprintButtonObject.GetComponent<Button>();
-        button.targetGraphic = image;
-        ColorBlock colors = button.colors;
-        colors.highlightedColor = new Color(0.16f, 0.68f, 0.28f, 1f);
-        colors.pressedColor = new Color(0.04f, 0.3f, 0.1f, 1f);
-        button.colors = colors;
-
-        GameObject labelObject = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
-        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
-        labelRect.SetParent(rect, false);
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = Vector2.zero;
-        labelRect.offsetMax = Vector2.zero;
-        TextMeshProUGUI label = labelObject.GetComponent<TextMeshProUGUI>();
-        label.text = sprintButtonLabel;
-        label.fontSize = 30f;
-        label.fontStyle = FontStyles.Bold;
-        label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.white;
-        label.raycastTarget = false;
-
-        EventTrigger trigger = sprintButtonObject.GetComponent<EventTrigger>();
-        trigger.triggers = new System.Collections.Generic.List<EventTrigger.Entry>();
-        AddSprintTrigger(trigger, EventTriggerType.PointerDown, true);
-        AddSprintTrigger(trigger, EventTriggerType.PointerUp, false);
-        AddSprintTrigger(trigger, EventTriggerType.PointerExit, false);
+        AddSprintTrigger(EventTriggerType.PointerDown, true);
+        AddSprintTrigger(EventTriggerType.PointerUp, false);
+        AddSprintTrigger(EventTriggerType.PointerExit, false);
     }
 
-    private void AddSprintTrigger(EventTrigger trigger, EventTriggerType eventType, bool held)
+    private void AddSprintTrigger(EventTriggerType eventType, bool held)
     {
         EventTrigger.Entry entry = new EventTrigger.Entry { eventID = eventType };
         entry.callback.AddListener(_ => SetSprintButtonHeld(held));
-        trigger.triggers.Add(entry);
+        sprintButtonTrigger.triggers.Add(entry);
     }
 
     void MovePlayer()
